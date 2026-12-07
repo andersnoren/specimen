@@ -61,16 +61,19 @@
 	color: #1e1e1e;
 }
 
+/* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
 .svs__icon {
 	display: block;
-	height: 24px;
+	height: 20px;
 	position: relative;
-	width: 24px;
+	width: 20px;
 }
 
 /* One icon at a time: the Styles icon while closed, the × while open. */
 .svs__icon svg {
 	display: block;
+	height: 20px;
+	width: 20px;
 }
 
 .svs__toggle[aria-expanded="false"] .svs__icon-close,
@@ -90,11 +93,11 @@
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #1e1e1e;
 	display: none;
-	height: 8px;
+	height: 6px;
 	inset-block-start: 1px;
-	inset-inline-end: 0;
+	inset-inline-end: 1px;
 	position: absolute;
-	width: 8px;
+	width: 6px;
 }
 
 .svs[data-tone="light"] .svs__dot {
@@ -225,7 +228,7 @@
 	display: flex;
 	gap: 12px;
 	justify-content: space-between;
-	height: 48px;
+	height: 56px;
 	padding: 0 16px;
 }
 
