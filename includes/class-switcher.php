@@ -186,7 +186,7 @@ final class Switcher {
 			$links[] = array( admin_url( $path ), __( 'Open Site Editor', 'style-variation-switcher' ) );
 		}
 		if ( current_user_can( Settings::capability() ) ) {
-			$links[] = array( admin_url( 'themes.php?page=' . Settings::PAGE ), __( 'Settings', 'style-variation-switcher' ) );
+			$links[] = array( admin_url( 'themes.php?page=' . Settings::PAGE ), __( 'Plugin settings', 'style-variation-switcher' ) );
 		}
 
 		if ( ! $links ) {
