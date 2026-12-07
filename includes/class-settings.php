@@ -54,7 +54,7 @@ final class Settings {
 		return array(
 			'roles'     => $roles,
 			'visitors'  => false,
-			'placement' => 'floating',
+			'placement' => 'admin-bar',
 		);
 	}
 
@@ -115,7 +115,7 @@ final class Settings {
 		return array(
 			'roles'     => array_values( array_intersect( $roles, array_keys( wp_roles()->roles ) ) ),
 			'visitors'  => ! empty( $input['visitors'] ),
-			'placement' => in_array( $placement, self::PLACEMENTS, true ) ? $placement : 'floating',
+			'placement' => in_array( $placement, self::PLACEMENTS, true ) ? $placement : 'admin-bar',
 		);
 	}
 
@@ -346,8 +346,8 @@ final class Settings {
 	 */
 	private static function the_placement_field() {
 		$labels = array(
-			'floating'  => __( 'Floating button', 'style-variation-switcher' ),
 			'admin-bar' => __( 'Admin bar', 'style-variation-switcher' ),
+			'floating'  => __( 'Floating button', 'style-variation-switcher' ),
 		);
 		?>
 		<fieldset class="svs-field">
@@ -358,7 +358,7 @@ final class Settings {
 					<?php echo esc_html( $label ); ?>
 				</label>
 			<?php endforeach; ?>
-			<p class="description"><?php esc_html_e( 'With the admin bar, anyone who sees the admin bar gets the switcher there. Everyone else gets the floating button.', 'style-variation-switcher' ); ?></p>
+			<p class="description"><?php esc_html_e( 'With the admin bar, anyone who sees the admin bar gets the switcher there. Everyone else, like visitors, gets the floating button in the bottom corner.', 'style-variation-switcher' ); ?></p>
 		</fieldset>
 		<?php
 	}
@@ -375,7 +375,7 @@ final class Settings {
 				'title'     => __( 'Using the switcher', 'style-variation-switcher' ),
 				'questions' => array(
 					__( 'Where is the switcher?', 'style-variation-switcher' ) => array(
-						__( 'On your site, as a “Styles” button in the bottom corner, for the users chosen in the settings above. With the placement set to the admin bar, it’s in the admin bar instead.', 'style-variation-switcher' ),
+						__( 'On your site, as “Styles” in the admin bar, for the users chosen in the settings above. Visitors, and anyone with the admin bar turned off, get a “Styles” button in the bottom corner instead. With the placement set to the floating button, everyone gets the button.', 'style-variation-switcher' ),
 						__( 'It shows on block themes that have style variations, and never in the admin.', 'style-variation-switcher' ),
 					),
 					__( 'What’s the difference between styles, color presets and typography presets?', 'style-variation-switcher' ) => array(
