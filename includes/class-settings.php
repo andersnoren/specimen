@@ -384,7 +384,13 @@ final class Settings {
 					),
 					__( 'Does switching change my site for everyone?', 'style-variation-switcher' ) => array(
 						__( 'No. A choice only applies to the person who made it, in their own browser. Your site’s styles stay as they are.', 'style-variation-switcher' ),
-						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles.', 'style-variation-switcher' ),
+						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. The switcher’s menu (⋮) has a link there.', 'style-variation-switcher' ),
+					),
+					__( 'What’s in the switcher’s menu?', 'style-variation-switcher' ) => array(
+						__( 'The ⋮ menu at the top of the switcher has a link to the Site Editor’s styles (for users who can edit the theme), a link to these settings (for users who can change them), and “Reset styles”, which goes back to your site’s own styles. Visitors only get “Reset styles”, as a button of its own.', 'style-variation-switcher' ),
+					),
+					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
+						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),
 					),
 					__( 'Why does the page reload when I pick something?', 'style-variation-switcher' ) => array(
 						__( 'So that WordPress builds the page with the new styles, exactly as it would if they were your site’s own. That way everything follows along: fonts, block styles, and anything your theme or other plugins do with the styles.', 'style-variation-switcher' ),
@@ -450,6 +456,12 @@ final class Settings {
 						__( '`style_variation_switcher_can_switch` decides whether a logged-in user can switch and save a choice. It gets whether the user has one of the roles chosen above, and the user’s ID.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher (“Styles” by default), like “Try other styles” on a demo site.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_query_var` changes the name of the `style-variation` parameter in visitors’ page addresses.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_show_floating_button` decides whether the floating button shows. Return false when the switcher opens from a button of your own.', 'style-variation-switcher' ),
+					),
+					__( 'How do I open the switcher from a button of my own?', 'style-variation-switcher' ) => array(
+						__( 'Call `style_variation_switcher_toggle()` where the button should be, like in a header or a demo bar. It prints a button that opens and closes the switcher, and nothing for people who can’t switch. `style_variation_switcher_get_toggle()` returns the button instead.', 'style-variation-switcher' ),
+						__( 'Both take an array of options: `label` for the text, `icon` to show the Styles icon, `show_label` to show the text, and `class` for the button’s classes. By default, the button has the `wp-element-button` class, so it looks like your theme’s buttons; your own classes replace it.', 'style-variation-switcher' ),
+						__( 'To hide the floating button at the same time: `add_filter( \'style_variation_switcher_show_floating_button\', \'__return_false\' );`', 'style-variation-switcher' ),
 					),
 				),
 			),
