@@ -23,37 +23,104 @@ final class Selection {
 		add_filter( 'wp_theme_json_data_theme', array( __CLASS__, 'merge' ) );
 		add_filter( 'pre_transient_wp_styles_for_blocks', array( __CLASS__, 'get_blocks_cache' ) );
 		add_filter( 'pre_update_option__transient_wp_styles_for_blocks', array( __CLASS__, 'set_blocks_cache' ), 10, 2 );
+		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 	}
 
 	/**
-	 * Whether the switcher applies to this request: front-end page views by users in the roles that can switch.
+	 * The query parameter that holds a selection: style, color and typography slugs separated by dots.
+	 *
+	 * @return string
+	 */
+	public static function get_query_var() {
+		/**
+		 * Filters the name of the query parameter that holds a selection.
+		 *
+		 * @param string $query_var The parameter's name.
+		 */
+		return (string) apply_filters( 'style_variation_switcher_query_var', 'style-variation' );
+	}
+
+	/**
+	 * Which kind of switcher this request is for: "saving" for logged-in users in the roles that can switch (their
+	 * selection is saved in a cookie), "visitor" for everyone else when visitors can switch (their selection is in the
+	 * address and their browser's storage), or an empty string when the switcher doesn't apply.
+	 *
+	 * Only front-end page views on block themes. Never in the admin, AJAX or REST requests, so the Site Editor's data
+	 * is untouched.
+	 *
+	 * @return string
+	 */
+	public static function get_switcher_type() {
+		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! wp_is_block_theme() ) {
+			return '';
+		}
+		// REST_REQUEST is defined late, so also check the URL.
+		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		if ( false !== strpos( $uri, '/' . rest_get_url_prefix() . '/' ) || false !== strpos( $uri, 'rest_route=' ) ) {
+			return '';
+		}
+		if ( Settings::user_can_switch() ) {
+			return 'saving';
+		}
+		return Settings::get( 'visitors' ) ? 'visitor' : '';
+	}
+
+	/**
+	 * Whether the switcher applies to this request.
 	 *
 	 * @return bool
 	 */
 	public static function is_active_request() {
-		if ( is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
-			return false;
-		}
-		// REST_REQUEST is defined late, so also check the URL. Keeps the Site Editor's data untouched.
-		$uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_url( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
-		if ( false !== strpos( $uri, '/' . rest_get_url_prefix() . '/' ) || false !== strpos( $uri, 'rest_route=' ) ) {
-			return false;
-		}
-		return wp_is_block_theme() && Settings::user_can_switch();
+		return '' !== self::get_switcher_type();
 	}
 
 	/**
-	 * The selection from the cookie: a variation slug per group, validated against the theme's variations.
+	 * Whether the address has the query parameter.
 	 *
-	 * The cookie holds a selection per theme, keyed by stylesheet, so slugs don't carry over to another theme
-	 * that happens to have a variation with the same name.
+	 * @return bool
+	 */
+	public static function has_query_var() {
+		return isset( $_GET[ self::get_query_var() ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only read, to choose styles.
+	}
+
+	/**
+	 * The selection for this request, validated against the theme's variations.
 	 *
-	 * @return array Slugs keyed by group.
+	 * The query parameter comes first, for anyone who can switch. For saving switchers it applies to that page view only.
+	 * Then the cookie, for saving switchers. It holds a selection per theme, keyed by stylesheet, so slugs don't carry
+	 * over to another theme that happens to have a variation with the same name.
+	 *
+	 * @return array Slugs keyed by group, empty for the theme's own styles.
 	 */
 	public static function get() {
-		$cookie = isset( $_COOKIE[ self::COOKIE ] ) ? json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ), true ) : array();
-		$theme  = get_stylesheet();
-		return Variations::validate( is_array( $cookie ) && isset( $cookie[ $theme ] ) ? $cookie[ $theme ] : array() );
+		$type = self::get_switcher_type();
+
+		if ( $type && self::has_query_var() ) {
+			$value = sanitize_text_field( wp_unslash( $_GET[ self::get_query_var() ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only read, to choose styles.
+			return Variations::validate( array_combine( Variations::GROUPS, array_pad( explode( '.', $value, 3 ), 3, '' ) ) );
+		}
+
+		if ( 'saving' === $type && isset( $_COOKIE[ self::COOKIE ] ) ) {
+			$cookie = json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ), true );
+			$theme  = get_stylesheet();
+			return Variations::validate( is_array( $cookie ) && isset( $cookie[ $theme ] ) ? $cookie[ $theme ] : array() );
+		}
+
+		return Variations::validate( array() );
+	}
+
+	/**
+	 * Ask search engines not to index pages with a selection in the address. Posts and pages already point them to the
+	 * address without it, with their canonical link.
+	 *
+	 * @param array $robots Robots directives.
+	 * @return array
+	 */
+	public static function robots( $robots ) {
+		if ( self::has_query_var() && self::is_active_request() ) {
+			$robots['noindex'] = true;
+		}
+		return $robots;
 	}
 
 	/**

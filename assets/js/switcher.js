@@ -38,6 +38,43 @@
 			( value ? ';max-age=31536000' : ';max-age=0' );
 	};
 
+	// Visitors keep their selection in their browser and in the address, so page caches serve the right page.
+	const applyVisitorSelection = () => {
+		const url = new URL( window.location.href );
+		const value = Object.values( selection ).some( Boolean )
+			? [ selection.style, selection.color, selection.typography ].join( '.' )
+			: '';
+		try {
+			if ( value ) {
+				localStorage.setItem( config.storageKey, value );
+			} else {
+				localStorage.removeItem( config.storageKey );
+			}
+		} catch ( e ) {}
+		if ( value ) {
+			url.searchParams.set( config.queryVar, value );
+		} else {
+			url.searchParams.delete( config.queryVar );
+		}
+		window.location.assign( url.href );
+	};
+
+	const applySelection = () => {
+		if ( 'visitor' === config.type ) {
+			applyVisitorSelection();
+			return;
+		}
+		saveSelection();
+		// A selection in the address applies to that page only, so leave it for the saved one.
+		const url = new URL( window.location.href );
+		if ( url.searchParams.has( config.queryVar ) ) {
+			url.searchParams.delete( config.queryVar );
+			window.location.assign( url.href );
+		} else {
+			window.location.reload();
+		}
+	};
+
 	let open = false;
 	try {
 		open = '1' === localStorage.getItem( 'svsOpen' );
@@ -55,8 +92,7 @@
 				selection.color = '';
 				selection.typography = '';
 			}
-			saveSelection();
-			location.reload();
+			applySelection();
 		} )
 	);
 } )();

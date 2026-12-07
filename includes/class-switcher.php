@@ -34,26 +34,58 @@ final class Switcher {
 	}
 
 	/**
-	 * Enqueue the switcher's styles and script.
+	 * Enqueue the switcher's styles and scripts.
 	 */
 	public static function enqueue() {
 		if ( ! self::is_shown() ) {
 			return;
 		}
+		$type = Selection::get_switcher_type();
+
+		// Visitors' selection lives in their browser, so pages on different sites of the same domain need keys of their own.
+		$storage_key = 'style-variation-switcher|' . home_url( '/' ) . '|' . get_stylesheet();
+
 		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), array(), VERSION );
 		wp_enqueue_script( self::HANDLE, plugins_url( 'assets/js/switcher.js', FILE ), array(), VERSION, array( 'in_footer' => true ) );
 		wp_add_inline_script(
 			self::HANDLE,
 			'var styleVariationSwitcher = ' . wp_json_encode(
 				array(
-					'cookie'    => Selection::COOKIE,
-					'path'      => COOKIEPATH,
-					'domain'    => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
-					'theme'     => get_stylesheet(),
-					'selection' => Selection::get(),
+					'type'       => $type,
+					'cookie'     => Selection::COOKIE,
+					'path'       => COOKIEPATH,
+					'domain'     => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+					'theme'      => get_stylesheet(),
+					'queryVar'   => Selection::get_query_var(),
+					'storageKey' => $storage_key,
+					'selection'  => Selection::get(),
 				)
 			) . ';',
 			'before'
+		);
+
+		if ( 'visitor' !== $type ) {
+			return;
+		}
+
+		// The visitor script runs in the head, before the page is drawn, so a visitor coming back to the site is sent to
+		// the address with their selection before they see the default styles. It is small, so it's printed inline.
+		$visitor_handle = self::HANDLE . '-visitor';
+		$visitor_script = file_get_contents( dirname( FILE ) . '/assets/js/visitor.js' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local file.
+		$home_path      = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		wp_register_script( $visitor_handle, false, array(), VERSION, array( 'in_footer' => false ) );
+		wp_enqueue_script( $visitor_handle );
+		wp_add_inline_script(
+			$visitor_handle,
+			'var styleVariationSwitcherVisitor = ' . wp_json_encode(
+				array(
+					'queryVar'   => Selection::get_query_var(),
+					'storageKey' => $storage_key,
+					'homePath'   => $home_path ? $home_path : '/',
+					// What the server accepted from the address, so a bad link isn't stored and carried along.
+					'selection'  => Selection::has_query_var() ? Selection::get() : null,
+				)
+			) . ";\n" . $visitor_script
 		);
 	}
 
