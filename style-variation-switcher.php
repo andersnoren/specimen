@@ -29,6 +29,9 @@ final class Style_Variation_Switcher {
 	/** @var bool Guards against recursion while the variations are read. */
 	private static $reading = false;
 
+	/** @var array|null SPIKE: a selection to merge regardless of the request (endpoint, query parameter). */
+	public static $forced = null;
+
 	public static function init() {
 		add_filter( 'wp_theme_json_data_theme', array( __CLASS__, 'merge_selection' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'render_switcher' ) );
@@ -72,13 +75,34 @@ final class Style_Variation_Switcher {
 	}
 
 	/**
+	 * SPIKE: validate a selection array against the theme's variations.
+	 */
+	public static function validate_selection( $input ) {
+		$selection  = array_fill_keys( self::GROUPS, '' );
+		$variations = self::get_variations();
+		foreach ( self::GROUPS as $group ) {
+			$slug = isset( $input[ $group ] ) ? sanitize_title( $input[ $group ] ) : '';
+			if ( $slug && isset( $variations[ $group ][ $slug ] ) ) {
+				$selection[ $group ] = $slug;
+			}
+		}
+		return $selection;
+	}
+
+	/**
 	 * Merge the selected variations into the theme's data, so WordPress outputs the global styles and font faces for them.
 	 */
 	public static function merge_selection( $theme_json ) {
-		if ( self::$reading || ! self::is_active_request() ) {
+		if ( self::$reading ) {
 			return $theme_json;
 		}
-		$selection  = self::get_selection();
+		if ( null !== self::$forced ) {
+			$selection = self::validate_selection( self::$forced );
+		} elseif ( self::is_active_request() ) {
+			$selection = self::get_selection();
+		} else {
+			return $theme_json;
+		}
 		$variations = self::get_variations();
 		foreach ( self::GROUPS as $group ) {
 			if ( $selection[ $group ] ) {
@@ -97,6 +121,9 @@ final class Style_Variation_Switcher {
 		}
 		self::$reading    = true;
 		self::$variations = array_fill_keys( self::GROUPS, array() );
+		// Register the theme's block style variation partials first, like the resolver does, or their styles inside the
+		// presets are sanitized away when the variations are read before the theme data (as in a REST request).
+		wp_register_block_style_variations_from_theme_json_partials( WP_Theme_JSON_Resolver::get_style_variations( 'block' ) );
 		foreach ( WP_Theme_JSON_Resolver::get_style_variations() as $variation ) {
 			$title = isset( $variation['title'] ) ? $variation['title'] : '';
 			$data  = self::unwrap_origins( $variation );
@@ -278,3 +305,5 @@ final class Style_Variation_Switcher {
 }
 
 Style_Variation_Switcher::init();
+
+require __DIR__ . '/spike-visitor-swap.php';
