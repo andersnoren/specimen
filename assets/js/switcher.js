@@ -192,13 +192,17 @@
 			tooltip.append( fonts );
 		}
 		tooltip.hidden = false;
-		// Measure at the top left corner: where the last tooltip was, near the edge, the text can wrap and give a
-		// wrong size.
+		// Measure at the top left corner, at its natural width: where the last tooltip was, near the edge, the text
+		// can wrap and give a wrong size. Then keep that width, so it doesn't wrap again where it's placed.
 		tooltip.style.left = '0px';
 		tooltip.style.top = '0px';
+		tooltip.style.width = '';
 		const rect = tile.getBoundingClientRect();
-		const width = tooltip.offsetWidth;
-		const left = Math.min( Math.max( 8, rect.left + rect.width / 2 - width / 2 ), window.innerWidth - width - 8 );
+		const width = Math.ceil( tooltip.getBoundingClientRect().width );
+		tooltip.style.width = width + 'px';
+		// The page's width without a scrollbar, which window.innerWidth includes.
+		const pageWidth = document.documentElement.clientWidth;
+		const left = Math.min( Math.max( 8, rect.left + rect.width / 2 - width / 2 ), pageWidth - width - 8 );
 		const above = rect.top - tooltip.offsetHeight - 6;
 		tooltip.style.left = left + 'px';
 		tooltip.style.top = ( above > 8 ? above : rect.bottom + 6 ) + 'px';

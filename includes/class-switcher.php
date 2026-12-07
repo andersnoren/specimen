@@ -45,8 +45,8 @@ final class Switcher {
 		// Visitors' selection lives in their browser, so pages on different sites of the same domain need keys of their own.
 		$storage_key = 'style-variation-switcher|' . home_url( '/' ) . '|' . get_stylesheet();
 
-		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), array(), VERSION );
-		wp_enqueue_script( self::HANDLE, plugins_url( 'assets/js/switcher.js', FILE ), array(), VERSION, array( 'in_footer' => true ) );
+		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), array(), self::asset_version( 'assets/css/switcher.css' ) );
+		wp_enqueue_script( self::HANDLE, plugins_url( 'assets/js/switcher.js', FILE ), array(), self::asset_version( 'assets/js/switcher.js' ), array( 'in_footer' => true ) );
 		wp_add_inline_script(
 			self::HANDLE,
 			'var styleVariationSwitcher = ' . wp_json_encode(
@@ -92,6 +92,18 @@ final class Switcher {
 		);
 	}
 
+
+	/**
+	 * An asset's version: the plugin's, plus the file's modification time, so browsers load a changed file after an
+	 * update or while developing.
+	 *
+	 * @param string $path The file's path in the plugin.
+	 * @return string
+	 */
+	private static function asset_version( $path ) {
+		$time = filemtime( dirname( FILE ) . '/' . $path );
+		return $time ? VERSION . '.' . $time : VERSION;
+	}
 
 	/**
 	 * The label of the button that opens the switcher.
