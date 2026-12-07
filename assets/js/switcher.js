@@ -137,6 +137,11 @@
 			}
 		} else {
 			root.querySelector( '.svs__tooltip' ).hidden = true;
+			const openMenu = panel.querySelector( '.svs__menu:not([hidden])' );
+			if ( openMenu ) {
+				openMenu.hidden = true;
+				panel.querySelector( '.svs__more-toggle' ).setAttribute( 'aria-expanded', 'false' );
+			}
 			if ( animate && ! panel.hidden ) {
 				panel.classList.add( 'is-closing' );
 				root.classList.add( 'is-closing' );
@@ -247,10 +252,73 @@
 	const reset = panel.querySelector( '.svs__reset' );
 	if ( reset ) {
 		reset.addEventListener( 'click', () => {
+			// In the menu, Reset styles is there but disabled while nothing is picked, like in the Site Editor.
+			if ( 'true' === reset.getAttribute( 'aria-disabled' ) ) {
+				return;
+			}
 			selection.style = '';
 			selection.color = '';
 			selection.typography = '';
 			applySelection();
+		} );
+	}
+
+	/*
+	 * The ⋮ menu in the header, with the Site Editor, Settings and Reset styles, for users who have more than one of
+	 * them. Like the Site Editor's menus: arrow keys, Home and End move between items, Escape and Tab close it,
+	 * and so does a click outside.
+	 */
+	const moreToggle = panel.querySelector( '.svs__more-toggle' );
+	const menu = panel.querySelector( '.svs__menu' );
+	const menuItems = () =>
+		Array.from( menu.querySelectorAll( '[role="menuitem"]' ) ).filter( ( item ) => 'true' !== item.getAttribute( 'aria-disabled' ) );
+
+	const setMenu = ( open, focusItem ) => {
+		if ( ! menu ) {
+			return;
+		}
+		menu.hidden = ! open;
+		moreToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		if ( open && focusItem ) {
+			menuItems()[ 0 ]?.focus();
+		}
+	};
+
+	if ( menu ) {
+		moreToggle.addEventListener( 'click', () => setMenu( menu.hidden, true ) );
+		moreToggle.addEventListener( 'keydown', ( event ) => {
+			if ( 'ArrowDown' === event.key || 'ArrowUp' === event.key ) {
+				event.preventDefault();
+				setMenu( true, false );
+				const items = menuItems();
+				items[ 'ArrowUp' === event.key ? items.length - 1 : 0 ]?.focus();
+			}
+		} );
+		menu.addEventListener( 'keydown', ( event ) => {
+			const items = menuItems();
+			const index = items.indexOf( document.activeElement );
+			const moves = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: items.length - 1 };
+			if ( event.key in moves ) {
+				event.preventDefault();
+				items[ ( moves[ event.key ] + items.length ) % items.length ]?.focus();
+			} else if ( 'Escape' === event.key ) {
+				// Close the menu, not the panel.
+				event.stopPropagation();
+				setMenu( false );
+				moreToggle.focus();
+			} else if ( 'Tab' === event.key ) {
+				setMenu( false );
+			}
+		} );
+		menu.addEventListener( 'click', ( event ) => {
+			if ( event.target.closest( '[role="menuitem"]' ) && 'true' !== event.target.closest( '[role="menuitem"]' ).getAttribute( 'aria-disabled' ) ) {
+				setMenu( false );
+			}
+		} );
+		document.addEventListener( 'click', ( event ) => {
+			if ( ! menu.hidden && ! event.target.closest( '.svs__more' ) ) {
+				setMenu( false );
+			}
 		} );
 	}
 

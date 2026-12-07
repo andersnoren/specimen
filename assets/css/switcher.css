@@ -293,12 +293,11 @@
 }
 
 /*
- * Reset styles and Settings: text buttons like the editor's tertiary buttons, 32px tall with a light tint of the
- * accent color on hover. Their edges, not their text, line up with the panel's content, so the hover background
- * does.
+ * Reset styles, as a button of its own when it's the only action: a text button like the editor's tertiary
+ * buttons, 32px tall with a light tint of the accent color on hover. Its edge, not its text, lines up with the
+ * panel's content, so the hover background does.
  */
-.svs__reset,
-a.svs__settings {
+.svs__reset {
 	align-items: center;
 	border-radius: 2px;
 	color: var(--svs-accent);
@@ -307,9 +306,73 @@ a.svs__settings {
 	padding: 0 calc(8 * var(--svs-u));
 }
 
-.svs__reset:hover,
-a.svs__settings:hover {
+.svs__reset:hover {
 	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
+}
+
+/* The ⋮ menu, like the Site Editor's: an icon button that opens a small popover with the actions. */
+.svs__more {
+	position: relative;
+}
+
+.svs__more-toggle {
+	align-items: center;
+	border-radius: 2px;
+	display: flex;
+	height: calc(32 * var(--svs-u));
+	justify-content: center;
+	width: calc(32 * var(--svs-u));
+}
+
+.svs__more-toggle:hover,
+.svs__more-toggle[aria-expanded="true"] {
+	color: var(--svs-accent);
+}
+
+.svs__menu {
+	background: #fff;
+	border-radius: 4px;
+	box-shadow: 0 0 0 1px #ccc, 0 2px 3px rgba(0, 0, 0, 0.05), 0 4px 5px rgba(0, 0, 0, 0.04), 0 12px 12px rgba(0, 0, 0, 0.03), 0 16px 16px rgba(0, 0, 0, 0.02);
+	display: flex;
+	flex-direction: column;
+	inset-block-start: calc(100% + 4 * var(--svs-u));
+	inset-inline-end: 0;
+	min-width: calc(200 * var(--svs-u));
+	padding: calc(8 * var(--svs-u));
+	position: absolute;
+	z-index: 2;
+}
+
+.svs__menu .svs__menu-item {
+	align-items: center;
+	border-radius: 2px;
+	color: #1e1e1e;
+	cursor: pointer;
+	display: flex;
+	height: auto;
+	min-height: calc(36 * var(--svs-u));
+	padding: 0 calc(12 * var(--svs-u));
+	white-space: nowrap;
+}
+
+.svs__menu .svs__menu-item:hover,
+.svs__menu .svs__menu-item:focus {
+	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
+	color: var(--svs-accent);
+}
+
+/* Reset styles stays in the menu while nothing is picked, grayed out, like in the Site Editor. */
+.svs__menu .svs__menu-item[aria-disabled="true"] {
+	background: none;
+	color: #949494;
+	cursor: default;
+}
+
+.svs__menu-separator {
+	background: #e0e0e0;
+	display: block;
+	height: 1px;
+	margin: calc(8 * var(--svs-u)) calc(-8 * var(--svs-u));
 }
 
 /* The groups scroll inside the panel, so the panel keeps its size however many variations there are. */
@@ -473,37 +536,65 @@ a.svs__settings:hover {
 	display: block;
 }
 
-/* In the bottom strip, beside the button: the Settings link for those who can change them, or the loading text. */
-.svs__settings,
+/*
+ * In the bottom strip, beside the button: the theme's screenshot and name, or the loading text while the page
+ * reloads. They stop short of the button, which is about 90 units wide (a square button on phones).
+ */
+.svs__theme,
 .svs__status {
 	align-items: center;
 	bottom: var(--svs-inset);
 	color: #5e5e5e;
 	display: flex;
+	gap: calc(12 * var(--svs-u));
 	height: var(--svs-button);
+	inset-inline-end: calc(var(--svs-inset) + 104 * var(--svs-u));
 	inset-inline-start: var(--svs-inset);
 	position: absolute;
+}
+
+@media (max-width: 600px) {
+
+	.svs__theme,
+	.svs__status {
+		inset-inline-end: calc(var(--svs-inset) + var(--svs-button) + 12 * var(--svs-u));
+	}
+}
+
+.svs__theme-screenshot {
+	border-radius: 2px;
+	flex-shrink: 0;
+	height: calc(36 * var(--svs-u));
+	object-fit: cover;
+	outline: 1px solid rgba(0, 0, 0, 0.1);
+	outline-offset: -1px;
+	width: calc(48 * var(--svs-u));
+}
+
+/* Up to two lines, so most theme names fit beside a longer translation of "Close". */
+.svs__theme-name {
+	-webkit-box-orient: vertical;
+	color: #1e1e1e;
+	display: -webkit-box;
+	font-weight: 500;
+	-webkit-line-clamp: 2;
+	line-height: calc(18 * var(--svs-u));
+	min-width: 0;
+	overflow: hidden;
 }
 
 .svs__status:empty {
 	display: none;
 }
 
-/* The same size and layout as the button beside it, with an icon, but without its outline. */
-a.svs__settings {
-	cursor: pointer;
-	gap: calc(4 * var(--svs-u));
-	height: var(--svs-button);
-	padding-inline: calc(8 * var(--svs-u)) calc(12 * var(--svs-u));
-}
-
-.svs.is-busy .svs__settings {
+/* While the page reloads with the new styles: the loading text takes the theme's place. */
+.svs.is-busy .svs__theme {
 	display: none;
 }
 
-/* While the page reloads with the new styles. */
 .svs.is-busy .svs__body,
-.svs.is-busy .svs__reset {
+.svs.is-busy .svs__reset,
+.svs.is-busy .svs__more {
 	opacity: 0.5;
 	pointer-events: none;
 }

@@ -147,7 +147,7 @@ final class Switcher {
 	 * Print one of core's icons, the ones the Site Editor and (since 7.2) the admin menu use, from WordPress's icon
 	 * library (7.1+). On older versions, a copy of the same icon.
 	 *
-	 * @param string $name       Icon name in core's "core" collection: "settings" or "styles".
+	 * @param string $name       Icon name in core's "core" collection: "more-vertical" or "styles".
 	 * @param string $class_name Optional. A class for the SVG.
 	 */
 	private static function the_icon( $name, $class_name = '' ) {
@@ -159,8 +159,8 @@ final class Switcher {
 			}
 		}
 		$paths = array(
-			'settings' => '<path d="M5 8H19M19 16H5M10.75 8C10.75 8.82843 10.0784 9.5 9.25 9.5C8.42157 9.5 7.75 8.82843 7.75 8C7.75 7.17157 8.42157 6.5 9.25 6.5C10.0784 6.5 10.75 7.17157 10.75 8ZM16.25 16C16.25 16.8284 15.5784 17.5 14.75 17.5C13.9216 17.5 13.25 16.8284 13.25 16C13.25 15.1716 13.9216 14.5 14.75 14.5C15.5784 14.5 16.25 15.1716 16.25 16Z" />',
-			'styles'   => '<path d="M12 4.75C7.99594 4.75 4.75 7.99593 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25L12 4.75Z" fill="currentColor" stroke="none" /><path d="M12 19.25C16.0041 19.25 19.25 16.0041 19.25 12C19.25 7.99594 16.0041 4.75 12 4.75C7.99594 4.75 4.75 7.99594 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25Z" stroke-linejoin="round" />',
+			'more-vertical' => '<path d="M11.75 18.25L12.25 18.25L12.25 17.75L11.75 17.75L11.75 18.25ZM11.75 12.25L12.25 12.25L12.25 11.75L11.75 11.75L11.75 12.25ZM11.75 6.25L12.25 6.25L12.25 5.75L11.75 5.75L11.75 6.25Z" fill="currentColor" />',
+			'styles'        => '<path d="M12 4.75C7.99594 4.75 4.75 7.99593 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25L12 4.75Z" fill="currentColor" stroke="none" /><path d="M12 19.25C16.0041 19.25 19.25 16.0041 19.25 12C19.25 7.99594 16.0041 4.75 12 4.75C7.99594 4.75 4.75 7.99594 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25Z" stroke-linejoin="round" />',
 		);
 		if ( isset( $paths[ $name ] ) ) {
 			printf(
@@ -169,6 +169,63 @@ final class Switcher {
 				$paths[ $name ] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup above.
 			);
 		}
+	}
+
+	/**
+	 * The panel's actions, in its header: Reset styles, and for users who can, Settings and the Site Editor. With
+	 * more than one action, they're in a menu behind a ⋮ button, like the Site Editor's; with only Reset styles
+	 * (visitors, and users who can't change settings), it's a button of its own, shown when something is picked.
+	 *
+	 * @param bool $has_selection Whether anything is picked.
+	 */
+	private static function the_actions( $has_selection ) {
+		$links = array();
+		if ( current_user_can( 'edit_theme_options' ) && wp_is_block_theme() ) {
+			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
+			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
+			$links[] = array( admin_url( $path ), __( 'Open Site Editor', 'style-variation-switcher' ) );
+		}
+		if ( current_user_can( Settings::capability() ) ) {
+			$links[] = array( admin_url( 'themes.php?page=' . Settings::PAGE ), __( 'Settings', 'style-variation-switcher' ) );
+		}
+
+		if ( ! $links ) {
+			?>
+			<button type="button" class="svs__reset"<?php echo $has_selection ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
+			<?php
+			return;
+		}
+		?>
+		<div class="svs__more">
+			<button type="button" class="svs__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="svs-menu" aria-label="<?php esc_attr_e( 'Options', 'style-variation-switcher' ); ?>">
+				<span class="svs__icon" aria-hidden="true"><?php self::the_icon( 'more-vertical' ); ?></span>
+			</button>
+			<div id="svs-menu" class="svs__menu" role="menu" aria-label="<?php esc_attr_e( 'Options', 'style-variation-switcher' ); ?>" hidden>
+				<?php foreach ( $links as $link ) : ?>
+					<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a>
+				<?php endforeach; ?>
+				<span class="svs__menu-separator" role="separator"></span>
+				<button type="button" class="svs__menu-item svs__reset" role="menuitem" tabindex="-1"<?php echo $has_selection ? '' : ' aria-disabled="true"'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The active theme's screenshot and name, in the panel's bottom strip. The screenshot loads only when the panel
+	 * opens (lazy loading in the hidden panel).
+	 */
+	private static function the_theme() {
+		$theme      = wp_get_theme();
+		$screenshot = $theme->get_screenshot();
+		?>
+		<span class="svs__theme">
+			<?php if ( $screenshot ) : ?>
+				<img class="svs__theme-screenshot" src="<?php echo esc_url( $screenshot ); ?>" alt="" width="48" height="36" loading="lazy" decoding="async" />
+			<?php endif; ?>
+			<span class="svs__theme-name"><?php echo esc_html( $theme->display( 'Name', false ) ); ?></span>
+		</span>
+		<?php
 	}
 
 	/**
@@ -226,7 +283,7 @@ final class Switcher {
 			<div id="svs-panel" class="svs__panel" role="region" aria-labelledby="svs-title" hidden>
 				<div class="svs__header">
 					<p class="svs__title" id="svs-title"><?php echo esc_html( self::get_button_label() ); ?></p>
-					<button type="button" class="svs__reset"<?php echo array_filter( $selection ) ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
+					<?php self::the_actions( (bool) array_filter( $selection ) ); ?>
 				</div>
 
 				<div class="svs__body">
@@ -262,12 +319,7 @@ final class Switcher {
 					<?php endforeach; ?>
 				</div>
 
-				<?php if ( current_user_can( Settings::capability() ) ) : ?>
-					<a class="svs__settings" href="<?php echo esc_url( admin_url( 'themes.php?page=' . Settings::PAGE ) ); ?>">
-						<span class="svs__icon" aria-hidden="true"><?php self::the_icon( 'settings' ); ?></span>
-						<span><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></span>
-					</a>
-				<?php endif; ?>
+				<?php self::the_theme(); ?>
 				<span class="svs__status" role="status"></span>
 			</div>
 
