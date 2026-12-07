@@ -166,6 +166,9 @@ final class Switcher {
 					<?php endforeach; ?>
 				</div>
 
+				<?php if ( current_user_can( Settings::capability() ) ) : ?>
+					<a class="svs__settings" href="<?php echo esc_url( admin_url( 'themes.php?page=' . Settings::PAGE ) ); ?>"><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></a>
+				<?php endif; ?>
 				<span class="svs__status" role="status"></span>
 			</div>
 

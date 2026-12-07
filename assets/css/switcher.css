@@ -22,8 +22,8 @@
 	z-index: 100000;
 }
 
-/* Theme styles for buttons and paragraphs shouldn't reach the switcher. */
-.svs :where(button, p, span) {
+/* Theme styles for links, buttons and paragraphs shouldn't reach the switcher. */
+.svs :where(a, button, p, span) {
 	all: unset;
 	box-sizing: border-box;
 }
@@ -79,7 +79,7 @@
 
 /* A dot on the icon when something other than the theme's own styles is picked. */
 .svs__dot {
-	background: var(--svs-accent);
+	background: #fff;
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #1e1e1e;
 	display: none;
@@ -91,6 +91,7 @@
 }
 
 .svs[data-tone="light"] .svs__dot {
+	background: #1e1e1e;
 	box-shadow: 0 0 0 2px #fff;
 }
 
@@ -313,7 +314,8 @@
 	z-index: 100001;
 }
 
-/* In the bottom strip, beside the button. */
+/* In the bottom strip, beside the button: the Settings link for those who can change them, or the loading text. */
+.svs__settings,
 .svs__status {
 	align-items: center;
 	bottom: 16px;
@@ -325,6 +327,30 @@
 }
 
 .svs__status:empty {
+	display: none;
+}
+
+/* A text link like Reset, with room for its focus outline; the text lines up with the loading text. */
+a.svs__settings {
+	border-radius: 2px;
+	bottom: 23px;
+	color: var(--svs-accent);
+	cursor: pointer;
+	height: auto;
+	inset-inline-start: 12px;
+	padding: 4px;
+}
+
+.svs__settings:hover {
+	text-decoration: underline;
+}
+
+.svs__settings:focus-visible {
+	outline: 2px solid var(--svs-accent);
+	outline-offset: 2px;
+}
+
+.svs.is-busy .svs__settings {
 	display: none;
 }
 
