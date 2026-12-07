@@ -4,18 +4,24 @@
  * without a stylesheet of its own.
  */
 
+/*
+ * The inset (from the window's edges, and the panel's padding) and the button's height, larger on large screens,
+ * where a small button in the corner is easy to miss.
+ */
 .svs {
 	--svs-accent: var(--wp-admin-theme-color, #3858e9);
+	--svs-inset: 16px;
+	--svs-button: 40px;
 	align-items: end;
-	bottom: 16px;
+	bottom: var(--svs-inset);
 	color: #1e1e1e;
 	display: flex;
 	flex-direction: column;
 	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	gap: 8px;
-	inset-inline-end: 16px;
+	inset-inline-end: var(--svs-inset);
 	letter-spacing: normal;
-	max-width: calc(100vw - 32px);
+	max-width: calc(100vw - 2 * var(--svs-inset));
 	position: fixed;
 	text-align: start;
 	text-transform: none;
@@ -51,7 +57,7 @@
 	color: #fff;
 	display: flex;
 	gap: 4px;
-	height: 40px;
+	height: var(--svs-button);
 	padding-inline: 8px 12px;
 }
 
@@ -113,6 +119,20 @@
 	display: block;
 }
 
+/* On large screens, a larger button, further in from the corner, so it's easier to notice. */
+@media (min-width: 1600px) {
+
+	.svs {
+		--svs-inset: 24px;
+		--svs-button: 44px;
+	}
+
+	.svs__toggle,
+	a.svs__settings {
+		font-size: 14px;
+	}
+}
+
 /* On phones, the icon only; the label stays for screen readers. */
 @media (max-width: 600px) {
 
@@ -146,15 +166,15 @@
 	flex-direction: column;
 	inset-inline-end: 0;
 	max-width: 100vw;
-	padding-block-end: 72px;
+	padding-block-end: calc(2 * var(--svs-inset) + var(--svs-button));
 	position: fixed;
-	width: 296px;
+	width: calc(264px + 2 * var(--svs-inset));
 }
 
 /* A line between the groups and the bottom strip, like the header's. */
 .svs__panel::after {
 	background: #f0f0f0;
-	bottom: 72px;
+	bottom: calc(2 * var(--svs-inset) + var(--svs-button));
 	content: "";
 	height: 1px;
 	inset-inline: 0;
@@ -229,7 +249,7 @@
 	gap: 12px;
 	justify-content: space-between;
 	height: 56px;
-	padding: 0 16px;
+	padding: 0 var(--svs-inset);
 }
 
 /* A step up from the body text, like the Site Editor's sidebar title. */
@@ -265,7 +285,7 @@ a.svs__settings:hover {
 	gap: 24px;
 	max-height: min(480px, calc(100vh - 160px));
 	overflow-y: auto;
-	padding: 16px;
+	padding: var(--svs-inset);
 }
 
 /* A fixed height, so the larger name of the current pick doesn't make the heading taller. */
@@ -423,11 +443,11 @@ a.svs__settings:hover {
 .svs__settings,
 .svs__status {
 	align-items: center;
-	bottom: 16px;
+	bottom: var(--svs-inset);
 	color: #5e5e5e;
 	display: flex;
-	height: 40px;
-	inset-inline-start: 16px;
+	height: var(--svs-button);
+	inset-inline-start: var(--svs-inset);
 	position: absolute;
 }
 
@@ -437,10 +457,9 @@ a.svs__settings:hover {
 
 /* The same size and layout as the button beside it, with an icon, but without its outline. */
 a.svs__settings {
-	bottom: 16px;
 	cursor: pointer;
 	gap: 4px;
-	height: 40px;
+	height: var(--svs-button);
 	padding-inline: 8px 12px;
 }
 
