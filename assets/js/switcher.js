@@ -192,6 +192,10 @@
 			tooltip.append( fonts );
 		}
 		tooltip.hidden = false;
+		// Measure at the top left corner: where the last tooltip was, near the edge, the text can wrap and give a
+		// wrong size.
+		tooltip.style.left = '0px';
+		tooltip.style.top = '0px';
 		const rect = tile.getBoundingClientRect();
 		const width = tooltip.offsetWidth;
 		const left = Math.min( Math.max( 8, rect.left + rect.width / 2 - width / 2 ), window.innerWidth - width - 8 );
