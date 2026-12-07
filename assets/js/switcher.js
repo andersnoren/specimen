@@ -15,6 +15,29 @@
 		} catch ( e ) {}
 	};
 
+	// The cookie holds a selection per theme, keyed by stylesheet. Update this theme's, and keep the others.
+	const saveSelection = () => {
+		let themes = {};
+		const match = document.cookie.match( new RegExp( '(?:^|; )' + config.cookie + '=([^;]*)' ) );
+		if ( match ) {
+			try {
+				themes = JSON.parse( decodeURIComponent( match[ 1 ] ) ) || {};
+			} catch ( e ) {}
+		}
+		if ( Object.values( selection ).some( Boolean ) ) {
+			themes[ config.theme ] = selection;
+		} else {
+			delete themes[ config.theme ];
+		}
+		const value = Object.keys( themes ).length ? encodeURIComponent( JSON.stringify( themes ) ) : '';
+		document.cookie =
+			config.cookie + '=' + value +
+			';path=' + config.path +
+			( config.domain ? ';domain=' + config.domain : '' ) +
+			';SameSite=Lax' +
+			( value ? ';max-age=31536000' : ';max-age=0' );
+	};
+
 	let open = false;
 	try {
 		open = '1' === localStorage.getItem( 'svsOpen' );
@@ -32,8 +55,7 @@
 				selection.color = '';
 				selection.typography = '';
 			}
-			const value = Object.values( selection ).some( Boolean ) ? encodeURIComponent( JSON.stringify( selection ) ) : '';
-			document.cookie = config.cookie + '=' + value + ';path=/;SameSite=Lax' + ( value ? ';max-age=31536000' : ';max-age=0' );
+			saveSelection();
 			location.reload();
 		} )
 	);

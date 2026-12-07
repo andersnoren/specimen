@@ -45,11 +45,15 @@ final class Selection {
 	/**
 	 * The selection from the cookie: a variation slug per group, validated against the theme's variations.
 	 *
+	 * The cookie holds a selection per theme, keyed by stylesheet, so slugs don't carry over to another theme
+	 * that happens to have a variation with the same name.
+	 *
 	 * @return array Slugs keyed by group.
 	 */
 	public static function get() {
 		$cookie = isset( $_COOKIE[ self::COOKIE ] ) ? json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ), true ) : array();
-		return Variations::validate( $cookie );
+		$theme  = get_stylesheet();
+		return Variations::validate( is_array( $cookie ) && isset( $cookie[ $theme ] ) ? $cookie[ $theme ] : array() );
 	}
 
 	/**

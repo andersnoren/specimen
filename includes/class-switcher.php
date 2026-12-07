@@ -47,6 +47,9 @@ final class Switcher {
 			'var styleVariationSwitcher = ' . wp_json_encode(
 				array(
 					'cookie'    => Selection::COOKIE,
+					'path'      => COOKIEPATH,
+					'domain'    => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+					'theme'     => get_stylesheet(),
 					'selection' => Selection::get(),
 				)
 			) . ';',
