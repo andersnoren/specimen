@@ -98,6 +98,7 @@
 			root.querySelector( '.svs__tooltip' ).hidden = true;
 		}
 		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		root.classList.toggle( 'is-open', open );
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
 		} catch ( e ) {}
