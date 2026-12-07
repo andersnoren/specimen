@@ -136,7 +136,7 @@ final class Switcher {
 			<div id="svs-panel" class="svs__panel" role="region" aria-labelledby="svs-title" hidden>
 				<div class="svs__header">
 					<p class="svs__title" id="svs-title"><?php echo esc_html( self::get_button_label() ); ?></p>
-					<button type="button" class="svs__reset"<?php echo array_filter( $selection ) ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset', 'style-variation-switcher' ); ?></span></button>
+					<button type="button" class="svs__reset"<?php echo array_filter( $selection ) ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
 				</div>
 
 				<div class="svs__body">
@@ -145,16 +145,20 @@ final class Switcher {
 						if ( empty( $variations[ $group ] ) ) {
 							continue;
 						}
-						$options = array(
+						$options  = array(
 							'' => array(
 								'title' => __( 'Default', 'style-variation-switcher' ),
 								'data'  => Variations::get_theme_defaults(),
 							),
 						) + $variations[ $group ];
+						$current  = isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ]['title'] : $options['']['title'];
 						$label_id = 'svs-label-' . $group;
 						?>
 						<div class="svs__group" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>">
-							<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>"><?php echo esc_html( $labels[ $group ] ); ?></p>
+							<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>">
+								<span class="svs__group-name"><?php echo esc_html( $labels[ $group ] ); ?></span>
+								<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
+							</p>
 							<div class="svs__grid svs__grid--<?php echo esc_attr( $group ); ?>">
 								<?php
 								foreach ( $options as $slug => $variation ) {

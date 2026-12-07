@@ -199,12 +199,28 @@
 }
 
 .svs__group-title {
-	display: block;
+	align-items: baseline;
+	display: flex;
 	font-size: 11px;
-	font-weight: 500;
+	gap: 8px;
 	line-height: 1.4;
 	margin-bottom: 12px;
+}
+
+.svs__group-name {
+	flex-shrink: 0;
+	font-weight: 500;
 	text-transform: uppercase;
+}
+
+/* The current pick, so its name shows without hovering; long names are cut short. */
+.svs__group-current {
+	color: #757575;
+	font-size: 12px;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .svs__grid {
