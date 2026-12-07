@@ -88,10 +88,21 @@
 		applySelection();
 	};
 
-	/* Opening and closing the panel. */
+	/*
+	 * Opening and closing the panel. Any element with data-svs-toggle opens and closes it: the floating button, the
+	 * admin bar item, and toggles printed with style_variation_switcher_toggle() anywhere on the page.
+	 */
 
-	// By the button, since the panel stays visible for a moment while it closes.
-	const isOpen = () => 'true' === toggle.getAttribute( 'aria-expanded' );
+	const toggles = () => document.querySelectorAll( '[data-svs-toggle]' );
+
+	// The toggle that opened the panel, to return the focus to when it closes.
+	let opener = null;
+
+	// Whether an element is on screen, so the focus isn't sent to a hidden one.
+	const isVisible = ( element ) => element && element.getClientRects().length > 0;
+
+	// By the switcher's class, set right away, since the panel stays visible for a moment while it closes.
+	const isOpen = () => root.classList.contains( 'is-open' );
 
 	const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
 	let closing = null;
@@ -119,7 +130,7 @@
 				panel.hidden = true;
 			}
 		}
-		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		toggles().forEach( ( element ) => element.setAttribute( 'aria-expanded', open ? 'true' : 'false' ) );
 		root.classList.toggle( 'is-open', open );
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
@@ -173,12 +184,34 @@
 	setOpen( startOpen, false );
 	root.hidden = false;
 
-	toggle.addEventListener( 'click', () => setOpen( ! isOpen(), true ) );
+	// Return the focus to the toggle that opened the panel, or the floating button, whichever is on screen.
+	const returnFocus = () => {
+		const target = [ opener, toggle ].find( isVisible );
+		if ( target ) {
+			target.focus();
+		}
+	};
+
+	// One listener for every toggle, wherever it is and whenever it was added.
+	document.addEventListener( 'click', ( event ) => {
+		const element = event.target.closest( '[data-svs-toggle]' );
+		if ( ! element ) {
+			return;
+		}
+		event.preventDefault();
+		if ( isOpen() ) {
+			setOpen( false, true );
+			returnFocus();
+		} else {
+			opener = element;
+			setOpen( true, true );
+		}
+	} );
 
 	root.addEventListener( 'keydown', ( event ) => {
 		if ( 'Escape' === event.key && isOpen() ) {
 			setOpen( false );
-			toggle.focus();
+			returnFocus();
 		}
 	} );
 

@@ -185,6 +185,14 @@
 	z-index: 1;
 }
 
+/*
+ * Without the floating button (another toggle opens the panel), the button only shows while the panel is open, as
+ * the Close button in its bottom strip.
+ */
+.svs.is-floating-off .svs__toggle[aria-expanded="false"] {
+	display: none;
+}
+
 /* On the panel, a light outlined button, so it doesn't outweigh the content. */
 .svs.is-open .svs__toggle {
 	background: #fff;

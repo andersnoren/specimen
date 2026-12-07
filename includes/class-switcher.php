@@ -34,6 +34,22 @@ final class Switcher {
 	}
 
 	/**
+	 * Whether the floating button shows in the corner. Without it, another toggle opens the panel, and the button
+	 * shows only while the panel is open, as its Close button.
+	 *
+	 * @return bool
+	 */
+	public static function shows_floating_button() {
+		/**
+		 * Filters whether the floating button shows, for sites that open the switcher with a toggle of their own,
+		 * printed with style_variation_switcher_toggle().
+		 *
+		 * @param bool $show Whether the floating button shows.
+		 */
+		return (bool) apply_filters( 'style_variation_switcher_show_floating_button', true );
+	}
+
+	/**
 	 * Enqueue the switcher's styles and scripts.
 	 */
 	public static function enqueue() {
@@ -172,7 +188,7 @@ final class Switcher {
 			'typography' => __( 'Typography', 'style-variation-switcher' ),
 		);
 		?>
-		<div id="svs" class="svs<?php echo array_filter( $selection ) ? ' has-selection' : ''; ?>" hidden>
+		<div id="svs" class="svs<?php echo array_filter( $selection ) ? ' has-selection' : ''; ?><?php echo self::shows_floating_button() ? '' : ' is-floating-off'; ?>" hidden>
 			<div id="svs-panel" class="svs__panel" role="region" aria-labelledby="svs-title" hidden>
 				<div class="svs__header">
 					<p class="svs__title" id="svs-title"><?php echo esc_html( self::get_button_label() ); ?></p>
@@ -221,7 +237,7 @@ final class Switcher {
 				<span class="svs__status" role="status"></span>
 			</div>
 
-			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel">
+			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel" data-svs-toggle>
 				<span class="svs__icon" aria-hidden="true">
 					<?php // The Styles icon: a half-filled circle, as in the Site Editor. An × while the panel is open. ?>
 					<?php self::the_icon( 'styles', 'svs__icon-styles' ); ?>
