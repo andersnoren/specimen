@@ -431,10 +431,13 @@ a.svs__settings:hover {
 	display: none;
 }
 
-/* Centered on the button beside it. */
+/* The same size and layout as the button beside it, with an icon, but without its outline. */
 a.svs__settings {
-	bottom: 20px;
+	bottom: 16px;
 	cursor: pointer;
+	gap: 4px;
+	height: 40px;
+	padding-inline: 8px 12px;
 }
 
 .svs.is-busy .svs__settings {

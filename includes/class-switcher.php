@@ -185,7 +185,10 @@ final class Switcher {
 				</div>
 
 				<?php if ( current_user_can( Settings::capability() ) ) : ?>
-					<a class="svs__settings" href="<?php echo esc_url( admin_url( 'themes.php?page=' . Settings::PAGE ) ); ?>"><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></a>
+					<a class="svs__settings" href="<?php echo esc_url( admin_url( 'themes.php?page=' . Settings::PAGE ) ); ?>">
+						<span class="svs__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="2.1 3.59" /><circle cx="12" cy="12" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="12" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></span>
+						<span><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></span>
+					</a>
 				<?php endif; ?>
 				<span class="svs__status" role="status"></span>
 			</div>
