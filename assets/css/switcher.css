@@ -306,8 +306,10 @@ a.svs__settings:hover {
 	position: relative;
 }
 
-.svs__tile:hover {
-	box-shadow: 0 0 0 1px #949494;
+/* On hover, the preview's own edge darkens, like in the Site Editor, rather than a ring around the tile. */
+.svs__tile:hover .svs__stripes::after,
+.svs__tile:hover .svs__card {
+	box-shadow: inset 0 0 0 1px #949494;
 }
 
 .svs__tile[aria-pressed="true"] {
