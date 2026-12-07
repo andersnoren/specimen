@@ -183,7 +183,14 @@
 	const tooltip = root.querySelector( '.svs__tooltip' );
 
 	const showTooltip = ( tile ) => {
-		tooltip.textContent = tile.getAttribute( 'aria-label' );
+		// The name, with a typography preset's fonts on a line of their own.
+		tooltip.textContent = tile.dataset.name;
+		if ( tile.dataset.fonts ) {
+			const fonts = document.createElement( 'span' );
+			fonts.className = 'svs__tooltip-fonts';
+			fonts.textContent = tile.dataset.fonts;
+			tooltip.append( fonts );
+		}
 		tooltip.hidden = false;
 		const rect = tile.getBoundingClientRect();
 		const width = tooltip.offsetWidth;

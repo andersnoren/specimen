@@ -77,6 +77,12 @@
 	display: none;
 }
 
+/* "Close" while the panel is open; the button only closes it then. */
+.svs__toggle[aria-expanded="false"] .svs__label-close,
+.svs__toggle[aria-expanded="true"] .svs__label-open {
+	display: none;
+}
+
 /* A dot on the icon when something other than the theme's own styles is picked. */
 .svs__dot {
 	background: #fff;
@@ -338,6 +344,11 @@
 	pointer-events: none;
 	position: fixed;
 	z-index: 100001;
+}
+
+.svs__tooltip-fonts {
+	color: #ddd;
+	display: block;
 }
 
 /* In the bottom strip, beside the button: the Settings link for those who can change them, or the loading text. */

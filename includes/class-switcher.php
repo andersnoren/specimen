@@ -151,13 +151,15 @@ final class Switcher {
 								'data'  => Variations::get_theme_defaults(),
 							),
 						) + $variations[ $group ];
-						$current  = isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ]['title'] : $options['']['title'];
+						$current  = '' !== $selection[ $group ] && isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ]['title'] : '';
 						$label_id = 'svs-label-' . $group;
 						?>
 						<div class="svs__group" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>">
 							<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>">
 								<span class="svs__group-name"><?php echo esc_html( $labels[ $group ] ); ?></span>
-								<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
+								<?php if ( $current ) : ?>
+									<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
+								<?php endif; ?>
 							</p>
 							<div class="svs__grid svs__grid--<?php echo esc_attr( $group ); ?>">
 								<?php
@@ -183,7 +185,10 @@ final class Switcher {
 					<svg class="svs__icon-close" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 					<span class="svs__dot"></span>
 				</span>
-				<span class="svs__label"><?php echo esc_html( self::get_button_label() ); ?></span>
+				<span class="svs__label">
+					<span class="svs__label-open"><?php echo esc_html( self::get_button_label() ); ?></span>
+					<span class="svs__label-close"><?php esc_html_e( 'Close', 'style-variation-switcher' ); ?></span>
+				</span>
 			</button>
 			<span class="svs__tooltip" aria-hidden="true" hidden></span>
 		</div>
@@ -199,16 +204,18 @@ final class Switcher {
 	 * @param bool   $selected  Whether it's the current choice.
 	 */
 	private static function the_tile( $group, $slug, $variation, $selected ) {
-		$name = $variation['title'];
+		$name  = $variation['title'];
+		$label = $name;
+		$fonts = '';
 		if ( 'typography' === $group ) {
-			$fonts = Variations::get_font_preview( $variation['data'] )['names'];
+			$fonts = implode( ' / ', Variations::get_font_preview( $variation['data'] )['names'] );
 			if ( $fonts ) {
 				/* translators: 1: Typography preset name. 2: Font names, like "Lato / Literata". */
-				$name = sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $name, implode( ' / ', $fonts ) );
+				$label = sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $name, $fonts );
 			}
 		}
 		?>
-		<button type="button" class="svs__tile svs__tile--<?php echo esc_attr( $group ); ?>" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" aria-label="<?php echo esc_attr( $name ); ?>" aria-pressed="<?php echo $selected ? 'true' : 'false'; ?>">
+		<button type="button" class="svs__tile svs__tile--<?php echo esc_attr( $group ); ?>" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" data-name="<?php echo esc_attr( $name ); ?>" data-fonts="<?php echo esc_attr( $fonts ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-pressed="<?php echo $selected ? 'true' : 'false'; ?>">
 			<?php
 			if ( 'color' === $group ) {
 				echo '<span class="svs__stripes">';

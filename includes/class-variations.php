@@ -21,6 +21,13 @@ final class Variations {
 	const GROUPS = array( 'style', 'color', 'typography' );
 
 	/**
+	 * The styles of the theme's theme.json files, as JSON. Set by get_theme_defaults().
+	 *
+	 * @var string
+	 */
+	private static $theme_styles = '';
+
+	/**
 	 * Variations by group and slug.
 	 *
 	 * @var array|null
@@ -133,6 +140,10 @@ final class Variations {
 			$decoded = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : array();
 			$data[]  = is_array( $decoded ) ? $decoded : array();
 		}
+		self::$theme_styles = '';
+		foreach ( $data as $theme_json ) {
+			self::$theme_styles .= wp_json_encode( isset( $theme_json['styles'] ) ? $theme_json['styles'] : array() );
+		}
 		$defaults = array();
 		foreach ( $paths as $path ) {
 			foreach ( $data as $theme_json ) {
@@ -144,6 +155,17 @@ final class Variations {
 			}
 		}
 		return $defaults;
+	}
+
+	/**
+	 * The styles of the theme's theme.json files (the child theme's and the parent's), as JSON, to look up which
+	 * presets they use.
+	 *
+	 * @return string
+	 */
+	private static function get_theme_styles() {
+		self::get_theme_defaults();
+		return self::$theme_styles;
 	}
 
 	/**
@@ -238,7 +260,18 @@ final class Variations {
 
 		$body    = self::resolve_font_family( $body, $families );
 		$heading = self::resolve_font_family( $heading, $families );
-		$names   = array_values( array_unique( array_filter( array( $heading['name'], $body['name'] ) ) ) );
+
+		// After the heading and body fonts, the other font families the variation (or the theme) defines that its
+		// styles or the theme's use, like an accent font for buttons and meta. Defined but unused ones are left out.
+		$own   = isset( $data['settings']['typography']['fontFamilies'] ) ? (array) $data['settings']['typography']['fontFamilies'] : (array) _wp_array_get( $theme, array( 'settings', 'typography', 'fontFamilies' ), array() );
+		$used  = self::get_theme_styles() . wp_json_encode( isset( $data['styles'] ) ? $data['styles'] : array() );
+		$names = array( $heading['name'], $body['name'] );
+		foreach ( $own as $family ) {
+			if ( isset( $family['slug'], $family['name'] ) && preg_match( '/font-family(?:\\||--)' . preg_quote( (string) $family['slug'], '/' ) . '(?![a-z0-9-])/', $used ) ) {
+				$names[] = (string) $family['name'];
+			}
+		}
+		$names = array_values( array_unique( array_filter( $names ) ) );
 
 		return array(
 			'heading' => $heading['css'],
