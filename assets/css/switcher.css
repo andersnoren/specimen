@@ -36,6 +36,7 @@
 	cursor: pointer;
 }
 
+.svs a:focus-visible,
 .svs button:focus-visible {
 	outline: 2px solid var(--svs-accent);
 	outline-offset: 2px;
@@ -194,14 +195,27 @@
 	font-weight: 600;
 }
 
-.svs__reset {
+/*
+ * Reset styles and Settings: text buttons like the editor's tertiary buttons, 32px tall with a light tint of the
+ * accent color on hover. Pulled out by their padding so the text lines up with the panel's content.
+ */
+.svs__reset,
+a.svs__settings {
+	align-items: center;
 	border-radius: 2px;
 	color: var(--svs-accent);
-	padding: 4px;
+	display: inline-flex;
+	height: 32px;
+	padding: 0 8px;
 }
 
-.svs__reset:hover {
-	text-decoration: underline;
+.svs__reset {
+	margin-inline-end: -8px;
+}
+
+.svs__reset:hover,
+a.svs__settings:hover {
+	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
 }
 
 /* The groups scroll inside the panel, so the panel keeps its size however many variations there are. */
@@ -231,7 +245,7 @@
 
 /* The current pick, so its name shows without hovering; long names are cut short. */
 .svs__group-current {
-	color: #757575;
+	color: #5e5e5e;
 	font-size: 12px;
 	min-width: 0;
 	overflow: hidden;
@@ -356,7 +370,7 @@
 .svs__status {
 	align-items: center;
 	bottom: 16px;
-	color: #757575;
+	color: #5e5e5e;
 	display: flex;
 	height: 40px;
 	inset-inline-start: 16px;
@@ -367,24 +381,11 @@
 	display: none;
 }
 
-/* A text link like Reset, with room for its focus outline; the text lines up with the loading text. */
+/* Centered on the button beside it; the text lines up with the loading text. */
 a.svs__settings {
-	border-radius: 2px;
-	bottom: 23px;
-	color: var(--svs-accent);
+	bottom: 20px;
 	cursor: pointer;
-	height: auto;
-	inset-inline-start: 12px;
-	padding: 4px;
-}
-
-.svs__settings:hover {
-	text-decoration: underline;
-}
-
-.svs__settings:focus-visible {
-	outline: 2px solid var(--svs-accent);
-	outline-offset: 2px;
+	inset-inline-start: 8px;
 }
 
 .svs.is-busy .svs__settings {
