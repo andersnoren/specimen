@@ -30,6 +30,28 @@
 	text-align: start;
 	text-transform: none;
 	z-index: 100000;
+
+	/*
+	 * Inherited text properties the font shorthand doesn't reset, so a theme's settings on body (checked with
+	 * extreme values: indents, word spacing, shadows, white-space and so on) don't reach the switcher.
+	 */
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	color-scheme: light;
+	font-feature-settings: normal;
+	font-kerning: auto;
+	font-optical-sizing: auto;
+	font-synthesis: weight style small-caps;
+	font-variation-settings: normal;
+	hyphens: manual;
+	line-break: auto;
+	overflow-wrap: normal;
+	text-indent: 0;
+	text-rendering: auto;
+	text-shadow: none;
+	white-space: normal;
+	word-break: normal;
+	word-spacing: normal;
 }
 
 /* Theme styles for links, buttons and paragraphs shouldn't reach the switcher. */
