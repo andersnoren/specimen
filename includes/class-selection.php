@@ -21,6 +21,8 @@ final class Selection {
 	 */
 	public static function init() {
 		add_filter( 'wp_theme_json_data_theme', array( __CLASS__, 'merge' ) );
+		add_filter( 'pre_transient_wp_styles_for_blocks', array( __CLASS__, 'get_blocks_cache' ) );
+		add_filter( 'pre_update_option__transient_wp_styles_for_blocks', array( __CLASS__, 'set_blocks_cache' ), 10, 2 );
 	}
 
 	/**
@@ -68,5 +70,65 @@ final class Selection {
 			}
 		}
 		return $theme_json;
+	}
+
+	/*
+	 * WordPress caches the global styles of every block in one transient, labeled with a hash of the merged theme.json
+	 * data, and rebuilds and rewrites it whenever the hash changes. Requests with a selection would rewrite it on every
+	 * page view that follows one with another selection. So they get a cache of their own, one per selection, which
+	 * expires and isn't autoloaded, and leave the shared one to requests without a selection.
+	 *
+	 * With a persistent object cache, transients live there instead of in the options table, so writes are cheap.
+	 */
+
+	/**
+	 * The key of the block styles cache for this request's selection, or an empty string to use WordPress's own.
+	 *
+	 * @return string
+	 */
+	private static function get_blocks_cache_key() {
+		if ( wp_using_ext_object_cache() || Variations::is_reading() || ! self::is_active_request() ) {
+			return '';
+		}
+		$selection = self::get();
+		if ( ! array_filter( $selection ) ) {
+			return '';
+		}
+		return 'style_variation_switcher_blocks_' . md5( get_stylesheet() . '|' . implode( '|', $selection ) );
+	}
+
+	/**
+	 * Read the block styles cache for the selection instead of the shared one.
+	 *
+	 * @param mixed $pre The value to return instead of the transient's, or false.
+	 * @return mixed
+	 */
+	public static function get_blocks_cache( $pre ) {
+		$key = self::get_blocks_cache_key();
+		if ( ! $key ) {
+			return $pre;
+		}
+		$cached = get_transient( $key );
+		// An empty cache rather than false, so WordPress doesn't fall back to the shared one.
+		return is_array( $cached ) ? $cached : array(
+			'hash'   => '',
+			'blocks' => array(),
+		);
+	}
+
+	/**
+	 * Save the block styles cache for the selection, and keep the shared one as it was.
+	 *
+	 * @param mixed $value     The new value.
+	 * @param mixed $old_value The current value.
+	 * @return mixed The value to save; the current value cancels the update.
+	 */
+	public static function set_blocks_cache( $value, $old_value ) {
+		$key = self::get_blocks_cache_key();
+		if ( ! $key ) {
+			return $value;
+		}
+		set_transient( $key, $value, DAY_IN_SECONDS );
+		return $old_value;
 	}
 }
