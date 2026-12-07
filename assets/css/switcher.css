@@ -67,17 +67,14 @@
 	width: 24px;
 }
 
+/* One icon at a time: the Styles icon while closed, the × while open. */
 .svs__icon svg {
 	display: block;
 }
 
-.svs__icon-close,
+.svs__toggle[aria-expanded="false"] .svs__icon-close,
 .svs__toggle[aria-expanded="true"] .svs__icon-styles {
 	display: none;
-}
-
-.svs__toggle[aria-expanded="true"] .svs__icon-close {
-	display: block;
 }
 
 /* A dot on the icon when something other than the theme's own styles is picked. */
