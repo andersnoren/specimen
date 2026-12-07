@@ -1,100 +1,226 @@
-#svs {
-	position: fixed;
+/*
+ * The switcher. It keeps a look of its own, so it reads the same on every theme. Logical properties (inline-end,
+ * text-align: start) put it in the bottom left corner on right-to-left sites, without a stylesheet of its own.
+ */
+
+.svs {
+	align-items: end;
 	bottom: 16px;
-	right: 16px;
-	z-index: 100000;
-	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
 	color: #1e1e1e;
-	text-align: left;
+	display: flex;
+	flex-direction: column;
+	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+	gap: 8px;
+	inset-inline-end: 16px;
 	letter-spacing: normal;
+	max-width: calc(100vw - 32px);
+	position: fixed;
+	text-align: start;
 	text-transform: none;
+	z-index: 100000;
 }
 
-/* Theme button styles shouldn't reach the switcher. */
-#svs :where(button) {
+/* Theme styles for buttons, inputs and lists shouldn't reach the switcher. */
+.svs :where(button, input, ul, li, p) {
 	all: unset;
 	box-sizing: border-box;
+}
+
+.svs [hidden] {
+	display: none !important;
+}
+
+.svs :where(button, [role="option"]) {
 	cursor: pointer;
 }
 
-#svs #svs-toggle {
-	display: block;
-	margin-left: auto;
-	padding: 8px 12px;
-	background: #1e1e1e;
-	color: #fff;
-	border-radius: 4px;
-	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-#svs-panel {
-	display: none;
-	gap: 16px;
-	margin-bottom: 8px;
-	padding: 12px;
-	max-height: 70vh;
-	overflow: auto;
-	background: #fff;
-	border-radius: 6px;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-}
-
-#svs.is-open #svs-panel {
-	display: flex;
-}
-
-#svs .svs-group {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	min-width: 180px;
-}
-
-#svs .svs-group strong {
-	padding: 0 8px 4px;
-	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-	color: #757575;
-}
-
-#svs .svs-option {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 2px 8px;
-	padding: 6px 8px;
-	border-radius: 4px;
-}
-
-#svs .svs-option:hover {
-	background: #f0f0f0;
-}
-
-#svs .svs-option[aria-pressed="true"] {
-	box-shadow: inset 0 0 0 1.5px #1e1e1e;
-	font-weight: 600;
-}
-
-#svs .svs-option:focus-visible {
+.svs :where(button, input):focus-visible {
 	outline: 2px solid #3858e9;
 	outline-offset: 1px;
 }
 
-#svs .svs-swatches {
+.svs__toggle {
+	background: #1e1e1e;
+	border-radius: 4px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+	color: #fff;
+	padding: 8px 12px;
+}
+
+.svs__panel {
+	background: #fff;
+	border-radius: 6px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+	box-sizing: border-box;
+	max-height: calc(100vh - 80px);
+	max-width: 100%;
+	overflow: auto;
+	padding: 12px;
+}
+
+.svs__groups {
+	display: flex;
+	gap: 16px;
+}
+
+.svs__group {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 220px;
+}
+
+.svs__group-title {
+	color: #757575;
+	display: block;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.05em;
+	padding: 0 8px 4px;
+	text-transform: uppercase;
+}
+
+.svs__options {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+/* An option: its preview, then its name and fonts. */
+.svs__option {
+	align-items: center;
+	border-radius: 4px;
+	display: flex;
+	gap: 8px;
+	padding: 6px 8px;
+}
+
+.svs__option:hover,
+.svs__option.is-active {
+	background: #f0f0f0;
+}
+
+.svs__option:is([aria-pressed="true"], [aria-selected="true"]) {
+	box-shadow: inset 0 0 0 1.5px #1e1e1e;
+	font-weight: 600;
+}
+
+.svs__preview,
+.svs__field-preview {
+	display: flex;
+	flex: none;
+	justify-content: center;
+	width: 40px;
+}
+
+.svs__swatches {
 	display: flex;
 }
 
-#svs .svs-swatches span {
-	width: 12px;
-	height: 12px;
+.svs__swatches span {
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	height: 12px;
+	width: 8px;
 }
 
-#svs .svs-fonts {
-	flex-basis: 100%;
+.svs__aa {
+	font-size: 20px;
+	font-weight: 400;
+	line-height: 1;
+}
+
+.svs__text {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.svs__title {
+	overflow-wrap: anywhere;
+}
+
+.svs__fonts {
+	color: #757575;
 	font-size: 11px;
 	font-weight: 400;
+}
+
+/* The searchable dropdown: the current option in a field, and the list below it. */
+.svs__field {
+	align-items: center;
+	border: 1px solid #949494;
+	border-radius: 4px;
+	display: flex;
+	gap: 8px;
+	padding-inline-start: 8px;
+}
+
+.svs__field:focus-within {
+	border-color: #3858e9;
+	box-shadow: 0 0 0 1px #3858e9;
+}
+
+.svs__input {
+	cursor: text;
+	flex: 1;
+	min-width: 0;
+	padding-block: 8px;
+	padding-inline-end: 8px;
+}
+
+.svs__input:focus-visible {
+	outline: none;
+}
+
+.svs__listbox {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin-top: 4px;
+	max-height: 240px;
+	overflow: auto;
+}
+
+.svs__footer {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+	justify-content: space-between;
+	margin-top: 12px;
+}
+
+.svs__footer:has(.svs__reset[hidden]):has(.svs__status:empty) {
+	display: none;
+}
+
+.svs__reset {
+	border-radius: 4px;
+	box-shadow: inset 0 0 0 1px #1e1e1e;
+	padding: 6px 12px;
+}
+
+.svs__reset:hover {
+	background: #f0f0f0;
+}
+
+.svs__status {
 	color: #757575;
+}
+
+/* While the page reloads with the new styles. */
+.svs.is-busy .svs__groups,
+.svs.is-busy .svs__reset {
+	opacity: 0.5;
+	pointer-events: none;
+}
+
+@media (max-width: 600px) {
+
+	.svs__groups {
+		flex-direction: column;
+	}
+
+	.svs__group {
+		width: auto;
+	}
 }

@@ -70,7 +70,14 @@ final class Variations {
 			} else {
 				$group = 'style';
 			}
-			self::$variations[ $group ][ sanitize_title( $title ) ] = array(
+			// Two variations in a group can share a title. Number the later ones, in file order, so both can be picked.
+			$base = sanitize_title( $title );
+			$base = '' !== $base ? $base : $group;
+			$slug = $base;
+			for ( $i = 2; isset( self::$variations[ $group ][ $slug ] ); $i++ ) {
+				$slug = $base . '-' . $i;
+			}
+			self::$variations[ $group ][ $slug ] = array(
 				'title' => $title,
 				'data'  => $data,
 			);
@@ -101,15 +108,40 @@ final class Variations {
 	}
 
 	/**
-	 * The theme's own theme.json (child theme first), for the swatches and font names of the Default options.
-	 * Read from the file, so the resolver's cached data isn't touched.
+	 * The theme's own palette, fonts and font choices, for the swatches and font preview of the Default options. Each
+	 * comes from the child theme's theme.json if it has it, and from the parent theme's otherwise. Read from the files,
+	 * so the resolver's cached data isn't touched.
 	 *
-	 * @return array
+	 * @return array Theme.json data.
 	 */
 	public static function get_theme_defaults() {
-		$file = get_theme_file_path( 'theme.json' );
-		$data = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : array();
-		return is_array( $data ) ? $data : array();
+		static $defaults = null;
+		if ( null !== $defaults ) {
+			return $defaults;
+		}
+		$paths = array(
+			array( 'settings', 'color', 'palette' ),
+			array( 'settings', 'typography', 'fontFamilies' ),
+			array( 'styles', 'typography', 'fontFamily' ),
+			array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ),
+		);
+		$files = array_unique( array( get_stylesheet_directory() . '/theme.json', get_template_directory() . '/theme.json' ) );
+		$data  = array();
+		foreach ( $files as $file ) {
+			$decoded = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : array();
+			$data[]  = is_array( $decoded ) ? $decoded : array();
+		}
+		$defaults = array();
+		foreach ( $paths as $path ) {
+			foreach ( $data as $theme_json ) {
+				$value = _wp_array_get( $theme_json, $path, null );
+				if ( null !== $value ) {
+					_wp_array_set( $defaults, $path, $value );
+					break;
+				}
+			}
+		}
+		return $defaults;
 	}
 
 	/**
@@ -120,7 +152,70 @@ final class Variations {
 	 */
 	public static function get_swatches( $data ) {
 		$palette = isset( $data['settings']['color']['palette'] ) ? $data['settings']['color']['palette'] : array();
-		return array_slice( wp_list_pluck( $palette, 'color' ), 0, 5 );
+		return array_slice( array_filter( wp_list_pluck( $palette, 'color' ), 'is_string' ), 0, 5 );
+	}
+
+	/**
+	 * What a typography preview needs: the heading and body font families as CSS values, and their names.
+	 *
+	 * A preset usually sets fonts by referring to its own font families, so references are looked up in the
+	 * variation's font families first and the theme's after. What the variation leaves out comes from the theme.
+	 *
+	 * @param array $data Theme.json data of a variation, or the theme's defaults.
+	 * @return array With "heading" and "body" (CSS font-family values, or empty strings) and "names".
+	 */
+	public static function get_font_preview( $data ) {
+		$theme    = self::get_theme_defaults();
+		$families = array_merge(
+			isset( $data['settings']['typography']['fontFamilies'] ) ? (array) $data['settings']['typography']['fontFamilies'] : array(),
+			isset( $theme['settings']['typography']['fontFamilies'] ) ? (array) $theme['settings']['typography']['fontFamilies'] : array()
+		);
+
+		$body    = _wp_array_get( $data, array( 'styles', 'typography', 'fontFamily' ), _wp_array_get( $theme, array( 'styles', 'typography', 'fontFamily' ), '' ) );
+		$heading = _wp_array_get( $data, array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ), _wp_array_get( $theme, array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ), $body ) );
+
+		$body    = self::resolve_font_family( $body, $families );
+		$heading = self::resolve_font_family( $heading, $families );
+		$names   = array_values( array_unique( array_filter( array( $heading['name'], $body['name'] ) ) ) );
+
+		return array(
+			'heading' => $heading['css'],
+			'body'    => $body['css'],
+			'names'   => $names ? $names : self::get_font_names( $data ),
+		);
+	}
+
+	/**
+	 * A font family reference, like "var:preset|font-family|body" or "var(--wp--preset--font-family--body)", as a CSS
+	 * value and a name. Values that aren't references are used as they are.
+	 *
+	 * @param mixed $value    The reference or value.
+	 * @param array $families Font families to look references up in, first match wins.
+	 * @return array With "css" and "name".
+	 */
+	private static function resolve_font_family( $value, $families ) {
+		$none = array(
+			'css'  => '',
+			'name' => '',
+		);
+		if ( ! is_string( $value ) || '' === $value ) {
+			return $none;
+		}
+		if ( ! preg_match( '/^var(?::preset\|font-family\||\(--wp--preset--font-family--)([a-z0-9-]+)\)?$/', $value, $match ) ) {
+			return false === strpos( $value, 'var' ) ? array(
+				'css'  => $value,
+				'name' => '',
+			) : $none;
+		}
+		foreach ( $families as $family ) {
+			if ( isset( $family['slug'], $family['fontFamily'] ) && $match[1] === $family['slug'] ) {
+				return array(
+					'css'  => (string) $family['fontFamily'],
+					'name' => isset( $family['name'] ) ? (string) $family['name'] : '',
+				);
+			}
+		}
+		return $none;
 	}
 
 	/**
