@@ -229,8 +229,9 @@
 	padding: 0 16px;
 }
 
+/* A step up from the body text, like the Site Editor's sidebar title. */
 .svs__title {
-	font-size: 13px;
+	font-size: 15px;
 	font-weight: 600;
 }
 
