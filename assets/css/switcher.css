@@ -355,8 +355,9 @@
 	white-space: nowrap;
 }
 
+/* The highlight follows the pointer, or keyboard focus only: opening with a mouse focuses the first item too. */
 .svs__menu .svs__menu-item:hover,
-.svs__menu .svs__menu-item:focus {
+.svs__menu .svs__menu-item:focus-visible {
 	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
 	color: var(--svs-accent);
 }
