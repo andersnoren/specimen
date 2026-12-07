@@ -1,15 +1,17 @@
 /*
- * The switcher. It keeps a look of its own, so it reads the same on every theme. Logical properties (inline-end,
- * text-align: start) put it in the bottom left corner on right-to-left sites, without a stylesheet of its own.
+ * The switcher, modeled on the Site Editor's Styles tab. It keeps a look of its own, so it reads the same on every
+ * theme. Logical properties (inline-end, text-align: start) put it in the bottom left corner on right-to-left sites,
+ * without a stylesheet of its own.
  */
 
 .svs {
+	--svs-accent: var(--wp-admin-theme-color, #3858e9);
 	align-items: end;
 	bottom: 16px;
 	color: #1e1e1e;
 	display: flex;
 	flex-direction: column;
-	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
 	gap: 8px;
 	inset-inline-end: 16px;
 	letter-spacing: normal;
@@ -20,8 +22,8 @@
 	z-index: 100000;
 }
 
-/* Theme styles for buttons, inputs and lists shouldn't reach the switcher. */
-.svs :where(button, input, ul, li, p) {
+/* Theme styles for buttons and paragraphs shouldn't reach the switcher. */
+.svs :where(button, p, span) {
 	all: unset;
 	box-sizing: border-box;
 }
@@ -30,13 +32,13 @@
 	display: none !important;
 }
 
-.svs :where(button, [role="option"]) {
+.svs button {
 	cursor: pointer;
 }
 
-.svs :where(button, input):focus-visible {
-	outline: 2px solid #3858e9;
-	outline-offset: 1px;
+.svs button:focus-visible {
+	outline: 2px solid var(--svs-accent);
+	outline-offset: 2px;
 }
 
 .svs__toggle {
@@ -49,186 +51,178 @@
 
 .svs__panel {
 	background: #fff;
-	border-radius: 6px;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+	border-radius: 8px;
+	box-shadow: 0 4px 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
 	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
 	max-width: 100%;
-	padding: 12px;
 	width: 280px;
 }
 
-/* The groups stack, so the panel keeps the same width whatever is picked. */
-.svs__groups {
+.svs__header {
+	align-items: center;
+	border-bottom: 1px solid #f0f0f0;
 	display: flex;
-	flex-direction: column;
 	gap: 12px;
+	justify-content: space-between;
+	min-height: 48px;
+	padding: 0 16px;
 }
 
-.svs__group {
+.svs__title {
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.svs__reset {
+	border-radius: 2px;
+	color: var(--svs-accent);
+	padding: 4px;
+}
+
+.svs__reset:hover {
+	text-decoration: underline;
+}
+
+/* The groups scroll inside the panel, so the panel keeps its size however many variations there are. */
+.svs__body {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
+	gap: 24px;
+	max-height: min(480px, calc(100vh - 140px));
+	overflow-y: auto;
+	padding: 16px;
 }
 
 .svs__group-title {
-	color: #757575;
 	display: block;
 	font-size: 11px;
-	font-weight: 600;
-	letter-spacing: 0.05em;
-	padding: 0 8px 4px;
+	font-weight: 500;
+	line-height: 1.4;
+	margin-bottom: 12px;
 	text-transform: uppercase;
 }
 
-.svs__options {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
+.svs__grid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-/* An option: its preview, then its name and fonts. */
-.svs__option {
-	align-items: center;
+.svs__grid--typography {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* A tile. The selected one gets a dark ring with a little space around the preview, like in the Site Editor. */
+.svs__tile {
 	border-radius: 4px;
-	display: flex;
-	gap: 8px;
-	padding: 6px 8px;
+	display: block;
+	padding: 2px;
+	position: relative;
 }
 
-.svs__option:hover,
-.svs__option.is-active {
-	background: #f0f0f0;
+.svs__tile:hover {
+	box-shadow: 0 0 0 1px #949494;
 }
 
-.svs__option:is([aria-pressed="true"], [aria-selected="true"]) {
-	box-shadow: inset 0 0 0 1.5px #1e1e1e;
-	font-weight: 600;
+.svs__tile[aria-pressed="true"] {
+	box-shadow: 0 0 0 2px #1e1e1e;
 }
 
-.svs__preview,
-.svs__field-preview {
-	display: flex;
-	flex: none;
-	justify-content: center;
-	width: 40px;
-}
-
-.svs__swatches {
-	display: flex;
-}
-
-.svs__swatches span {
+/* Color presets: a bar of their first colors. */
+.svs__stripes {
+	border-radius: 2px;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-	height: 12px;
-	width: 8px;
+	display: flex;
+	height: 32px;
+	overflow: hidden;
 }
 
-.svs__aa {
-	font-size: 20px;
+.svs__stripes span {
+	flex: 1;
+}
+
+/* Typography presets: "Aa" in their heading and body fonts. */
+.svs__tile--typography {
+	aspect-ratio: 5 / 3;
+	box-shadow: inset 0 0 0 1px #e0e0e0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.svs__tile--typography:hover {
+	box-shadow: inset 0 0 0 1px #949494;
+}
+
+.svs__tile--typography[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 2px #1e1e1e;
+}
+
+.svs .svs__aa {
+	display: inline;
+	font-size: 26px;
 	font-weight: 400;
 	line-height: 1;
 }
 
-.svs__text {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
+.svs .svs__aa span {
+	display: inline;
 }
 
-.svs__title {
-	overflow-wrap: anywhere;
-}
-
-.svs__fonts {
-	color: #757575;
-	font-size: 11px;
-	font-weight: 400;
-}
-
-/* The searchable dropdown: the current option in a field, and a list that opens over the panel, so the panel
-   keeps its size. It opens above the field when there isn't room below. */
-.svs__combobox {
-	position: relative;
-}
-
-.svs__field {
+/* Full styles: a small card in the style's colors and heading font. */
+.svs__card {
 	align-items: center;
-	border: 1px solid #949494;
-	border-radius: 4px;
-	display: flex;
-	gap: 8px;
-	padding-inline-start: 8px;
-}
-
-.svs__field:focus-within {
-	border-color: #3858e9;
-	box-shadow: 0 0 0 1px #3858e9;
-}
-
-.svs__input {
-	cursor: text;
-	flex: 1;
-	min-width: 0;
-	padding-block: 8px;
-	padding-inline-end: 8px;
-}
-
-.svs__input:focus-visible {
-	outline: none;
-}
-
-.svs__listbox {
+	aspect-ratio: 5 / 3;
 	background: #fff;
-	border-radius: 4px;
-	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
-	box-sizing: border-box;
+	border-radius: 2px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	display: flex;
+	gap: 10px;
+	justify-content: center;
+}
+
+.svs__dots {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
-	inset-inline: 0;
-	max-height: 240px;
-	overflow: auto;
-	padding: 4px;
-	position: absolute;
-	top: calc(100% + 4px);
-	z-index: 1;
+	gap: 4px;
 }
 
-.svs__listbox.is-above {
-	bottom: calc(100% + 4px);
-	top: auto;
+.svs__dots span {
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	display: block;
+	height: 12px;
+	width: 12px;
 }
 
-.svs__footer {
-	align-items: center;
-	display: flex;
-	gap: 12px;
-	justify-content: space-between;
-	margin-top: 12px;
-}
-
-.svs__footer:has(.svs__reset[hidden]):has(.svs__status:empty) {
-	display: none;
-}
-
-.svs__reset {
-	border-radius: 4px;
-	box-shadow: inset 0 0 0 1px #1e1e1e;
-	padding: 6px 12px;
-}
-
-.svs__reset:hover {
-	background: #f0f0f0;
+/* The name of a tile, on hover and keyboard focus. */
+.svs__tooltip {
+	background: #1e1e1e;
+	border-radius: 2px;
+	color: #fff;
+	font-size: 12px;
+	line-height: 1.4;
+	max-width: 240px;
+	padding: 4px 8px;
+	pointer-events: none;
+	position: fixed;
+	z-index: 100001;
 }
 
 .svs__status {
 	color: #757575;
+	padding: 0 16px 16px;
+}
+
+.svs__status:empty {
+	display: none;
 }
 
 /* While the page reloads with the new styles. */
-.svs.is-busy .svs__groups,
+.svs.is-busy .svs__body,
 .svs.is-busy .svs__reset {
 	opacity: 0.5;
 	pointer-events: none;
 }
-

@@ -449,7 +449,6 @@ final class Settings {
 					__( 'Which filters are there?', 'style-variation-switcher' ) => array(
 						__( '`style_variation_switcher_can_switch` decides whether a logged-in user can switch and save a choice. It gets whether the user has one of the roles chosen above, and the user’s ID.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher, like “Try other styles” on a demo site.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_dropdown_threshold` sets how many variations a group can have before it’s shown as a searchable dropdown instead of buttons. The default is 3.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_query_var` changes the name of the `style-variation` parameter in visitors’ page addresses.', 'style-variation-switcher' ),
 					),
 				),

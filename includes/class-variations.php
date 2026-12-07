@@ -124,6 +124,8 @@ final class Variations {
 			array( 'settings', 'typography', 'fontFamilies' ),
 			array( 'styles', 'typography', 'fontFamily' ),
 			array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ),
+			array( 'styles', 'color', 'background' ),
+			array( 'styles', 'color', 'text' ),
 		);
 		$files = array_unique( array( get_stylesheet_directory() . '/theme.json', get_template_directory() . '/theme.json' ) );
 		$data  = array();
@@ -145,14 +147,74 @@ final class Variations {
 	}
 
 	/**
-	 * Swatches for a variation: the first five palette colors.
+	 * What a full style's preview card needs: its background and text colors, its heading font, and two more of
+	 * its colors. What the style leaves out comes from the theme.
+	 *
+	 * @param array $data Theme.json data of a variation, or the theme's defaults.
+	 * @return array With "background", "text", "heading" (CSS values, or empty strings) and "dots" (colors).
+	 */
+	public static function get_style_preview( $data ) {
+		$theme   = self::get_theme_defaults();
+		$palette = array_merge(
+			isset( $data['settings']['color']['palette'] ) ? (array) $data['settings']['color']['palette'] : array(),
+			isset( $theme['settings']['color']['palette'] ) ? (array) $theme['settings']['color']['palette'] : array()
+		);
+
+		$background = self::resolve_color( _wp_array_get( $data, array( 'styles', 'color', 'background' ), _wp_array_get( $theme, array( 'styles', 'color', 'background' ), '' ) ), $palette );
+		$text       = self::resolve_color( _wp_array_get( $data, array( 'styles', 'color', 'text' ), _wp_array_get( $theme, array( 'styles', 'color', 'text' ), '' ) ), $palette );
+
+		// Two of the style's own colors that aren't its background or text, like the dots on the Site Editor's cards.
+		$own  = isset( $data['settings']['color']['palette'] ) ? (array) $data['settings']['color']['palette'] : (array) _wp_array_get( $theme, array( 'settings', 'color', 'palette' ), array() );
+		$dots = array();
+		foreach ( wp_list_pluck( $own, 'color' ) as $color ) {
+			if ( is_string( $color ) && ! in_array( strtolower( $color ), array_map( 'strtolower', array_merge( array( $background, $text ), $dots ) ), true ) ) {
+				$dots[] = $color;
+			}
+			if ( 2 === count( $dots ) ) {
+				break;
+			}
+		}
+
+		return array(
+			'background' => $background,
+			'text'       => $text,
+			'heading'    => self::get_font_preview( $data )['heading'],
+			'dots'       => $dots,
+		);
+	}
+
+	/**
+	 * A color reference, like "var:preset|color|base" or "var(--wp--preset--color--base)", as a CSS value. Values
+	 * that aren't references are used as they are.
+	 *
+	 * @param mixed $value   The reference or value.
+	 * @param array $palette Colors to look references up in, first match wins.
+	 * @return string The color, or an empty string.
+	 */
+	private static function resolve_color( $value, $palette ) {
+		if ( ! is_string( $value ) || '' === $value ) {
+			return '';
+		}
+		if ( ! preg_match( '/^var(?::preset\|color\||\(--wp--preset--color--)([a-z0-9-]+)\)?$/', $value, $match ) ) {
+			return false === strpos( $value, 'var' ) ? $value : '';
+		}
+		foreach ( $palette as $color ) {
+			if ( isset( $color['slug'], $color['color'] ) && $match[1] === $color['slug'] && is_string( $color['color'] ) ) {
+				return $color['color'];
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Swatches for a variation: the first four palette colors, like the Site Editor shows.
 	 *
 	 * @param array $data Theme.json data.
 	 * @return string[]
 	 */
 	public static function get_swatches( $data ) {
 		$palette = isset( $data['settings']['color']['palette'] ) ? $data['settings']['color']['palette'] : array();
-		return array_slice( array_filter( wp_list_pluck( $palette, 'color' ), 'is_string' ), 0, 5 );
+		return array_slice( array_values( array_filter( wp_list_pluck( $palette, 'color' ), 'is_string' ) ), 0, 4 );
 	}
 
 	/**

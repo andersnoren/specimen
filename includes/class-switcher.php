@@ -109,6 +109,9 @@ final class Switcher {
 
 	/**
 	 * Print the switcher's markup: the panel, then the button that opens it.
+	 *
+	 * The panel follows the Site Editor's Styles tab: a grid of tiles per group, with the names shown on hover
+	 * and focus, and given to screen readers as the tiles' labels.
 	 */
 	public static function render() {
 		if ( ! self::is_shown() ) {
@@ -128,17 +131,15 @@ final class Switcher {
 			'color'      => __( 'Colors', 'style-variation-switcher' ),
 			'typography' => __( 'Typography', 'style-variation-switcher' ),
 		);
-
-		/**
-		 * Filters how many variations a group can have before it's shown as a searchable dropdown instead of buttons.
-		 *
-		 * @param int $threshold The most variations shown as buttons. "Default" isn't counted.
-		 */
-		$threshold = (int) apply_filters( 'style_variation_switcher_dropdown_threshold', 3 );
 		?>
 		<div id="svs" class="svs" hidden>
-			<div id="svs-panel" class="svs__panel" role="region" aria-label="<?php echo esc_attr( self::get_button_label() ); ?>" hidden>
-				<div class="svs__groups">
+			<div id="svs-panel" class="svs__panel" role="region" aria-labelledby="svs-title" hidden>
+				<div class="svs__header">
+					<p class="svs__title" id="svs-title"><?php echo esc_html( self::get_button_label() ); ?></p>
+					<button type="button" class="svs__reset"<?php echo array_filter( $selection ) ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset', 'style-variation-switcher' ); ?></span></button>
+				</div>
+
+				<div class="svs__body">
 					<?php
 					foreach ( Variations::GROUPS as $group ) :
 						if ( empty( $variations[ $group ] ) ) {
@@ -154,94 +155,73 @@ final class Switcher {
 						?>
 						<div class="svs__group" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>">
 							<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>"><?php echo esc_html( $labels[ $group ] ); ?></p>
-
-							<?php if ( count( $variations[ $group ] ) <= $threshold ) : ?>
-								<div class="svs__options">
-									<?php foreach ( $options as $slug => $variation ) : ?>
-										<button type="button" class="svs__option" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" aria-pressed="<?php echo $selection[ $group ] === (string) $slug ? 'true' : 'false'; ?>">
-											<?php self::the_option_content( $group, $variation ); ?>
-										</button>
-									<?php endforeach; ?>
-								</div>
-							<?php else : ?>
+							<div class="svs__grid svs__grid--<?php echo esc_attr( $group ); ?>">
 								<?php
-								$current  = isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ] : $options[''];
-								$list_id  = 'svs-list-' . $group;
-								$input_id = 'svs-input-' . $group;
+								foreach ( $options as $slug => $variation ) {
+									self::the_tile( $group, (string) $slug, $variation, $selection[ $group ] === (string) $slug );
+								}
 								?>
-								<div class="svs__combobox" data-group="<?php echo esc_attr( $group ); ?>">
-									<div class="svs__field">
-										<span class="svs__field-preview" aria-hidden="true"><?php self::the_preview( $group, $current ); ?></span>
-										<input type="text" id="<?php echo esc_attr( $input_id ); ?>" class="svs__input" role="combobox" aria-expanded="false" aria-controls="<?php echo esc_attr( $list_id ); ?>" aria-autocomplete="list" aria-labelledby="<?php echo esc_attr( $label_id ); ?>" autocomplete="off" spellcheck="false" value="<?php echo esc_attr( $current['title'] ); ?>" data-current="<?php echo esc_attr( $current['title'] ); ?>" />
-									</div>
-									<ul id="<?php echo esc_attr( $list_id ); ?>" class="svs__listbox" role="listbox" aria-labelledby="<?php echo esc_attr( $label_id ); ?>" hidden>
-										<?php
-										$index = 0;
-										foreach ( $options as $slug => $variation ) :
-											$fonts  = 'typography' === $group ? Variations::get_font_preview( $variation['data'] )['names'] : array();
-											$search = function_exists( 'mb_strtolower' ) ? mb_strtolower( $variation['title'] . ' ' . implode( ' ', $fonts ) ) : strtolower( $variation['title'] . ' ' . implode( ' ', $fonts ) );
-											?>
-											<li id="<?php echo esc_attr( $list_id . '-' . $index++ ); ?>" class="svs__option" role="option" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" data-search="<?php echo esc_attr( $search ); ?>" aria-selected="<?php echo $selection[ $group ] === (string) $slug ? 'true' : 'false'; ?>">
-												<?php self::the_option_content( $group, $variation ); ?>
-											</li>
-										<?php endforeach; ?>
-									</ul>
-								</div>
-							<?php endif; ?>
+							</div>
 						</div>
 					<?php endforeach; ?>
 				</div>
 
-				<div class="svs__footer">
-					<button type="button" class="svs__reset"<?php echo array_filter( $selection ) ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset', 'style-variation-switcher' ); ?></span></button>
-					<span class="svs__status" role="status"></span>
-				</div>
+				<span class="svs__status" role="status"></span>
 			</div>
 
 			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel"><span><?php echo esc_html( self::get_button_label() ); ?></span></button>
+			<span class="svs__tooltip" aria-hidden="true" hidden></span>
 		</div>
 		<?php
 	}
 
 	/**
-	 * An option's preview and text.
+	 * A tile: a button with the variation's preview. Its name is the button's label, and shows as a tooltip.
 	 *
-	 * @param string $group     The option's group.
+	 * @param string $group     The tile's group.
+	 * @param string $slug      The variation's slug, empty for the theme's own.
 	 * @param array  $variation The variation, with its title and data.
+	 * @param bool   $selected  Whether it's the current choice.
 	 */
-	private static function the_option_content( $group, $variation ) {
-		$fonts = 'typography' === $group ? Variations::get_font_preview( $variation['data'] )['names'] : array();
-		?>
-		<span class="svs__preview" aria-hidden="true"><?php self::the_preview( $group, $variation ); ?></span>
-		<span class="svs__text">
-			<span class="svs__title"><?php echo esc_html( $variation['title'] ); ?></span>
-			<?php if ( $fonts ) : ?>
-				<span class="svs__fonts"><?php echo esc_html( implode( ' / ', $fonts ) ); ?></span>
-			<?php endif; ?>
-		</span>
-		<?php
-	}
-
-	/**
-	 * The preview of an option: color swatches, or "Aa" in the heading and body fonts for typography.
-	 *
-	 * @param string $group     The option's group.
-	 * @param array  $variation The variation, with its title and data.
-	 */
-	private static function the_preview( $group, $variation ) {
+	private static function the_tile( $group, $slug, $variation, $selected ) {
+		$name = $variation['title'];
 		if ( 'typography' === $group ) {
-			$fonts = Variations::get_font_preview( $variation['data'] );
-			printf(
-				'<span class="svs__aa"><span style="font-family:%1$s">A</span><span style="font-family:%2$s">a</span></span>',
-				esc_attr( $fonts['heading'] ? $fonts['heading'] : 'inherit' ),
-				esc_attr( $fonts['body'] ? $fonts['body'] : 'inherit' )
-			);
-			return;
+			$fonts = Variations::get_font_preview( $variation['data'] )['names'];
+			if ( $fonts ) {
+				/* translators: 1: Typography preset name. 2: Font names, like "Lato / Literata". */
+				$name = sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $name, implode( ' / ', $fonts ) );
+			}
 		}
-		echo '<span class="svs__swatches">';
-		foreach ( Variations::get_swatches( $variation['data'] ) as $color ) {
-			printf( '<span style="background:%s"></span>', esc_attr( $color ) );
-		}
-		echo '</span>';
+		?>
+		<button type="button" class="svs__tile svs__tile--<?php echo esc_attr( $group ); ?>" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" aria-label="<?php echo esc_attr( $name ); ?>" aria-pressed="<?php echo $selected ? 'true' : 'false'; ?>">
+			<?php
+			if ( 'color' === $group ) {
+				echo '<span class="svs__stripes">';
+				foreach ( Variations::get_swatches( $variation['data'] ) as $color ) {
+					printf( '<span style="background:%s"></span>', esc_attr( $color ) );
+				}
+				echo '</span>';
+			} elseif ( 'typography' === $group ) {
+				$fonts = Variations::get_font_preview( $variation['data'] );
+				printf(
+					'<span class="svs__aa"><span style="font-family:%1$s">A</span><span style="font-family:%2$s">a</span></span>',
+					esc_attr( $fonts['heading'] ? $fonts['heading'] : 'inherit' ),
+					esc_attr( $fonts['body'] ? $fonts['body'] : 'inherit' )
+				);
+			} else {
+				$preview = Variations::get_style_preview( $variation['data'] );
+				printf(
+					'<span class="svs__card" style="%1$s"><span class="svs__aa" style="%2$s">Aa</span><span class="svs__dots">',
+					esc_attr( $preview['background'] ? 'background:' . $preview['background'] : '' ),
+					esc_attr( ( $preview['heading'] ? 'font-family:' . $preview['heading'] . ';' : '' ) . ( $preview['text'] ? 'color:' . $preview['text'] : '' ) )
+				);
+				foreach ( $preview['dots'] as $color ) {
+					printf( '<span style="background:%s"></span>', esc_attr( $color ) );
+				}
+				echo '</span></span>';
+			}
+			?>
+		</button>
+		<?php
 	}
 }

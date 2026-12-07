@@ -94,12 +94,15 @@
 
 	const setOpen = ( open, moveFocus ) => {
 		panel.hidden = ! open;
+		if ( ! open ) {
+			root.querySelector( '.svs__tooltip' ).hidden = true;
+		}
 		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
 		} catch ( e ) {}
 		if ( open && moveFocus ) {
-			const target = panel.querySelector( '.svs__option[aria-pressed="true"], .svs__input, .svs__option' );
+			const target = panel.querySelector( '.svs__tile[aria-pressed="true"]' ) || panel.querySelector( '.svs__tile' );
 			if ( target ) {
 				target.focus();
 			}
@@ -116,16 +119,16 @@
 	toggle.addEventListener( 'click', () => setOpen( ! isOpen(), true ) );
 
 	root.addEventListener( 'keydown', ( event ) => {
-		if ( 'Escape' === event.key && isOpen() && ! event.defaultPrevented ) {
+		if ( 'Escape' === event.key && isOpen() ) {
 			setOpen( false );
 			toggle.focus();
 		}
 	} );
 
-	/* Options shown as buttons. */
+	/* The tiles. */
 
-	panel.querySelectorAll( 'button.svs__option' ).forEach( ( button ) =>
-		button.addEventListener( 'click', () => pick( button.dataset.group, button.dataset.slug ) )
+	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) =>
+		tile.addEventListener( 'click', () => pick( tile.dataset.group, tile.dataset.slug ) )
 	);
 
 	const reset = panel.querySelector( '.svs__reset' );
@@ -138,124 +141,36 @@
 		} );
 	}
 
-	/* Options shown as a searchable dropdown: an editable combobox with a listbox. */
+	/*
+	 * A tile's name shows in a tooltip on hover and keyboard focus, like in the Site Editor. It's positioned on the
+	 * page rather than in the panel, so the panel's scrolling doesn't clip it.
+	 */
+	const tooltip = root.querySelector( '.svs__tooltip' );
 
-	panel.querySelectorAll( '.svs__combobox' ).forEach( ( combobox ) => {
-		const input = combobox.querySelector( '.svs__input' );
-		const listbox = combobox.querySelector( '.svs__listbox' );
-		const options = Array.from( listbox.querySelectorAll( '.svs__option' ) );
-		const selected = options.find( ( option ) => 'true' === option.getAttribute( 'aria-selected' ) ) || options[ 0 ];
-		let active = null;
+	const showTooltip = ( tile ) => {
+		tooltip.textContent = tile.getAttribute( 'aria-label' );
+		tooltip.hidden = false;
+		const rect = tile.getBoundingClientRect();
+		const width = tooltip.offsetWidth;
+		const left = Math.min( Math.max( 8, rect.left + rect.width / 2 - width / 2 ), window.innerWidth - width - 8 );
+		const above = rect.top - tooltip.offsetHeight - 6;
+		tooltip.style.left = left + 'px';
+		tooltip.style.top = ( above > 8 ? above : rect.bottom + 6 ) + 'px';
+	};
 
-		const visibleOptions = () => options.filter( ( option ) => ! option.hidden );
+	const hideTooltip = () => {
+		tooltip.hidden = true;
+	};
 
-		const setActive = ( option ) => {
-			if ( active ) {
-				active.classList.remove( 'is-active' );
-			}
-			active = option || null;
-			if ( active ) {
-				active.classList.add( 'is-active' );
-				input.setAttribute( 'aria-activedescendant', active.id );
-				active.scrollIntoView( { block: 'nearest' } );
-			} else {
-				input.removeAttribute( 'aria-activedescendant' );
-			}
-		};
-
-		// The list opens over the panel: below the field, or above it when there isn't room below.
-		const open = () => {
-			if ( listbox.hidden ) {
-				listbox.classList.remove( 'is-above' );
-				listbox.hidden = false;
-				const field = input.getBoundingClientRect();
-				const height = listbox.getBoundingClientRect().height;
-				if ( field.bottom + height + 8 > window.innerHeight && field.top - height - 8 > 0 ) {
-					listbox.classList.add( 'is-above' );
-				}
-			}
-			input.setAttribute( 'aria-expanded', 'true' );
-		};
-
-		const close = ( restore ) => {
-			listbox.hidden = true;
-			input.setAttribute( 'aria-expanded', 'false' );
-			setActive( null );
-			if ( restore ) {
-				input.value = input.dataset.current;
-				options.forEach( ( option ) => ( option.hidden = false ) );
-			}
-		};
-
-		const filter = () => {
-			const query = input.value.trim().toLowerCase();
-			options.forEach( ( option ) => ( option.hidden = !! query && ! option.dataset.search.includes( query ) ) );
-			open();
-			setActive( visibleOptions()[ 0 ] );
-		};
-
-		const move = ( step ) => {
-			const visible = visibleOptions();
-			if ( ! visible.length ) {
-				return;
-			}
-			if ( listbox.hidden ) {
-				open();
-				setActive( ! selected.hidden ? selected : visible[ 0 ] );
-				return;
-			}
-			const index = visible.indexOf( active );
-			setActive( visible[ ( index + step + visible.length ) % visible.length ] );
-		};
-
-		// Typing filters. Until something is typed, the field shows the current option and the list shows all of them.
-		input.addEventListener( 'focus', () => input.select() );
-		input.addEventListener( 'click', () => {
-			if ( listbox.hidden ) {
-				open();
-				setActive( selected );
+	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) => {
+		tile.addEventListener( 'mouseenter', () => showTooltip( tile ) );
+		tile.addEventListener( 'mouseleave', hideTooltip );
+		tile.addEventListener( 'focus', () => {
+			if ( tile.matches( ':focus-visible' ) ) {
+				showTooltip( tile );
 			}
 		} );
-		input.addEventListener( 'input', filter );
-
-		input.addEventListener( 'keydown', ( event ) => {
-			switch ( event.key ) {
-				case 'ArrowDown':
-					event.preventDefault();
-					move( 1 );
-					break;
-				case 'ArrowUp':
-					event.preventDefault();
-					move( -1 );
-					break;
-				case 'Enter':
-					event.preventDefault();
-					if ( ! listbox.hidden && active ) {
-						pick( active.dataset.group, active.dataset.slug );
-					} else {
-						move( 0 );
-					}
-					break;
-				case 'Escape':
-					// The first Escape closes the list, the next one the panel.
-					if ( ! listbox.hidden || input.value !== input.dataset.current ) {
-						event.preventDefault();
-						close( true );
-						input.select();
-					}
-					break;
-				case 'Tab':
-					close( true );
-					break;
-			}
-		} );
-
-		options.forEach( ( option ) => {
-			// Keep the focus in the field while an option is clicked.
-			option.addEventListener( 'mousedown', ( event ) => event.preventDefault() );
-			option.addEventListener( 'click', () => pick( option.dataset.group, option.dataset.slug ) );
-		} );
-
-		input.addEventListener( 'blur', () => close( true ) );
+		tile.addEventListener( 'blur', hideTooltip );
 	} );
+	panel.querySelector( '.svs__body' ).addEventListener( 'scroll', hideTooltip, { passive: true } );
 } )();
