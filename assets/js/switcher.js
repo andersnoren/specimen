@@ -90,12 +90,34 @@
 
 	/* Opening and closing the panel. */
 
-	const isOpen = () => ! panel.hidden;
+	// By the button, since the panel stays visible for a moment while it closes.
+	const isOpen = () => 'true' === toggle.getAttribute( 'aria-expanded' );
+
+	const reduceMotion = window.matchMedia( '(prefers-reduced-motion: reduce)' );
+	let closing = null;
 
 	const setOpen = ( open, moveFocus ) => {
-		panel.hidden = ! open;
-		if ( ! open ) {
+		// Animate only when the button is pressed (moveFocus), not when a page loads with the panel open.
+		const animate = moveFocus && ! reduceMotion.matches;
+		clearTimeout( closing );
+		panel.classList.remove( 'is-opening', 'is-closing' );
+		if ( open ) {
+			panel.hidden = false;
+			if ( animate ) {
+				panel.classList.add( 'is-opening' );
+				panel.addEventListener( 'animationend', () => panel.classList.remove( 'is-opening' ), { once: true } );
+			}
+		} else {
 			root.querySelector( '.svs__tooltip' ).hidden = true;
+			if ( animate && ! panel.hidden ) {
+				panel.classList.add( 'is-closing' );
+				closing = setTimeout( () => {
+					panel.hidden = true;
+					panel.classList.remove( 'is-closing' );
+				}, 150 );
+			} else {
+				panel.hidden = true;
+			}
 		}
 		toggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
 		root.classList.toggle( 'is-open', open );
