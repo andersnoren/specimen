@@ -163,8 +163,17 @@
 			}
 		};
 
+		// The list opens over the panel: below the field, or above it when there isn't room below.
 		const open = () => {
-			listbox.hidden = false;
+			if ( listbox.hidden ) {
+				listbox.classList.remove( 'is-above' );
+				listbox.hidden = false;
+				const field = input.getBoundingClientRect();
+				const height = listbox.getBoundingClientRect().height;
+				if ( field.bottom + height + 8 > window.innerHeight && field.top - height - 8 > 0 ) {
+					listbox.classList.add( 'is-above' );
+				}
+			}
 			input.setAttribute( 'aria-expanded', 'true' );
 		};
 

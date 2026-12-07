@@ -52,22 +52,22 @@
 	border-radius: 6px;
 	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 	box-sizing: border-box;
-	max-height: calc(100vh - 80px);
 	max-width: 100%;
-	overflow: auto;
 	padding: 12px;
+	width: 280px;
 }
 
+/* The groups stack, so the panel keeps the same width whatever is picked. */
 .svs__groups {
 	display: flex;
-	gap: 16px;
+	flex-direction: column;
+	gap: 12px;
 }
 
 .svs__group {
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	width: 220px;
 }
 
 .svs__group-title {
@@ -145,7 +145,12 @@
 	font-weight: 400;
 }
 
-/* The searchable dropdown: the current option in a field, and the list below it. */
+/* The searchable dropdown: the current option in a field, and a list that opens over the panel, so the panel
+   keeps its size. It opens above the field when there isn't room below. */
+.svs__combobox {
+	position: relative;
+}
+
 .svs__field {
 	align-items: center;
 	border: 1px solid #949494;
@@ -173,12 +178,25 @@
 }
 
 .svs__listbox {
+	background: #fff;
+	border-radius: 4px;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+	box-sizing: border-box;
 	display: flex;
 	flex-direction: column;
 	gap: 2px;
-	margin-top: 4px;
+	inset-inline: 0;
 	max-height: 240px;
 	overflow: auto;
+	padding: 4px;
+	position: absolute;
+	top: calc(100% + 4px);
+	z-index: 1;
+}
+
+.svs__listbox.is-above {
+	bottom: calc(100% + 4px);
+	top: auto;
 }
 
 .svs__footer {
@@ -214,13 +232,3 @@
 	pointer-events: none;
 }
 
-@media (max-width: 600px) {
-
-	.svs__groups {
-		flex-direction: column;
-	}
-
-	.svs__group {
-		width: auto;
-	}
-}
