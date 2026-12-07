@@ -221,11 +221,33 @@ final class Switcher {
 		if ( current_user_can( 'edit_theme_options' ) && wp_is_block_theme() ) {
 			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
 			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
-			$links[] = array( admin_url( $path ), __( 'Site Editor', 'style-variation-switcher' ) );
+			$links[] = array(
+				'label' => __( 'Site Editor', 'style-variation-switcher' ),
+				'url'   => admin_url( $path ),
+			);
 		}
 		if ( current_user_can( Settings::capability() ) ) {
-			$links[] = array( admin_url( 'themes.php?page=' . Settings::PAGE ), __( 'Plugin settings', 'style-variation-switcher' ) );
+			$links[] = array(
+				'label' => __( 'Plugin settings', 'style-variation-switcher' ),
+				'url'   => admin_url( 'themes.php?page=' . Settings::PAGE ),
+			);
 		}
+
+		/**
+		 * Filters the links in the switcher's ⋮ menu, like a "Get this theme" link on a demo site. Reset styles
+		 * always comes last. With no links, Reset styles is a button of its own.
+		 *
+		 * @param array[] $links Links, each with "label" and "url". By default the Site Editor and the plugin's
+		 *                       settings, for users who can use them.
+		 */
+		$links = array_values(
+			array_filter(
+				(array) apply_filters( 'style_variation_switcher_menu_items', $links ),
+				function ( $link ) {
+					return is_array( $link ) && ! empty( $link['label'] ) && ! empty( $link['url'] );
+				}
+			)
+		);
 
 		if ( ! $links ) {
 			?>
@@ -240,7 +262,7 @@ final class Switcher {
 			</button>
 			<div id="svs-menu" class="svs__menu" role="menu" aria-label="<?php esc_attr_e( 'Options', 'style-variation-switcher' ); ?>" hidden>
 				<?php foreach ( $links as $link ) : ?>
-					<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link[0] ); ?>"><?php echo esc_html( $link[1] ); ?></a>
+					<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['label'] ); ?></a>
 				<?php endforeach; ?>
 				<span class="svs__menu-separator" role="separator"></span>
 				<button type="button" class="svs__menu-item svs__reset" role="menuitem" tabindex="-1"<?php echo $has_selection ? '' : ' aria-disabled="true"'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>

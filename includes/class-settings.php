@@ -457,6 +457,12 @@ final class Settings {
 						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher (“Styles” by default), like “Try other styles” on a demo site.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_query_var` changes the name of the `style-variation` parameter in visitors’ page addresses.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_show_floating_button` decides whether the floating button shows. Return false when the switcher opens from a button of your own.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_variations` changes which of the theme’s style variations the switcher offers, and in what order. It gets the variations by group (`style`, `color` and `typography`), keyed by slug. A variation left out can’t be picked, in the switcher or through a page address.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_is_active` turns the switcher off for a request, like on a checkout page. The page then shows your site’s own styles. Conditional tags like `is_page()` work in it.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_menu_items` changes the links in the switcher’s ⋮ menu, like adding “Get this theme” on a demo site. Each link has a `label` and a `url`. Reset styles always comes last.', 'style-variation-switcher' ),
+					),
+					__( 'Can I track which styles visitors try?', 'style-variation-switcher' ) => array(
+						__( 'Yes, with your own script. Before the page reloads with a new choice, the switcher fires a `style-variation-switcher:pick` event on the document. Its `detail` has the `group` and `slug` that were picked (`null` and an empty slug for Reset styles) and the whole new `selection`. Send it with `navigator.sendBeacon()`, since the page reloads right away.', 'style-variation-switcher' ),
 					),
 					__( 'How do I open the switcher from a button of my own?', 'style-variation-switcher' ) => array(
 						__( 'Call `style_variation_switcher_toggle()` where the button should be, like in a header or a demo bar. It prints a button that opens and closes the switcher, and nothing for people who can’t switch. `style_variation_switcher_get_toggle()` returns the button instead.', 'style-variation-switcher' ),

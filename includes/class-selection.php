@@ -60,9 +60,23 @@ final class Selection {
 			return '';
 		}
 		if ( Settings::user_can_switch() ) {
-			return 'saving';
+			$type = 'saving';
+		} else {
+			$type = Settings::get( 'visitors' ) ? 'visitor' : '';
 		}
-		return Settings::get( 'visitors' ) ? 'visitor' : '';
+
+		/**
+		 * Filters whether the switcher is on for this request, to turn it off on some pages, like a checkout. When
+		 * it's off, the page has no switcher and shows the site's own styles. Conditional tags like is_page() work
+		 * once WordPress has run the main query, which it has by the time the styles and the switcher are printed.
+		 *
+		 * @param bool   $active Whether the switcher is on.
+		 * @param string $type   "saving" for users whose choice is saved in a cookie, "visitor" for visitors.
+		 */
+		if ( '' !== $type && ! apply_filters( 'style_variation_switcher_is_active', true, $type ) ) {
+			return '';
+		}
+		return $type;
 	}
 
 	/**
@@ -96,7 +110,7 @@ final class Selection {
 		$type = self::get_switcher_type();
 
 		if ( $type && self::has_query_var() ) {
-			$value = sanitize_text_field( wp_unslash( $_GET[ self::get_query_var() ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Only read, to choose styles.
+			$value = sanitize_text_field( wp_unslash( $_GET[ self::get_query_var() ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotValidated -- Only read, to choose styles; has_query_var() checked that it's set.
 			return Variations::validate( array_combine( Variations::GROUPS, array_pad( explode( '.', $value, 3 ), 3, '' ) ) );
 		}
 

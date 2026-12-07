@@ -90,6 +90,27 @@ final class Variations {
 			);
 		}
 		self::$reading = false;
+
+		/**
+		 * Filters the theme's style variations that the switcher offers, to hide some or change their order. A
+		 * variation left out can't be picked, in the switcher or through a page address.
+		 *
+		 * @param array  $variations Variations by group ("style", "color" and "typography"), each keyed by slug, with
+		 *                           "title" and "data" (its theme.json data).
+		 * @param string $stylesheet The active theme's stylesheet.
+		 */
+		$filtered         = apply_filters( 'style_variation_switcher_variations', self::$variations, get_stylesheet() );
+		self::$variations = array_fill_keys( self::GROUPS, array() );
+		foreach ( self::GROUPS as $group ) {
+			if ( isset( $filtered[ $group ] ) && is_array( $filtered[ $group ] ) ) {
+				self::$variations[ $group ] = array_filter(
+					$filtered[ $group ],
+					function ( $variation ) {
+						return isset( $variation['title'], $variation['data'] ) && is_array( $variation['data'] );
+					}
+				);
+			}
+		}
 		return self::$variations;
 	}
 

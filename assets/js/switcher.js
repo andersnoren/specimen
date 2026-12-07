@@ -75,6 +75,18 @@
 		}
 	};
 
+	/*
+	 * Tell other scripts what was picked, before the page reloads, like for analytics: a
+	 * "style-variation-switcher:pick" event on the document, with the group and slug picked (null and "" for Reset
+	 * styles) and the whole new selection. Use navigator.sendBeacon() to send it, since the page reloads right away.
+	 */
+	const announce = ( group, slug ) =>
+		document.dispatchEvent(
+			new CustomEvent( 'style-variation-switcher:pick', {
+				detail: { group, slug, selection: Object.assign( {}, selection ) },
+			} )
+		);
+
 	const pick = ( group, slug ) => {
 		if ( root.classList.contains( 'is-busy' ) ) {
 			return;
@@ -85,6 +97,7 @@
 			selection.color = '';
 			selection.typography = '';
 		}
+		announce( group, slug );
 		applySelection();
 	};
 
@@ -297,6 +310,7 @@
 			selection.style = '';
 			selection.color = '';
 			selection.typography = '';
+			announce( null, '' );
 			applySelection();
 		} );
 	}
