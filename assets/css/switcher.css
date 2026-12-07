@@ -131,24 +131,6 @@
 	}
 }
 
-/* On phones, the icon only; the label stays for screen readers. */
-@media (max-width: 600px) {
-
-	.svs__toggle {
-		justify-content: center;
-		padding: 0;
-		width: var(--svs-button);
-	}
-
-	.svs__label {
-		clip-path: inset(50%);
-		height: 1px;
-		overflow: hidden;
-		position: absolute;
-		white-space: nowrap;
-		width: 1px;
-	}
-}
 
 /*
  * The panel is docked to the corner, and the button stays where it was, inside the panel's bottom strip, so the two
@@ -539,7 +521,7 @@
 
 /*
  * In the bottom strip, beside the button: the theme's screenshot and name, or the loading text while the page
- * reloads. They stop short of the button, which is about 90 units wide (a square button on phones).
+ * reloads. They stop short of the button, which is about 90 units wide.
  */
 .svs__theme,
 .svs__status {
@@ -552,14 +534,6 @@
 	inset-inline-end: calc(var(--svs-inset) + 104 * var(--svs-u));
 	inset-inline-start: var(--svs-inset);
 	position: absolute;
-}
-
-@media (max-width: 600px) {
-
-	.svs__theme,
-	.svs__status {
-		inset-inline-end: calc(var(--svs-inset) + var(--svs-button) + 12 * var(--svs-u));
-	}
 }
 
 .svs__theme-screenshot {

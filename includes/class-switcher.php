@@ -183,7 +183,7 @@ final class Switcher {
 		if ( current_user_can( 'edit_theme_options' ) && wp_is_block_theme() ) {
 			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
 			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
-			$links[] = array( admin_url( $path ), __( 'Open Site Editor', 'style-variation-switcher' ) );
+			$links[] = array( admin_url( $path ), __( 'Site Editor', 'style-variation-switcher' ) );
 		}
 		if ( current_user_can( Settings::capability() ) ) {
 			$links[] = array( admin_url( 'themes.php?page=' . Settings::PAGE ), __( 'Plugin settings', 'style-variation-switcher' ) );

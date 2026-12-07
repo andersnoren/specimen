@@ -249,6 +249,44 @@
 		tile.addEventListener( 'click', () => pick( tile.dataset.group, tile.dataset.slug ) )
 	);
 
+	/*
+	 * One tab stop per group: Tab lands on the picked tile (or the first), and the arrow keys move through the
+	 * grid by its columns, Home and End to the ends. Moving doesn't pick, since every pick reloads the page; Enter
+	 * and Space do.
+	 */
+	panel.querySelectorAll( '.svs__grid' ).forEach( ( grid ) => {
+		const tiles = Array.from( grid.querySelectorAll( '.svs__tile' ) );
+		const current = tiles.find( ( tile ) => 'true' === tile.getAttribute( 'aria-pressed' ) ) || tiles[ 0 ];
+		tiles.forEach( ( tile ) => ( tile.tabIndex = tile === current ? 0 : -1 ) );
+
+		grid.addEventListener( 'keydown', ( event ) => {
+			const index = tiles.indexOf( document.activeElement );
+			if ( index < 0 ) {
+				return;
+			}
+			const columns = getComputedStyle( grid ).gridTemplateColumns.split( ' ' ).length;
+			const step = 'rtl' === getComputedStyle( grid ).direction ? -1 : 1;
+			const moves = {
+				ArrowRight: index + step,
+				ArrowLeft: index - step,
+				ArrowDown: index + columns,
+				ArrowUp: index - columns,
+				Home: 0,
+				End: tiles.length - 1,
+			};
+			if ( ! ( event.key in moves ) ) {
+				return;
+			}
+			event.preventDefault();
+			const next = tiles[ moves[ event.key ] ];
+			if ( next ) {
+				tiles[ index ].tabIndex = -1;
+				next.tabIndex = 0;
+				next.focus();
+			}
+		} );
+	} );
+
 	const reset = panel.querySelector( '.svs__reset' );
 	if ( reset ) {
 		reset.addEventListener( 'click', () => {
