@@ -109,6 +109,40 @@
 		}
 	};
 
+	/*
+	 * A dark or a light button, whichever stands out more against the page's background color. Background images
+	 * and gradients can't be measured, and colors the browser doesn't give as rgb() keep the dark button.
+	 */
+	const getBackground = () => {
+		for ( const element of [ document.body, document.documentElement ] ) {
+			const match = getComputedStyle( element ).backgroundColor.match( /^rgba?\(([^)]+)\)$/ );
+			if ( match ) {
+				const [ r, g, b, a = 1 ] = match[ 1 ].split( /[\s,/]+/ ).filter( Boolean ).map( Number );
+				if ( a >= 0.5 ) {
+					return [ r, g, b ];
+				}
+			}
+		}
+		return null;
+	};
+
+	// Relative luminance, as in WCAG.
+	const luminance = ( rgb ) => {
+		const [ r, g, b ] = rgb.map( ( value ) => {
+			const channel = value / 255;
+			return channel <= 0.03928 ? channel / 12.92 : Math.pow( ( channel + 0.055 ) / 1.055, 2.4 );
+		} );
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+
+	const background = getBackground();
+	if ( background ) {
+		const page = luminance( background );
+		const againstDark = ( page + 0.05 ) / ( luminance( [ 30, 30, 30 ] ) + 0.05 );
+		const againstLight = 1.05 / ( page + 0.05 );
+		root.dataset.tone = againstLight > againstDark ? 'light' : 'dark';
+	}
+
 	let startOpen = false;
 	try {
 		startOpen = '1' === localStorage.getItem( 'svsOpen' );

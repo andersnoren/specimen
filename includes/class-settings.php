@@ -375,7 +375,7 @@ final class Settings {
 				'title'     => __( 'Using the switcher', 'style-variation-switcher' ),
 				'questions' => array(
 					__( 'Where is the switcher?', 'style-variation-switcher' ) => array(
-						__( 'On your site, as a “Style variations” button in the bottom corner, for the users chosen in the settings above. With the placement set to the admin bar, it’s in the admin bar instead.', 'style-variation-switcher' ),
+						__( 'On your site, as a “Styles” button in the bottom corner, for the users chosen in the settings above. With the placement set to the admin bar, it’s in the admin bar instead.', 'style-variation-switcher' ),
 						__( 'It shows on block themes that have style variations, and never in the admin.', 'style-variation-switcher' ),
 					),
 					__( 'What’s the difference between styles, color presets and typography presets?', 'style-variation-switcher' ) => array(
@@ -448,7 +448,7 @@ final class Settings {
 				'questions' => array(
 					__( 'Which filters are there?', 'style-variation-switcher' ) => array(
 						__( '`style_variation_switcher_can_switch` decides whether a logged-in user can switch and save a choice. It gets whether the user has one of the roles chosen above, and the user’s ID.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher, like “Try other styles” on a demo site.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher (“Styles” by default), like “Try other styles” on a demo site.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_query_var` changes the name of the `style-variation` parameter in visitors’ page addresses.', 'style-variation-switcher' ),
 					),
 				),

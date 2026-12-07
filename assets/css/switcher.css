@@ -41,12 +41,87 @@
 	outline-offset: 2px;
 }
 
+/* The button: the Styles icon and the label, dark or light depending on the page (see switcher.js). */
 .svs__toggle {
+	align-items: center;
 	background: #1e1e1e;
-	border-radius: 4px;
+	border-radius: 2px;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
-	padding: 8px 12px;
+	display: flex;
+	gap: 4px;
+	height: 40px;
+	padding-inline: 8px 12px;
+}
+
+.svs[data-tone="light"] .svs__toggle {
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
+	color: #1e1e1e;
+}
+
+.svs__icon {
+	display: block;
+	height: 24px;
+	position: relative;
+	width: 24px;
+}
+
+.svs__icon svg {
+	display: block;
+}
+
+.svs__icon-close,
+.svs__toggle[aria-expanded="true"] .svs__icon-styles {
+	display: none;
+}
+
+.svs__toggle[aria-expanded="true"] .svs__icon-close {
+	display: block;
+}
+
+/* A dot on the icon when something other than the theme's own styles is picked. */
+.svs__dot {
+	background: var(--svs-accent);
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #1e1e1e;
+	display: none;
+	height: 8px;
+	inset-block-start: 1px;
+	inset-inline-end: 0;
+	position: absolute;
+	width: 8px;
+}
+
+.svs[data-tone="light"] .svs__dot {
+	box-shadow: 0 0 0 2px #fff;
+}
+
+.svs.has-selection .svs__toggle[aria-expanded="false"] .svs__dot {
+	display: block;
+}
+
+.svs__label {
+	display: block;
+}
+
+/* On phones, the icon only; the label stays for screen readers. */
+@media (max-width: 600px) {
+
+	.svs__toggle {
+		justify-content: center;
+		padding: 0;
+		width: 40px;
+	}
+
+	.svs__label {
+		clip-path: inset(50%);
+		height: 1px;
+		overflow: hidden;
+		position: absolute;
+		white-space: nowrap;
+		width: 1px;
+	}
 }
 
 .svs__panel {

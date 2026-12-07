@@ -104,7 +104,7 @@ final class Switcher {
 		 *
 		 * @param string $label The label.
 		 */
-		return (string) apply_filters( 'style_variation_switcher_button_label', __( 'Style variations', 'style-variation-switcher' ) );
+		return (string) apply_filters( 'style_variation_switcher_button_label', __( 'Styles', 'style-variation-switcher' ) );
 	}
 
 	/**
@@ -132,7 +132,7 @@ final class Switcher {
 			'typography' => __( 'Typography', 'style-variation-switcher' ),
 		);
 		?>
-		<div id="svs" class="svs" hidden>
+		<div id="svs" class="svs<?php echo array_filter( $selection ) ? ' has-selection' : ''; ?>" hidden>
 			<div id="svs-panel" class="svs__panel" role="region" aria-labelledby="svs-title" hidden>
 				<div class="svs__header">
 					<p class="svs__title" id="svs-title"><?php echo esc_html( self::get_button_label() ); ?></p>
@@ -169,7 +169,15 @@ final class Switcher {
 				<span class="svs__status" role="status"></span>
 			</div>
 
-			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel"><span><?php echo esc_html( self::get_button_label() ); ?></span></button>
+			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel">
+				<span class="svs__icon" aria-hidden="true">
+					<?php // The Styles icon: a half-filled circle, as in the Site Editor. An × while the panel is open. ?>
+					<svg class="svs__icon-styles" viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12 4.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" /></svg>
+					<svg class="svs__icon-close" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+					<span class="svs__dot"></span>
+				</span>
+				<span class="svs__label"><?php echo esc_html( self::get_button_label() ); ?></span>
+			</button>
 			<span class="svs__tooltip" aria-hidden="true" hidden></span>
 		</div>
 		<?php
