@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name:       Style Variation Switcher
- * Description:       A front-end switcher for the active block theme’s style variations. Pick a full style, a color preset and a typography preset separately and see them together, rendered by WordPress’s own global styles engine. Only shown to users who can edit theme options.
+ * Description:       A front-end switcher for the active block theme’s style variations. Pick a full style, a color preset and a typography preset separately and see them together, rendered by WordPress’s own global styles engine. Shown to the user roles chosen in its settings.
  * Version:           1.0.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
@@ -23,6 +23,8 @@ const FILE    = __FILE__;
 require_once __DIR__ . '/includes/class-variations.php';
 require_once __DIR__ . '/includes/class-selection.php';
 require_once __DIR__ . '/includes/class-switcher.php';
+require_once __DIR__ . '/includes/class-settings.php';
 
 Selection::init();
 Switcher::init();
+Settings::init();

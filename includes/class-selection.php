@@ -26,7 +26,7 @@ final class Selection {
 	}
 
 	/**
-	 * Whether the switcher applies to this request: front-end page views by users who can edit theme options.
+	 * Whether the switcher applies to this request: front-end page views by users in the roles that can switch.
 	 *
 	 * @return bool
 	 */
@@ -39,7 +39,7 @@ final class Selection {
 		if ( false !== strpos( $uri, '/' . rest_get_url_prefix() . '/' ) || false !== strpos( $uri, 'rest_route=' ) ) {
 			return false;
 		}
-		return wp_is_block_theme() && is_user_logged_in() && current_user_can( 'edit_theme_options' );
+		return wp_is_block_theme() && Settings::user_can_switch();
 	}
 
 	/**
