@@ -218,13 +218,14 @@
 	}
 }
 
+/* A fixed height, so it's the same with or without Reset styles. */
 .svs__header {
 	align-items: center;
 	border-bottom: 1px solid #f0f0f0;
 	display: flex;
 	gap: 12px;
 	justify-content: space-between;
-	min-height: 64px;
+	height: 48px;
 	padding: 0 16px;
 }
 
@@ -263,12 +264,14 @@ a.svs__settings:hover {
 	padding: 16px;
 }
 
+/* A fixed height, so the larger name of the current pick doesn't make the heading taller. */
 .svs__group-title {
 	align-items: baseline;
 	display: flex;
 	font-size: 11px;
 	gap: 8px;
-	line-height: 1.4;
+	height: 16px;
+	line-height: 16px;
 	margin-bottom: 12px;
 }
 
