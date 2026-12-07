@@ -141,6 +141,16 @@
 	width: 296px;
 }
 
+/* A line between the groups and the bottom strip, like the header's. */
+.svs__panel::after {
+	background: #f0f0f0;
+	bottom: 72px;
+	content: "";
+	height: 1px;
+	inset-inline: 0;
+	position: absolute;
+}
+
 /* Above the panel, which comes first in the markup. */
 .svs__toggle {
 	position: relative;
