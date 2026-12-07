@@ -197,7 +197,8 @@
 
 /*
  * Reset styles and Settings: text buttons like the editor's tertiary buttons, 32px tall with a light tint of the
- * accent color on hover. Pulled out by their padding so the text lines up with the panel's content.
+ * accent color on hover. Their edges, not their text, line up with the panel's content, so the hover background
+ * does.
  */
 .svs__reset,
 a.svs__settings {
@@ -207,10 +208,6 @@ a.svs__settings {
 	display: inline-flex;
 	height: 32px;
 	padding: 0 8px;
-}
-
-.svs__reset {
-	margin-inline-end: -8px;
 }
 
 .svs__reset:hover,
@@ -381,11 +378,10 @@ a.svs__settings:hover {
 	display: none;
 }
 
-/* Centered on the button beside it; the text lines up with the loading text. */
+/* Centered on the button beside it. */
 a.svs__settings {
 	bottom: 20px;
 	cursor: pointer;
-	inset-inline-start: 8px;
 }
 
 .svs.is-busy .svs__settings {
