@@ -5,20 +5,24 @@
  */
 
 /*
- * The inset (from the window's edges, and the panel's padding) and the button's height, larger on large screens,
- * where a small button in the corner is easy to miss.
+ * Sizes: every size, gap and font size is a multiple of --svs-u, one pixel at the base scale, so the whole switcher
+ * scales together on large screens, where a small button in the corner is easy to miss. (Like em, without the
+ * compounding when an element changes its font size.) Borders, rings, outlines, radii and shadows stay in pixels.
+ * The scales keep most sizes on whole or half pixels.
  */
 .svs {
+	--svs-scale: 1;
+	--svs-u: calc(1px * var(--svs-scale));
+	--svs-inset: calc(16 * var(--svs-u));
+	--svs-button: calc(40 * var(--svs-u));
 	--svs-accent: var(--wp-admin-theme-color, #3858e9);
-	--svs-inset: 16px;
-	--svs-button: 40px;
 	align-items: end;
 	bottom: var(--svs-inset);
 	color: #1e1e1e;
 	display: flex;
 	flex-direction: column;
-	font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-	gap: 8px;
+	font: calc(13 * var(--svs-u))/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	gap: calc(8 * var(--svs-u));
 	inset-inline-end: var(--svs-inset);
 	letter-spacing: normal;
 	max-width: calc(100vw - 2 * var(--svs-inset));
@@ -56,9 +60,9 @@
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
 	display: flex;
-	gap: 4px;
+	gap: calc(4 * var(--svs-u));
 	height: var(--svs-button);
-	padding-inline: 8px 12px;
+	padding-inline: calc(8 * var(--svs-u)) calc(12 * var(--svs-u));
 }
 
 .svs[data-tone="light"] .svs__toggle {
@@ -70,16 +74,16 @@
 /* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
 .svs__icon {
 	display: block;
-	height: 20px;
+	height: calc(20 * var(--svs-u));
 	position: relative;
-	width: 20px;
+	width: calc(20 * var(--svs-u));
 }
 
 /* One icon at a time: the Styles icon while closed, the × while open. */
 .svs__icon svg {
 	display: block;
-	height: 20px;
-	width: 20px;
+	height: calc(20 * var(--svs-u));
+	width: calc(20 * var(--svs-u));
 }
 
 .svs__toggle[aria-expanded="false"] .svs__icon-close,
@@ -99,11 +103,11 @@
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #1e1e1e;
 	display: none;
-	height: 6px;
+	height: calc(6 * var(--svs-u));
 	inset-block-start: 1px;
 	inset-inline-end: 1px;
 	position: absolute;
-	width: 6px;
+	width: calc(6 * var(--svs-u));
 }
 
 .svs[data-tone="light"] .svs__dot {
@@ -119,17 +123,18 @@
 	display: block;
 }
 
-/* On large screens, a larger button, further in from the corner, so it's easier to notice. */
+/* On large screens, everything a step larger, so the button is easier to notice. */
 @media (min-width: 1600px) {
 
 	.svs {
-		--svs-inset: 24px;
-		--svs-button: 44px;
+		--svs-scale: 1.125;
 	}
+}
 
-	.svs__toggle,
-	a.svs__settings {
-		font-size: 14px;
+@media (min-width: 2400px) {
+
+	.svs {
+		--svs-scale: 1.25;
 	}
 }
 
@@ -139,7 +144,7 @@
 	.svs__toggle {
 		justify-content: center;
 		padding: 0;
-		width: 40px;
+		width: var(--svs-button);
 	}
 
 	.svs__label {
@@ -168,7 +173,7 @@
 	max-width: 100vw;
 	padding-block-end: calc(2 * var(--svs-inset) + var(--svs-button));
 	position: fixed;
-	width: calc(264px + 2 * var(--svs-inset));
+	width: calc(calc(264 * var(--svs-u)) + 2 * var(--svs-inset));
 }
 
 /* A line between the groups and the bottom strip, like the header's. */
@@ -246,15 +251,15 @@
 	align-items: center;
 	border-bottom: 1px solid #f0f0f0;
 	display: flex;
-	gap: 12px;
+	gap: calc(12 * var(--svs-u));
 	justify-content: space-between;
-	height: 56px;
+	height: calc(56 * var(--svs-u));
 	padding: 0 var(--svs-inset);
 }
 
 /* A step up from the body text, like the Site Editor's sidebar title. */
 .svs__title {
-	font-size: 15px;
+	font-size: calc(15 * var(--svs-u));
 	font-weight: 600;
 }
 
@@ -269,8 +274,8 @@ a.svs__settings {
 	border-radius: 2px;
 	color: var(--svs-accent);
 	display: inline-flex;
-	height: 32px;
-	padding: 0 8px;
+	height: calc(32 * var(--svs-u));
+	padding: 0 calc(8 * var(--svs-u));
 }
 
 .svs__reset:hover,
@@ -282,8 +287,8 @@ a.svs__settings:hover {
 .svs__body {
 	display: flex;
 	flex-direction: column;
-	gap: 24px;
-	max-height: min(480px, calc(100vh - 160px));
+	gap: calc(24 * var(--svs-u));
+	max-height: min(calc(480 * var(--svs-u)), calc(100vh - calc(160 * var(--svs-u))));
 	overflow-y: auto;
 	padding: var(--svs-inset);
 }
@@ -292,11 +297,11 @@ a.svs__settings:hover {
 .svs__group-title {
 	align-items: baseline;
 	display: flex;
-	font-size: 11px;
-	gap: 8px;
-	height: 16px;
-	line-height: 16px;
-	margin-bottom: 12px;
+	font-size: calc(11 * var(--svs-u));
+	gap: calc(8 * var(--svs-u));
+	height: calc(16 * var(--svs-u));
+	line-height: calc(16 * var(--svs-u));
+	margin-bottom: calc(12 * var(--svs-u));
 }
 
 .svs__group-name {
@@ -308,7 +313,7 @@ a.svs__settings:hover {
 /* The current pick, so its name shows without hovering; long names are cut short. */
 .svs__group-current {
 	color: #5e5e5e;
-	font-size: 12px;
+	font-size: calc(12 * var(--svs-u));
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -317,7 +322,7 @@ a.svs__settings:hover {
 
 .svs__grid {
 	display: grid;
-	gap: 12px;
+	gap: calc(12 * var(--svs-u));
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -347,7 +352,7 @@ a.svs__settings:hover {
 .svs__stripes {
 	border-radius: 2px;
 	display: flex;
-	height: 32px;
+	height: calc(32 * var(--svs-u));
 	overflow: hidden;
 	position: relative;
 }
@@ -385,7 +390,7 @@ a.svs__settings:hover {
 
 .svs .svs__aa {
 	display: inline;
-	font-size: 26px;
+	font-size: calc(26 * var(--svs-u));
 	font-weight: 400;
 	line-height: 1;
 }
@@ -402,22 +407,22 @@ a.svs__settings:hover {
 	border-radius: 2px;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: flex;
-	gap: 10px;
+	gap: calc(10 * var(--svs-u));
 	justify-content: center;
 }
 
 .svs__dots {
 	display: flex;
 	flex-direction: column;
-	gap: 4px;
+	gap: calc(4 * var(--svs-u));
 }
 
 .svs__dots span {
 	border-radius: 50%;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: block;
-	height: 12px;
-	width: 12px;
+	height: calc(12 * var(--svs-u));
+	width: calc(12 * var(--svs-u));
 }
 
 /* The name of a tile, on hover and keyboard focus. */
@@ -425,10 +430,10 @@ a.svs__settings:hover {
 	background: #1e1e1e;
 	border-radius: 2px;
 	color: #fff;
-	font-size: 12px;
+	font-size: calc(12 * var(--svs-u));
 	line-height: 1.4;
-	max-width: 240px;
-	padding: 4px 8px;
+	max-width: calc(240 * var(--svs-u));
+	padding: calc(4 * var(--svs-u)) calc(8 * var(--svs-u));
 	pointer-events: none;
 	position: fixed;
 	z-index: 100001;
@@ -458,9 +463,9 @@ a.svs__settings:hover {
 /* The same size and layout as the button beside it, with an icon, but without its outline. */
 a.svs__settings {
 	cursor: pointer;
-	gap: 4px;
+	gap: calc(4 * var(--svs-u));
 	height: var(--svs-button);
-	padding-inline: 8px 12px;
+	padding-inline: calc(8 * var(--svs-u)) calc(12 * var(--svs-u));
 }
 
 .svs.is-busy .svs__settings {
