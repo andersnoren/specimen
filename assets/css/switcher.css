@@ -124,7 +124,7 @@
 }
 
 /* On large screens, everything a step larger, so the button is easier to notice. */
-@media (min-width: 1600px) {
+@media (min-width: 1921px) {
 
 	.svs {
 		--svs-scale: 1.125;
