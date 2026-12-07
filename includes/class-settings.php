@@ -32,6 +32,7 @@ final class Settings {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'add_page' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'option_page_capability_' . self::PAGE, array( __CLASS__, 'capability' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( FILE ), array( __CLASS__, 'add_action_link' ) );
 		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush' ) );
@@ -159,7 +160,7 @@ final class Settings {
 	}
 
 	/**
-	 * Register the setting and its fields.
+	 * Register the setting.
 	 */
 	public static function register() {
 		register_setting(
@@ -170,10 +171,18 @@ final class Settings {
 				'sanitize_callback' => array( __CLASS__, 'sanitize' ),
 			)
 		);
-		add_settings_section( 'main', '', '__return_empty_string', self::PAGE );
-		add_settings_field( 'roles', __( 'Logged-in users who can switch', 'style-variation-switcher' ), array( __CLASS__, 'render_roles' ), self::PAGE, 'main' );
-		add_settings_field( 'visitors', __( 'Visitors', 'style-variation-switcher' ), array( __CLASS__, 'render_visitors' ), self::PAGE, 'main' );
-		add_settings_field( 'placement', __( 'Placement', 'style-variation-switcher' ), array( __CLASS__, 'render_placement' ), self::PAGE, 'main' );
+	}
+
+	/**
+	 * The settings page's styles, on that page only.
+	 *
+	 * @param string $hook_suffix The current admin page.
+	 */
+	public static function enqueue( $hook_suffix ) {
+		if ( 'appearance_page_' . self::PAGE !== $hook_suffix ) {
+			return;
+		}
+		wp_enqueue_style( self::PAGE . '-settings', plugins_url( 'assets/css/settings.css', FILE ), array(), VERSION );
 	}
 
 	/**
@@ -184,44 +193,87 @@ final class Settings {
 			return;
 		}
 		?>
-		<div class="wrap">
+		<div class="wrap svs-settings">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
+
+			<p class="svs-settings__intro"><?php esc_html_e( 'Try the style variations of your block theme on your site. Pick a style, a color preset and a typography preset, and see them together, the way the Site Editor puts them together. Switching never changes your site’s styles for anyone else.', 'style-variation-switcher' ); ?></p>
+
 			<?php
 			// Pages outside Settings don't show the "Settings saved" notice by themselves.
 			settings_errors();
+
+			self::the_theme_notice();
 			?>
-			<p>
-				<?php echo esc_html( self::get_theme_status() ); ?>
-				<a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'View site', 'style-variation-switcher' ); ?></a>
-			</p>
-			<form action="options.php" method="post">
-				<?php
-				settings_fields( self::PAGE );
-				do_settings_sections( self::PAGE );
-				submit_button();
-				?>
-			</form>
+
+			<div class="svs-settings__column">
+
+				<section class="svs-card" aria-labelledby="svs-settings-title">
+					<h2 id="svs-settings-title"><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></h2>
+
+					<form action="options.php" method="post">
+						<?php
+						settings_fields( self::PAGE );
+						self::the_roles_field();
+						self::the_visitors_field();
+						self::the_placement_field();
+						submit_button();
+						?>
+					</form>
+				</section>
+
+				<section class="svs-card" aria-labelledby="svs-help-title">
+					<h2 id="svs-help-title"><?php esc_html_e( 'Help', 'style-variation-switcher' ); ?></h2>
+
+					<?php foreach ( self::get_faq() as $group ) : ?>
+						<h3><?php echo esc_html( $group['title'] ); ?></h3>
+						<?php
+						foreach ( $group['questions'] as $question => $paragraphs ) {
+							self::the_faq_item( $question, $paragraphs );
+						}
+						?>
+					<?php endforeach; ?>
+				</section>
+
+				<section class="svs-card" aria-labelledby="svs-about-title">
+					<h2 id="svs-about-title"><?php esc_html_e( 'About Style Variation Switcher', 'style-variation-switcher' ); ?></h2>
+
+					<p>
+						<?php
+						printf(
+							/* translators: %s: The name of the plugin's author, linked to his website. */
+							esc_html__( 'Style Variation Switcher is a free, open source plugin created by %s.', 'style-variation-switcher' ),
+							'<a href="https://andersnoren.se">Anders Norén</a>'
+						);
+						?>
+					</p>
+				</section>
+
+			</div>
 		</div>
 		<?php
 	}
 
 	/**
-	 * What the switcher offers for the active theme, in a sentence.
-	 *
-	 * @return string
+	 * The notice that says what the switcher offers for the active theme, or why it offers nothing.
 	 */
-	private static function get_theme_status() {
+	private static function the_theme_notice() {
 		$theme = wp_get_theme()->get( 'Name' );
+
 		if ( ! wp_is_block_theme() ) {
 			/* translators: %s: Theme name. */
-			return sprintf( __( '%s isn’t a block theme, so it has no style variations to switch between.', 'style-variation-switcher' ), $theme );
+			$message = sprintf( __( '%s isn’t a block theme, so there are no style variations to switch between.', 'style-variation-switcher' ), $theme );
+			printf( '<div class="notice notice-warning inline"><p>%s</p></div>', esc_html( $message ) );
+			return;
 		}
-		$variations = Variations::get();
-		$counts     = array_filter( array_map( 'count', $variations ) );
+
+		$counts = array_filter( array_map( 'count', Variations::get() ) );
 		if ( ! $counts ) {
 			/* translators: %s: Theme name. */
-			return sprintf( __( '%s has no style variations to switch between.', 'style-variation-switcher' ), $theme );
+			$message = sprintf( __( '%s has no style variations to switch between.', 'style-variation-switcher' ), $theme );
+			printf( '<div class="notice notice-warning inline"><p>%s</p></div>', esc_html( $message ) );
+			return;
 		}
+
 		$parts = array();
 		if ( ! empty( $counts['style'] ) ) {
 			/* translators: %s: Number of styles. */
@@ -235,23 +287,30 @@ final class Settings {
 			/* translators: %s: Number of typography presets. */
 			$parts[] = sprintf( _n( '%s typography preset', '%s typography presets', $counts['typography'], 'style-variation-switcher' ), number_format_i18n( $counts['typography'] ) );
 		}
+
 		/* translators: 1: Theme name. 2: A list like "5 color presets and 5 typography presets". */
-		return sprintf( __( '%1$s has %2$s.', 'style-variation-switcher' ), $theme, wp_sprintf( '%l', $parts ) );
+		$message = sprintf( __( '%1$s has %2$s.', 'style-variation-switcher' ), $theme, wp_sprintf( '%l', $parts ) );
+		printf(
+			'<div class="notice notice-info inline"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
+			esc_html( $message ),
+			esc_url( home_url( '/' ) ),
+			esc_html__( 'View site', 'style-variation-switcher' )
+		);
 	}
 
 	/**
 	 * The roles field.
 	 */
-	public static function render_roles() {
+	private static function the_roles_field() {
 		$selected = self::get( 'roles' );
 		?>
-		<fieldset>
-			<legend class="screen-reader-text"><?php esc_html_e( 'Logged-in users who can switch', 'style-variation-switcher' ); ?></legend>
+		<fieldset class="svs-field">
+			<legend class="svs-field__label"><?php esc_html_e( 'Logged-in users who can switch', 'style-variation-switcher' ); ?></legend>
 			<?php foreach ( wp_roles()->get_names() as $slug => $name ) : ?>
-				<label>
+				<label class="svs-field__option">
 					<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[roles][]" value="<?php echo esc_attr( $slug ); ?>" <?php checked( in_array( $slug, $selected, true ) ); ?> />
 					<?php echo esc_html( translate_user_role( $name ) ); ?>
-				</label><br />
+				</label>
 			<?php endforeach; ?>
 			<p class="description"><?php esc_html_e( 'Their choice is saved in a cookie in their browser, separately for each theme.', 'style-variation-switcher' ); ?></p>
 		</fieldset>
@@ -261,11 +320,11 @@ final class Settings {
 	/**
 	 * The visitors field.
 	 */
-	public static function render_visitors() {
+	private static function the_visitors_field() {
 		?>
-		<fieldset>
-			<legend class="screen-reader-text"><?php esc_html_e( 'Visitors', 'style-variation-switcher' ); ?></legend>
-			<label>
+		<fieldset class="svs-field">
+			<legend class="svs-field__label"><?php esc_html_e( 'Visitors', 'style-variation-switcher' ); ?></legend>
+			<label class="svs-field__option">
 				<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[visitors]" value="1" <?php checked( self::get( 'visitors' ) ); ?> />
 				<?php esc_html_e( 'Let visitors switch styles', 'style-variation-switcher' ); ?>
 			</label>
@@ -285,22 +344,127 @@ final class Settings {
 	/**
 	 * The placement field.
 	 */
-	public static function render_placement() {
+	private static function the_placement_field() {
 		$labels = array(
 			'floating'  => __( 'Floating button', 'style-variation-switcher' ),
 			'admin-bar' => __( 'Admin bar', 'style-variation-switcher' ),
 		);
 		?>
-		<fieldset>
-			<legend class="screen-reader-text"><?php esc_html_e( 'Placement', 'style-variation-switcher' ); ?></legend>
+		<fieldset class="svs-field">
+			<legend class="svs-field__label"><?php esc_html_e( 'Placement', 'style-variation-switcher' ); ?></legend>
 			<?php foreach ( $labels as $value => $label ) : ?>
-				<label>
+				<label class="svs-field__option">
 					<input type="radio" name="<?php echo esc_attr( self::OPTION ); ?>[placement]" value="<?php echo esc_attr( $value ); ?>" <?php checked( self::get( 'placement' ), $value ); ?> />
 					<?php echo esc_html( $label ); ?>
-				</label><br />
+				</label>
 			<?php endforeach; ?>
 			<p class="description"><?php esc_html_e( 'With the admin bar, anyone who sees the admin bar gets the switcher there. Everyone else gets the floating button.', 'style-variation-switcher' ); ?></p>
 		</fieldset>
 		<?php
+	}
+
+	/**
+	 * The questions and answers on the settings page, in groups. Keep the readme's FAQ in step with them.
+	 *
+	 * @return array[] Groups, each with a title and questions keyed to their answers, one paragraph at a time.
+	 *                 Text between backticks is shown as code.
+	 */
+	public static function get_faq() {
+		return array(
+			array(
+				'title'     => __( 'Using the switcher', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'Where is the switcher?', 'style-variation-switcher' ) => array(
+						__( 'On your site, as a “Style variations” button in the bottom corner, for the users chosen in the settings above. With the placement set to the admin bar, it’s in the admin bar instead.', 'style-variation-switcher' ),
+						__( 'It shows on block themes that have style variations, and never in the admin.', 'style-variation-switcher' ),
+					),
+					__( 'What’s the difference between styles, color presets and typography presets?', 'style-variation-switcher' ) => array(
+						__( 'A style changes the whole look: colors, fonts, spacing and more. A color preset changes only the colors, and a typography preset only the fonts, so they can be combined with each other and with a style, the same way as in the Site Editor.', 'style-variation-switcher' ),
+						__( 'Picking a style starts over from it, so the colors and fonts go back to that style’s own.', 'style-variation-switcher' ),
+					),
+					__( 'Does switching change my site for everyone?', 'style-variation-switcher' ) => array(
+						__( 'No. A choice only applies to the person who made it, in their own browser. Your site’s styles stay as they are.', 'style-variation-switcher' ),
+						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles.', 'style-variation-switcher' ),
+					),
+					__( 'Why does the page reload when I pick something?', 'style-variation-switcher' ) => array(
+						__( 'So that WordPress builds the page with the new styles, exactly as it would if they were your site’s own. That way everything follows along: fonts, block styles, and anything your theme or other plugins do with the styles.', 'style-variation-switcher' ),
+					),
+				),
+			),
+			array(
+				'title'     => __( 'Visitors and demo sites', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'How do visitors’ choices work with page caches?', 'style-variation-switcher' ) => array(
+						__( 'A visitor’s choice is added to the page address, like `?style-variation=…`, and kept in their browser, so the links they follow on your site carry it along.', 'style-variation-switcher' ),
+						__( 'Page caches treat an address with a choice as a page of its own, or skip the cache for it. A cache or CDN that ignores query strings would show every visitor the default styles. If that happens, set it to take the `style-variation` parameter into account.', 'style-variation-switcher' ),
+					),
+					__( 'Will pages with a style choice show up in search results?', 'style-variation-switcher' ) => array(
+						__( 'No. Pages with a choice in the address ask search engines not to index them, and posts and pages point them to the address without the choice.', 'style-variation-switcher' ),
+					),
+					__( 'What if a visitor has JavaScript turned off?', 'style-variation-switcher' ) => array(
+						__( 'The switcher needs JavaScript. Without it, visitors see your site’s own styles.', 'style-variation-switcher' ),
+					),
+				),
+			),
+			array(
+				'title'     => __( 'Themes', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'Why don’t I see the switcher?', 'style-variation-switcher' ) => array(
+						__( 'It only shows when all of these are true: the active theme is a block theme, the theme has style variations, and you are logged in with one of the roles chosen above, or visitors are allowed to switch. The notice at the top of this page says what the switcher offers for your theme.', 'style-variation-switcher' ),
+					),
+					__( 'Does it work with child themes?', 'style-variation-switcher' ) => array(
+						__( 'Yes. Like the Site Editor, the switcher offers the parent theme’s style variations as well as the child theme’s own. If both have a variation file with the same name, the child theme’s is used.', 'style-variation-switcher' ),
+					),
+					__( 'Why don’t block style variations show up?', 'style-variation-switcher' ) => array(
+						__( 'Block style variations, like a theme’s alternative look for buttons or groups, belong to single blocks rather than the whole site, so you choose them in the editor. They still change along with a style or preset that changes them.', 'style-variation-switcher' ),
+					),
+				),
+			),
+			array(
+				'title'     => __( 'Privacy', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'Does the plugin use cookies or track visitors?', 'style-variation-switcher' ) => array(
+						__( 'Logged-in users who can switch get one cookie, holding only the variations they picked for each theme. Visitors’ choices are kept in their browser’s local storage.', 'style-variation-switcher' ),
+						__( 'Nothing is sent anywhere, and nothing about visitors is stored on your site.', 'style-variation-switcher' ),
+					),
+					__( 'What does the plugin store on my site?', 'style-variation-switcher' ) => array(
+						__( 'Its settings, and a copy of the block styles for each combination that has been viewed, kept for a day so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the block styles there instead.', 'style-variation-switcher' ),
+					),
+				),
+			),
+			array(
+				'title'     => __( 'About the plugin', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'Will it slow my site down?', 'style-variation-switcher' ) => array(
+						__( 'For people who haven’t picked anything, the plugin only checks whether they can switch. A page with a choice is built like any other page. The first time a combination is shown, its block styles are built and saved, and after that the saved copy is used.', 'style-variation-switcher' ),
+					),
+					__( 'What happens when I delete the plugin?', 'style-variation-switcher' ) => array(
+						__( 'Its settings and saved block styles are removed. Cookies and browser storage are left in people’s browsers, where they do nothing without the plugin.', 'style-variation-switcher' ),
+					),
+				),
+			),
+			array(
+				'title'     => __( 'Developers', 'style-variation-switcher' ),
+				'questions' => array(
+					__( 'Which filters are there?', 'style-variation-switcher' ) => array(
+						__( '`style_variation_switcher_can_switch` decides whether a logged-in user can switch and save a choice. It gets whether the user has one of the roles chosen above, and the user’s ID.', 'style-variation-switcher' ),
+					),
+				),
+			),
+		);
+	}
+
+	/**
+	 * A question with an answer that opens when it is clicked.
+	 *
+	 * @param string   $question   The question.
+	 * @param string[] $paragraphs The answer, one paragraph at a time. Text between backticks is shown as code.
+	 */
+	private static function the_faq_item( $question, $paragraphs ) {
+		echo '<details class="svs-disclosure"><summary>' . esc_html( $question ) . '</summary>';
+		foreach ( $paragraphs as $paragraph ) {
+			echo '<p>' . preg_replace( '/`([^`]+)`/', '<code>$1</code>', esc_html( $paragraph ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped first; only code tags are added.
+		}
+		echo '</details>';
 	}
 }
