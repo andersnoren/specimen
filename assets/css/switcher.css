@@ -131,13 +131,6 @@
 	}
 }
 
-@media (min-width: 2400px) {
-
-	.svs {
-		--svs-scale: 1.25;
-	}
-}
-
 /* On phones, the icon only; the label stays for screen readers. */
 @media (max-width: 600px) {
 
