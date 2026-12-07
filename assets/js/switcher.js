@@ -95,6 +95,22 @@
 
 	const toggles = () => document.querySelectorAll( '[data-svs-toggle]' );
 
+	// The admin bar item is a link (that's what the admin bar prints); make it a toggle button.
+	const adminBarItem = document.querySelector( '#wp-admin-bar-style-variation-switcher > .ab-item' );
+	if ( adminBarItem ) {
+		adminBarItem.setAttribute( 'data-svs-toggle', '' );
+		adminBarItem.setAttribute( 'role', 'button' );
+		adminBarItem.setAttribute( 'aria-controls', 'svs-panel' );
+		adminBarItem.removeAttribute( 'href' );
+		adminBarItem.setAttribute( 'tabindex', '0' );
+		adminBarItem.addEventListener( 'keydown', ( event ) => {
+			if ( ' ' === event.key || 'Enter' === event.key ) {
+				event.preventDefault();
+				adminBarItem.click();
+			}
+		} );
+	}
+
 	// The toggle that opened the panel, to return the focus to when it closes.
 	let opener = null;
 

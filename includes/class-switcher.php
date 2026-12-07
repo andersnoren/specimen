@@ -22,6 +22,7 @@ final class Switcher {
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'render' ) );
+		add_action( 'admin_bar_menu', array( __CLASS__, 'add_admin_bar_item' ), 81 );
 	}
 
 	/**
@@ -46,7 +47,40 @@ final class Switcher {
 		 *
 		 * @param bool $show Whether the floating button shows.
 		 */
-		return (bool) apply_filters( 'style_variation_switcher_show_floating_button', true );
+		return (bool) apply_filters( 'style_variation_switcher_show_floating_button', ! self::uses_admin_bar() );
+	}
+
+	/**
+	 * Whether the switcher opens from the admin bar: with the placement set to the admin bar, for anyone who sees
+	 * the admin bar. Everyone else gets the floating button.
+	 *
+	 * @return bool
+	 */
+	private static function uses_admin_bar() {
+		return 'admin-bar' === Settings::get( 'placement' ) && is_admin_bar_showing();
+	}
+
+	/**
+	 * A "Styles" item in the admin bar, with the admin bar placement. The panel's script makes it a toggle.
+	 *
+	 * @param \WP_Admin_Bar $admin_bar The admin bar.
+	 */
+	public static function add_admin_bar_item( $admin_bar ) {
+		if ( ! self::uses_admin_bar() || ! self::is_shown() ) {
+			return;
+		}
+		$label = '<span class="ab-label">' . esc_html( self::get_button_label() ) . '</span>';
+
+		// WordPress 7.2 draws core icons in the admin bar; before that, the Appearance Dashicon.
+		$icon = function_exists( 'wp_is_valid_icon_name' );
+		$admin_bar->add_node(
+			array(
+				'id'    => 'style-variation-switcher',
+				'title' => $icon ? $label : '<span class="ab-icon svs-ab-icon" aria-hidden="true"></span>' . $label,
+				'href'  => '#',
+				'icon'  => $icon ? 'core/styles' : false,
+			)
+		);
 	}
 
 	/**

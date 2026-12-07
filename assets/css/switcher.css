@@ -185,6 +185,24 @@
 	z-index: 1;
 }
 
+/* The admin bar item. Before WordPress 7.2, the Appearance Dashicon; 7.2 draws core's Styles icon itself. */
+#wpadminbar #wp-admin-bar-style-variation-switcher .svs-ab-icon::before {
+	content: "\f100";
+	top: 2px;
+}
+
+#wpadminbar #wp-admin-bar-style-variation-switcher > .ab-item {
+	cursor: pointer;
+}
+
+/* On small screens the admin bar hides items it doesn't know; keep this one, as an icon like Comments. */
+@media screen and (max-width: 782px) {
+
+	#wpadminbar li#wp-admin-bar-style-variation-switcher {
+		display: block;
+	}
+}
+
 /*
  * Without the floating button (another toggle opens the panel), the button only shows while the panel is open, as
  * the Close button in its bottom strip.
