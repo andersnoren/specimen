@@ -133,6 +133,10 @@ final class Variations {
 			array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ),
 			array( 'styles', 'color', 'background' ),
 			array( 'styles', 'color', 'text' ),
+			array( 'styles', 'elements', 'link', 'color', 'text' ),
+			array( 'styles', 'elements', 'button', 'color', 'background' ),
+			array( 'styles', 'elements', 'heading', 'color', 'text' ),
+			array( 'styles', 'elements', 'h1', 'color', 'text' ),
 		);
 		$files = array_unique( array( get_stylesheet_directory() . '/theme.json', get_template_directory() . '/theme.json' ) );
 		$data  = array();
@@ -229,14 +233,46 @@ final class Variations {
 	}
 
 	/**
-	 * Swatches for a variation: the first four palette colors, like the Site Editor shows.
+	 * Swatches for a color preset's tile: up to five colors, the ones the page actually shows first.
 	 *
-	 * @param array $data Theme.json data.
+	 * The Site Editor shows the first four palette colors, in the theme's order. Many themes list their light and
+	 * dark shades first and their accents last, so the colors that set the presets apart never show. This builds on
+	 * the colors the Site Editor highlights on its style cards (the text color, then the button background): the
+	 * background, text, link, button and heading colors from the styles (the preset's, else the theme's), resolved
+	 * against the preset's palette, then the rest of the palette in order. Repeats are skipped.
+	 *
+	 * @param array $data Theme.json data of a variation, or the theme's defaults.
 	 * @return string[]
 	 */
 	public static function get_swatches( $data ) {
-		$palette = isset( $data['settings']['color']['palette'] ) ? $data['settings']['color']['palette'] : array();
-		return array_slice( array_values( array_filter( wp_list_pluck( $palette, 'color' ), 'is_string' ) ), 0, 4 );
+		$theme   = self::get_theme_defaults();
+		$own     = isset( $data['settings']['color']['palette'] ) ? (array) $data['settings']['color']['palette'] : (array) _wp_array_get( $theme, array( 'settings', 'color', 'palette' ), array() );
+		$palette = array_merge( $own, (array) _wp_array_get( $theme, array( 'settings', 'color', 'palette' ), array() ) );
+		$paths   = array(
+			array( 'styles', 'color', 'background' ),
+			array( 'styles', 'color', 'text' ),
+			array( 'styles', 'elements', 'link', 'color', 'text' ),
+			array( 'styles', 'elements', 'button', 'color', 'background' ),
+			array( 'styles', 'elements', 'heading', 'color', 'text' ),
+			array( 'styles', 'elements', 'h1', 'color', 'text' ),
+		);
+
+		$colors = array();
+		foreach ( $paths as $path ) {
+			$colors[] = self::resolve_color( _wp_array_get( $data, $path, _wp_array_get( $theme, $path, '' ) ), $palette );
+		}
+		$colors = array_merge( $colors, wp_list_pluck( $own, 'color' ) );
+
+		$swatches = array();
+		foreach ( $colors as $color ) {
+			if ( is_string( $color ) && '' !== $color && ! in_array( strtolower( $color ), array_map( 'strtolower', $swatches ), true ) ) {
+				$swatches[] = $color;
+			}
+			if ( 5 === count( $swatches ) ) {
+				break;
+			}
+		}
+		return $swatches;
 	}
 
 	/**
