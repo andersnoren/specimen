@@ -172,6 +172,44 @@ final class Switcher {
 	}
 
 	/**
+	 * A toggle for the panel, for style_variation_switcher_get_toggle(): a button the panel's script opens and
+	 * closes the panel with, like the floating button. Empty when the switcher isn't shown.
+	 *
+	 * @param array $args See style_variation_switcher_get_toggle().
+	 * @return string
+	 */
+	public static function get_toggle( $args = array() ) {
+		if ( ! self::is_shown() ) {
+			return '';
+		}
+		$args  = wp_parse_args(
+			$args,
+			array(
+				'label'      => self::get_button_label(),
+				'icon'       => true,
+				'show_label' => true,
+				'class'      => 'wp-element-button',
+			)
+		);
+		$label = (string) $args['label'];
+
+		$icon = '';
+		if ( $args['icon'] ) {
+			ob_start();
+			self::the_icon( 'styles' );
+			$icon = '<span class="svs-toggle__icon" aria-hidden="true">' . ob_get_clean() . '</span>';
+		}
+
+		return sprintf(
+			'<button type="button" class="%1$s" data-svs-toggle aria-controls="svs-panel" aria-expanded="false"%2$s>%3$s%4$s</button>',
+			esc_attr( trim( 'svs-toggle ' . $args['class'] ) ),
+			$args['show_label'] ? '' : ' aria-label="' . esc_attr( $label ) . '"',
+			$icon,
+			$args['show_label'] ? '<span class="svs-toggle__label">' . esc_html( $label ) . '</span>' : ''
+		);
+	}
+
+	/**
 	 * The panel's actions, in its header: Reset styles, and for users who can, Settings and the Site Editor. With
 	 * more than one action, they're in a menu behind a ⋮ button, like the Site Editor's; with only Reset styles
 	 * (visitors, and users who can't change settings), it's a button of its own, shown when something is picked.

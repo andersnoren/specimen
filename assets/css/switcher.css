@@ -167,6 +167,39 @@
 	z-index: 1;
 }
 
+/*
+ * Toggles printed with style_variation_switcher_toggle(), outside the switcher. They take their look from where
+ * they're placed: the theme's button style with the default wp-element-button class, else the surrounding text.
+ * Zero specificity, so the caller's styles win.
+ */
+:where(.svs-toggle) {
+	align-items: center;
+	cursor: pointer;
+	display: inline-flex;
+	gap: 0.25em;
+}
+
+:where(.svs-toggle:not(.wp-element-button)) {
+	background: none;
+	border: 0;
+	color: inherit;
+	font: inherit;
+	padding: 0;
+}
+
+:where(.svs-toggle__icon) {
+	display: block;
+	flex-shrink: 0;
+	height: 1.25em;
+	width: 1.25em;
+}
+
+:where(.svs-toggle__icon svg) {
+	display: block;
+	height: 100%;
+	width: 100%;
+}
+
 /* The admin bar item. Before WordPress 7.2, the Appearance Dashicon; 7.2 draws core's Styles icon itself. */
 #wpadminbar #wp-admin-bar-style-variation-switcher .svs-ab-icon::before {
 	content: "\f100";

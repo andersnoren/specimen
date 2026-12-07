@@ -24,6 +24,7 @@ require_once __DIR__ . '/includes/class-variations.php';
 require_once __DIR__ . '/includes/class-selection.php';
 require_once __DIR__ . '/includes/class-switcher.php';
 require_once __DIR__ . '/includes/class-settings.php';
+require_once __DIR__ . '/includes/functions.php';
 
 Selection::init();
 Switcher::init();
