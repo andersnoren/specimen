@@ -128,6 +128,7 @@
 		const animate = moveFocus && ! reduceMotion.matches;
 		clearTimeout( closing );
 		panel.classList.remove( 'is-opening', 'is-closing' );
+		root.classList.remove( 'is-closing' );
 		if ( open ) {
 			panel.hidden = false;
 			if ( animate ) {
@@ -138,15 +139,21 @@
 			root.querySelector( '.svs__tooltip' ).hidden = true;
 			if ( animate && ! panel.hidden ) {
 				panel.classList.add( 'is-closing' );
+				root.classList.add( 'is-closing' );
 				closing = setTimeout( () => {
 					panel.hidden = true;
 					panel.classList.remove( 'is-closing' );
+					root.classList.remove( 'is-closing' );
 				}, 150 );
 			} else {
 				panel.hidden = true;
 			}
 		}
 		toggles().forEach( ( element ) => element.setAttribute( 'aria-expanded', open ? 'true' : 'false' ) );
+		// The admin bar item keeps its highlighted look while the panel is open, like an open admin bar menu.
+		if ( adminBarItem ) {
+			adminBarItem.parentElement.classList.toggle( 'hover', open );
+		}
 		root.classList.toggle( 'is-open', open );
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );

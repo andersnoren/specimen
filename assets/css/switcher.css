@@ -207,8 +207,17 @@
  * Without the floating button (another toggle opens the panel), the button only shows while the panel is open, as
  * the Close button in its bottom strip.
  */
-.svs.is-floating-off .svs__toggle[aria-expanded="false"] {
+.svs.is-floating-off:not(.is-open):not(.is-closing) .svs__toggle {
 	display: none;
+}
+
+/* Then it fades and rises with the panel, as part of it. */
+.svs.is-floating-off .svs__panel.is-opening ~ .svs__toggle {
+	animation: svs-panel-in 150ms ease-out;
+}
+
+.svs.is-floating-off .svs__panel.is-closing ~ .svs__toggle {
+	animation: svs-panel-out 150ms ease-in forwards;
 }
 
 /* On the panel, a light outlined button, so it doesn't outweigh the content. */
@@ -251,7 +260,8 @@
 @media (prefers-reduced-motion: reduce) {
 
 	.svs__panel.is-opening,
-	.svs__panel.is-closing {
+	.svs__panel.is-closing,
+	.svs.is-floating-off .svs__panel ~ .svs__toggle {
 		animation: none;
 	}
 }
