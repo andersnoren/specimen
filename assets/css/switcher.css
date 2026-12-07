@@ -56,9 +56,58 @@
 }
 
 /* Theme styles for links, buttons and paragraphs shouldn't reach the switcher. */
-.svs :where(a, button, p, span) {
+.svs :where(a, button, p, span):where(:not(.svs__extra *)) {
 	all: unset;
 	box-sizing: border-box;
+}
+
+/*
+ * Content added with the panel's actions (style_variation_switcher_panel_start and _end, _before_group and
+ * _after_group). It's left out of the reset above, so its own markup works, and gets the panel's text styles:
+ * spaced paragraphs, links in the accent color, and an .svs-button class for a primary button. One class of
+ * specificity: enough to beat the theme's styles for plain links and paragraphs, little enough for the added
+ * content's own classes to win.
+ */
+.svs__extra {
+	color: #1e1e1e;
+	display: block;
+}
+
+.svs__extra :where(p) {
+	margin: 0 0 calc(8 * var(--svs-u));
+}
+
+.svs__extra :where(:last-child) {
+	margin-bottom: 0;
+}
+
+.svs__extra :where(a) {
+	color: var(--svs-accent);
+	text-decoration: underline;
+}
+
+.svs__extra :where(.svs-button) {
+	align-items: center;
+	background: var(--svs-accent);
+	border: 0;
+	border-radius: 2px;
+	color: #fff;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	font-weight: 500;
+	height: calc(36 * var(--svs-u));
+	padding: 0 calc(12 * var(--svs-u));
+	text-decoration: none;
+}
+
+.svs__extra :where(.svs-button:hover) {
+	background: color-mix(in srgb, var(--svs-accent) 85%, #000);
+}
+
+/* Below a group's tiles. */
+.svs__extra--after-group {
+	margin-top: calc(12 * var(--svs-u));
 }
 
 .svs [hidden] {

@@ -461,6 +461,10 @@ final class Settings {
 						__( '`style_variation_switcher_is_active` turns the switcher off for a request, like on a checkout page. The page then shows your site’s own styles. Conditional tags like `is_page()` work in it.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_menu_items` changes the links in the switcher’s ⋮ menu, like adding “Get this theme” on a demo site. Each link has a `label` and a `url`. Reset styles always comes last.', 'style-variation-switcher' ),
 					),
+					__( 'How do I add my own content to the switcher?', 'style-variation-switcher' ) => array(
+						__( 'Use the actions `style_variation_switcher_panel_start` and `style_variation_switcher_panel_end` (above and below the groups), or `style_variation_switcher_before_group` and `style_variation_switcher_after_group` (around one group, which they get as their first argument, followed by its variations), like for a documentation link or “More color presets in the Pro version”. Echo the HTML in your callback.', 'style-variation-switcher' ),
+						__( 'What you print gets the switcher’s text styles: spaced paragraphs, links in the accent color, and a `svs-button` class for a button. It’s shown to everyone who gets the switcher, visitors included, so check `current_user_can()` for content that’s only for you.', 'style-variation-switcher' ),
+					),
 					__( 'Can I track which styles visitors try?', 'style-variation-switcher' ) => array(
 						__( 'Yes, with your own script. Before the page reloads with a new choice, the switcher fires a `style-variation-switcher:pick` event on the document. Its `detail` has the `group` and `slug` that were picked (`null` and an empty slug for Reset styles) and the whole new `selection`. Send it with `navigator.sendBeacon()`, since the page reloads right away.', 'style-variation-switcher' ),
 					),

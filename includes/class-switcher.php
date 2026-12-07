@@ -210,6 +210,27 @@ final class Switcher {
 	}
 
 	/**
+	 * Run one of the panel's actions and print what it outputs, in a wrapper with the panel's text styles. Nothing
+	 * is printed when no callback outputs anything.
+	 *
+	 * @param string $hook     The action.
+	 * @param string $modifier A class modifier for the wrapper, like "end".
+	 * @param mixed  ...$args  Arguments for the action.
+	 */
+	private static function the_extra( $hook, $modifier, ...$args ) {
+		ob_start();
+		do_action( $hook, ...$args );
+		$output = ob_get_clean();
+		if ( '' !== trim( $output ) ) {
+			printf(
+				'<div class="svs__extra svs__extra--%1$s">%2$s</div>',
+				esc_attr( $modifier ),
+				$output // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output of callbacks, who escape it.
+			);
+		}
+	}
+
+	/**
 	 * The panel's actions, in its header: Reset styles, and for users who can, Settings and the Site Editor. With
 	 * more than one action, they're in a menu behind a ⋮ button, like the Site Editor's; with only Reset styles
 	 * (visitors, and users who can't change settings), it's a button of its own, shown when something is picked.
@@ -348,10 +369,31 @@ final class Switcher {
 
 				<div class="svs__body">
 					<?php
+					$stylesheet = get_stylesheet();
+
+					/**
+					 * Fires at the start of the switcher's panel, above the groups, to add content of your own, like a
+					 * notice. It's wrapped in .svs__extra, which has the panel's text styles. Shown to everyone who
+					 * gets the switcher, visitors included.
+					 *
+					 * @param string $type       "saving" for users whose choice is saved, "visitor" for visitors.
+					 * @param string $stylesheet The active theme's stylesheet.
+					 */
+					self::the_extra( 'style_variation_switcher_panel_start', 'start', Selection::get_switcher_type(), $stylesheet );
+
 					foreach ( Variations::GROUPS as $group ) :
 						if ( empty( $variations[ $group ] ) ) {
 							continue;
 						}
+
+						/**
+						 * Fires before a group of variations in the switcher's panel, above its heading.
+						 *
+						 * @param string $group      The group: "style", "color" or "typography".
+						 * @param array  $variations The group's variations, keyed by slug.
+						 * @param string $stylesheet The active theme's stylesheet.
+						 */
+						self::the_extra( 'style_variation_switcher_before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
 						$options  = array(
 							'' => array(
 								'title' => __( 'Default', 'style-variation-switcher' ),
@@ -375,8 +417,29 @@ final class Switcher {
 								}
 								?>
 							</div>
+							<?php
+							/**
+							 * Fires after a group of variations in the switcher's panel, right below its tiles, like for
+							 * "More color presets in the Pro version".
+							 *
+							 * @param string $group      The group: "style", "color" or "typography".
+							 * @param array  $variations The group's variations, keyed by slug.
+							 * @param string $stylesheet The active theme's stylesheet.
+							 */
+							self::the_extra( 'style_variation_switcher_after_group', 'after-group', $group, $variations[ $group ], $stylesheet );
+							?>
 						</div>
 					<?php endforeach; ?>
+					<?php
+					/**
+					 * Fires at the end of the switcher's panel, below the groups, to add content of your own, like a
+					 * documentation link or a "Get the theme" card.
+					 *
+					 * @param string $type       "saving" for users whose choice is saved, "visitor" for visitors.
+					 * @param string $stylesheet The active theme's stylesheet.
+					 */
+					self::the_extra( 'style_variation_switcher_panel_end', 'end', Selection::get_switcher_type(), $stylesheet );
+					?>
 				</div>
 
 				<?php self::the_theme(); ?>
