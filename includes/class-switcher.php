@@ -94,6 +94,34 @@ final class Switcher {
 
 
 	/**
+	 * Print one of core's icons, the ones the Site Editor and (since 7.2) the admin menu use, from WordPress's icon
+	 * library (7.1+). On older versions, a copy of the same icon.
+	 *
+	 * @param string $name       Icon name in core's "core" collection: "settings" or "styles".
+	 * @param string $class_name Optional. A class for the SVG.
+	 */
+	private static function the_icon( $name, $class_name = '' ) {
+		if ( function_exists( 'wp_get_icon' ) ) {
+			$icon = wp_get_icon( 'core/' . $name, array( 'class' => $class_name ) );
+			if ( $icon ) {
+				echo $icon; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core's icon library sanitizes the SVG when it registers it.
+				return;
+			}
+		}
+		$paths = array(
+			'settings' => '<path d="M5 8H19M19 16H5M10.75 8C10.75 8.82843 10.0784 9.5 9.25 9.5C8.42157 9.5 7.75 8.82843 7.75 8C7.75 7.17157 8.42157 6.5 9.25 6.5C10.0784 6.5 10.75 7.17157 10.75 8ZM16.25 16C16.25 16.8284 15.5784 17.5 14.75 17.5C13.9216 17.5 13.25 16.8284 13.25 16C13.25 15.1716 13.9216 14.5 14.75 14.5C15.5784 14.5 16.25 15.1716 16.25 16Z" />',
+			'styles'   => '<path d="M12 4.75C7.99594 4.75 4.75 7.99593 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25L12 4.75Z" fill="currentColor" stroke="none" /><path d="M12 19.25C16.0041 19.25 19.25 16.0041 19.25 12C19.25 7.99594 16.0041 4.75 12 4.75C7.99594 4.75 4.75 7.99594 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25Z" stroke-linejoin="round" />',
+		);
+		if ( isset( $paths[ $name ] ) ) {
+			printf(
+				'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"%1$s>%2$s</svg>',
+				$class_name ? ' class="' . esc_attr( $class_name ) . '"' : '',
+				$paths[ $name ] // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup above.
+			);
+		}
+	}
+
+	/**
 	 * An asset's version: the plugin's, plus the file's modification time, so browsers load a changed file after an
 	 * update or while developing.
 	 *
@@ -186,7 +214,7 @@ final class Switcher {
 
 				<?php if ( current_user_can( Settings::capability() ) ) : ?>
 					<a class="svs__settings" href="<?php echo esc_url( admin_url( 'themes.php?page=' . Settings::PAGE ) ); ?>">
-						<span class="svs__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="1.75" stroke-dasharray="2.1 3.59" /><circle cx="12" cy="12" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" /><circle cx="12" cy="12" r="2.25" fill="none" stroke="currentColor" stroke-width="1.5" /></svg></span>
+						<span class="svs__icon" aria-hidden="true"><?php self::the_icon( 'settings' ); ?></span>
 						<span><?php esc_html_e( 'Settings', 'style-variation-switcher' ); ?></span>
 					</a>
 				<?php endif; ?>
@@ -196,7 +224,7 @@ final class Switcher {
 			<button type="button" id="svs-toggle" class="svs__toggle" aria-expanded="false" aria-controls="svs-panel">
 				<span class="svs__icon" aria-hidden="true">
 					<?php // The Styles icon: a half-filled circle, as in the Site Editor. An × while the panel is open. ?>
-					<svg class="svs__icon-styles" viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" /><path d="M12 4.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" /></svg>
+					<?php self::the_icon( 'styles', 'svs__icon-styles' ); ?>
 					<svg class="svs__icon-close" viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 					<span class="svs__dot"></span>
 				</span>
