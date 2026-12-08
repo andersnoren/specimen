@@ -429,6 +429,11 @@ final class Switcher {
 		// the switcher uses its values.
 		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), array(), self::asset_version( 'assets/css/switcher.css' ) );
 		wp_enqueue_script( self::HANDLE, plugins_url( 'assets/js/switcher.js', FILE ), array(), self::asset_version( 'assets/js/switcher.js' ), array( 'in_footer' => true ) );
+		// The developer tools' viewer and report, in files of their own, so everyone else doesn't download them.
+		if ( self::shows_developer_tools() ) {
+			wp_enqueue_style( self::HANDLE . '-developer', plugins_url( 'assets/css/developer.css', FILE ), array( self::HANDLE ), self::asset_version( 'assets/css/developer.css' ) );
+			wp_enqueue_script( self::HANDLE . '-developer', plugins_url( 'assets/js/developer.js', FILE ), array( self::HANDLE ), self::asset_version( 'assets/js/developer.js' ), array( 'in_footer' => true ) );
+		}
 		wp_add_inline_script(
 			self::HANDLE,
 			'var styleVariationSwitcher = ' . wp_json_encode(
