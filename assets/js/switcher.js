@@ -730,22 +730,20 @@
 	} catch ( e ) {}
 
 	/*
-	 * Folded sections (the palette, the font sizes) open and close in place. They're open at first on larger screens
-	 * and folded on phones; after that, each stays as it was last left (localStorage svsFold, by section), across
-	 * picks and reloads.
+	 * Folded sections (the palette, the font sizes) open and close in place. They start folded, on every screen;
+	 * after that, each stays as it was last left (localStorage svsFold, by section), across picks and reloads.
 	 */
 	let folds = {};
 	try {
 		folds = JSON.parse( localStorage.getItem( 'svsFold' ) || '{}' ) || {};
 	} catch ( e ) {}
-	const openAtFirst = ! window.matchMedia( '(max-width: 600px)' ).matches;
 	const setFold = ( fold, open ) => {
 		fold.classList.toggle( 'is-open', open );
 		fold.querySelector( '.svs__fold-toggle' ).setAttribute( 'aria-expanded', String( open ) );
 	};
 	panel.querySelectorAll( '.svs__fold' ).forEach( ( fold ) => {
 		const key = fold.dataset.fold;
-		setFold( fold, 'boolean' === typeof folds[ key ] ? folds[ key ] : openAtFirst );
+		setFold( fold, true === folds[ key ] );
 		// The chevron turns only when the section is toggled, not as it's set up after the page loads.
 		requestAnimationFrame( () => requestAnimationFrame( () => fold.classList.add( 'is-ready' ) ) );
 		fold.querySelector( '.svs__fold-toggle' ).addEventListener( 'click', () => {

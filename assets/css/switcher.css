@@ -833,8 +833,7 @@
 
 /*
  * Sections that fold behind a row with their name and a summary, between lines, opening in place: the palette, with
- * its first colors as dots, and the font sizes. Open at first on larger screens, where they're lists to copy from
- * and look up, and folded on phones, where contrast and fonts come first.
+ * its first colors as dots, and the font sizes. Folded at first, so contrast and fonts come first.
  */
 .svs__fold:not(.is-open) > .svs__fold-content {
 	display: none;
