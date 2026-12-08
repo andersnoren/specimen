@@ -589,7 +589,15 @@
 			sample.style.color = toCss( pair.dataset.fg );
 			sample.style.backgroundColor = 'rgb(' + bg.join( ',' ) + ')';
 			if ( fg ) {
-				showRatio( pair.querySelector( '.svs__ratio' ), contrast( fg, bg ) );
+				const ratio = contrast( fg, bg );
+				showRatio( pair.querySelector( '.svs__ratio' ), ratio );
+				// What text needs, under pairs that fall short of it.
+				if ( ratio < 4.5 ) {
+					const need = document.createElement( 'span' );
+					need.className = 'svs__pair-need';
+					need.textContent = config.i18n.needs;
+					pair.querySelector( '.svs__pair-name' ).append( need );
+				}
 			}
 		} );
 		view.querySelectorAll( '.svs__color' ).forEach( ( row ) => {
@@ -695,13 +703,14 @@
 				return;
 			}
 			navigator.clipboard.writeText( button.dataset.value ).then( () => {
-				const text = button.dataset.label || button.textContent;
+				const label = button.querySelector( '.svs__copy-text' );
+				const text = button.dataset.label || label.textContent;
 				button.dataset.label = text;
-				button.textContent = config.i18n.copied;
+				label.textContent = config.i18n.copied;
 				const status = button.closest( '.svs__details' ).querySelector( '.svs__details-status' );
 				status.textContent = config.i18n.copied;
 				setTimeout( () => {
-					button.textContent = text;
+					label.textContent = text;
 					status.textContent = '';
 				}, 1200 );
 			}, () => {} );

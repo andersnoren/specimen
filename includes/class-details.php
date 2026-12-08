@@ -116,55 +116,169 @@ final class Details {
 	}
 
 	/**
-	 * The colors: the key pairs with their contrast, then each palette color with its value and its contrast against
-	 * the background. The values are printed as written; the script resolves them and fills in the contrast.
+	 * The colors: the pairs the theme sets, with their contrast, then each palette color with its value, its slug and
+	 * its contrast as text on the background. The values are printed as written; the script resolves them and fills
+	 * in the contrast.
 	 */
 	private static function the_colors() {
 		$styles     = wp_get_global_styles();
 		$background = self::get( $styles, array( 'color', 'background' ) );
-		$pairs      = array(
-			array( __( 'Text', 'style-variation-switcher' ), self::get( $styles, array( 'color', 'text' ) ), $background ),
-			array( __( 'Links', 'style-variation-switcher' ), self::get( $styles, array( 'elements', 'link', 'color', 'text' ) ), $background ),
-			array( __( 'Headings', 'style-variation-switcher' ), self::get( $styles, array( 'elements', 'heading', 'color', 'text' ) ), $background ),
-			array( __( 'Buttons', 'style-variation-switcher' ), self::get( $styles, array( 'elements', 'button', 'color', 'text' ) ), self::get( $styles, array( 'elements', 'button', 'color', 'background' ) ) ),
-		);
+		$palette    = self::get_palette();
+		$on         = self::get_color_name( $background, $palette );
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Contrast', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__pairs" data-background="<?php echo esc_attr( $background ); ?>">
-			<?php
-			foreach ( $pairs as $pair ) :
-				if ( ! $pair[1] ) {
-					continue;
-				}
-				// Headings with the text color are no pair of their own.
-				if ( __( 'Headings', 'style-variation-switcher' ) === $pair[0] && $pair[1] === $pairs[0][1] ) {
-					continue;
-				}
-				?>
-				<li class="svs__pair" data-fg="<?php echo esc_attr( $pair[1] ); ?>" data-bg="<?php echo esc_attr( $pair[2] ? $pair[2] : $background ); ?>">
+			<?php foreach ( self::get_pairs( $styles, $background ) as $pair ) : ?>
+				<li class="svs__pair" data-fg="<?php echo esc_attr( $pair['fg'] ); ?>" data-bg="<?php echo esc_attr( $pair['bg'] ); ?>">
 					<span class="svs__pair-sample" aria-hidden="true">Aa</span>
-					<span class="svs__pair-name"><?php echo esc_html( $pair[0] ); ?></span>
+					<span class="svs__pair-name"><span><?php echo esc_html( $pair['label'] ); ?></span></span>
 					<span class="svs__ratio"></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 
 		<p class="svs__details-heading"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></p>
+		<p class="svs__details-intro">
+			<?php
+			echo esc_html(
+				$on
+					/* translators: %s: The background color's name, like "Base". */
+					? sprintf( __( 'Contrast as text on %s. AA needs 4.5:1, or 3:1 for large text.', 'style-variation-switcher' ), $on )
+					: __( 'Contrast as text on the background. AA needs 4.5:1, or 3:1 for large text.', 'style-variation-switcher' )
+			);
+			?>
+		</p>
 		<ul class="svs__colors">
-			<?php foreach ( self::get_palette() as $color ) : ?>
+			<?php
+			foreach ( $palette as $color ) :
+				$slug     = isset( $color['slug'] ) ? (string) $color['slug'] : '';
+				$variable = 'var(--wp--preset--color--' . _wp_to_kebab_case( $slug ) . ')';
+				?>
 				<li class="svs__color<?php echo $color['divider'] ? ' has-divider' : ''; ?>" data-color="<?php echo esc_attr( $color['color'] ); ?>">
 					<span class="svs__color-swatch" aria-hidden="true"></span>
 					<span class="svs__color-text">
-						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $color['slug'] ); ?></span>
-						<button type="button" class="svs__copy-value" data-value="<?php echo esc_attr( $color['color'] ); ?>"><?php echo esc_html( $color['color'] ); ?></button>
+						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $slug ); ?></span>
+						<span class="svs__color-values">
+							<?php self::the_copy_button( $color['color'], $color['color'] ); ?>
+							<?php
+							if ( '' !== $slug ) {
+								self::the_copy_button( $slug, $variable );
+							}
+							?>
+						</span>
 					</span>
 					<span class="svs__ratio"></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<p class="svs__details-note"><?php esc_html_e( 'Contrast against the background. AA needs 4.5:1 for text, and 3:1 for large text.', 'style-variation-switcher' ); ?></p>
 		<span class="svs__details-status" role="status"></span>
 		<?php
+	}
+
+	/**
+	 * A value that copies on click, with a copy icon on hover and focus. The slug copies as its CSS variable.
+	 *
+	 * @param string $text  What it shows.
+	 * @param string $value What it copies.
+	 */
+	private static function the_copy_button( $text, $value ) {
+		?>
+		<?php /* translators: %s: A value, like "#f7f2e8" or "var(--wp--preset--color--base)". */ ?>
+		<button type="button" class="svs__copy-value" data-value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy %s', 'style-variation-switcher' ), $value ) ); ?>" title="<?php echo esc_attr( $value ); ?>">
+			<span class="svs__copy-text"><?php echo esc_html( $text ); ?></span>
+			<?php Switcher::the_icon( 'copy', 'svs__copy-icon' ); ?>
+		</button>
+		<?php
+	}
+
+	/**
+	 * The color pairs the theme sets, as text on a background: the page's text, then elements (with their hover
+	 * colors), then blocks with a background of their own, then the headings by level. A missing text or background
+	 * is inherited, as on the page. Blocks with only a text color are left out: they often sit on a background set
+	 * elsewhere, like a tagline in a dark header, so the pair could be wrong. The same pair is shown once, under its first
+	 * name, and there are at most eight (filterable), so the list stays short.
+	 *
+	 * @param array  $styles     The merged styles.
+	 * @param string $background The page's background.
+	 * @return array[] Each with "label", "fg" and "bg".
+	 */
+	private static function get_pairs( $styles, $background ) {
+		$text     = self::get( $styles, array( 'color', 'text' ) );
+		$nodes    = array(
+			array( __( 'Text', 'style-variation-switcher' ), array() ),
+			array( __( 'Links', 'style-variation-switcher' ), array( 'elements', 'link' ) ),
+			array( __( 'Link hover', 'style-variation-switcher' ), array( 'elements', 'link', ':hover' ) ),
+			array( __( 'Headings', 'style-variation-switcher' ), array( 'elements', 'heading' ) ),
+			array( __( 'Buttons', 'style-variation-switcher' ), array( 'elements', 'button' ) ),
+			array( __( 'Button hover', 'style-variation-switcher' ), array( 'elements', 'button', ':hover' ) ),
+			array( __( 'Captions', 'style-variation-switcher' ), array( 'elements', 'caption' ) ),
+		);
+		$registry = \WP_Block_Type_Registry::get_instance();
+		foreach ( isset( $styles['blocks'] ) && is_array( $styles['blocks'] ) ? $styles['blocks'] : array() as $name => $block ) {
+			// A separator's colors are the line's, not text.
+			if ( 'core/separator' === $name || ! self::get( $block, array( 'color', 'background' ) ) ) {
+				continue;
+			}
+			$type    = $registry->get_registered( $name );
+			$title   = $type && $type->title ? $type->title : $name;
+			$nodes[] = array( $title, array( 'blocks', $name ) );
+			/* translators: %s: A block's name, like "Code". */
+			$nodes[] = array( sprintf( __( '%s hover', 'style-variation-switcher' ), $title ), array( 'blocks', $name, ':hover' ) );
+		}
+		foreach ( range( 1, 6 ) as $level ) {
+			/* translators: %d: A heading level, 1 to 6. */
+			$nodes[] = array( sprintf( __( 'Heading %d', 'style-variation-switcher' ), $level ), array( 'elements', 'h' . $level ) );
+		}
+
+		$pairs = array();
+		foreach ( $nodes as $node ) {
+			list( $label, $path ) = $node;
+			// A hover state inherits from its element or block, which inherits from the page.
+			$parent = ':hover' === end( $path ) ? array_slice( $path, 0, -1 ) : array();
+			$fg     = self::get( $styles, array_merge( $path, array( 'color', 'text' ) ) );
+			$bg     = self::get( $styles, array_merge( $path, array( 'color', 'background' ) ) );
+			if ( ! $fg && ! $bg ) {
+				continue;
+			}
+			$fg  = $fg ? $fg : ( $parent ? self::get( $styles, array_merge( $parent, array( 'color', 'text' ) ) ) : '' );
+			$fg  = $fg ? $fg : $text;
+			$bg  = $bg ? $bg : ( $parent ? self::get( $styles, array_merge( $parent, array( 'color', 'background' ) ) ) : '' );
+			$bg  = $bg ? $bg : $background;
+			$key = strtolower( $fg . '|' . $bg );
+			if ( ! $fg || isset( $pairs[ $key ] ) ) {
+				continue;
+			}
+			$pairs[ $key ] = array(
+				'label' => $label,
+				'fg'    => $fg,
+				'bg'    => $bg,
+			);
+		}
+
+		/**
+		 * Filters how many color pairs the details view shows.
+		 *
+		 * @param int $limit The most pairs. Default 8.
+		 */
+		$limit = max( 1, (int) apply_filters( 'style_variation_switcher_color_pairs_limit', 8 ) );
+		return array_slice( array_values( $pairs ), 0, $limit );
+	}
+
+	/**
+	 * The name of the palette color a style value refers to, like "Base" for "var:preset|color|base".
+	 *
+	 * @param string  $value   A style value.
+	 * @param array[] $palette The palette.
+	 * @return string The name, or empty when the value isn't a palette color.
+	 */
+	private static function get_color_name( $value, $palette ) {
+		foreach ( $palette as $color ) {
+			$slug = isset( $color['slug'] ) ? (string) $color['slug'] : '';
+			if ( '' !== $slug && ( 'var:preset|color|' . $slug === $value || 'var(--wp--preset--color--' . _wp_to_kebab_case( $slug ) . ')' === $value ) ) {
+				return isset( $color['name'] ) ? (string) $color['name'] : $slug;
+			}
+		}
+		return '';
 	}
 
 	/**

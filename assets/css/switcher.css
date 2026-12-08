@@ -739,14 +739,12 @@
 	text-transform: uppercase;
 }
 
-/* The note below the palette, after a line like the ones between color families. */
-.svs__details-note {
-	border-top: 1px solid var(--svs-line);
+/* What the palette's contrast is measured against, and what AA asks, before the colors. */
+.svs__details-intro {
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
-	margin-top: calc(12 * var(--svs-u));
-	padding-top: calc(12 * var(--svs-u));
+	margin: calc(-4 * var(--svs-u)) 0 calc(12 * var(--svs-u));
 }
 
 .svs__details-status {
@@ -821,22 +819,59 @@
 	padding-top: calc(12 * var(--svs-u));
 }
 
-/* Values copy on click: monospace, with a hover like a link's. */
+/* A color's value and slug, side by side (the value's copy icon spaces them), wrapping when the panel is narrow. */
+.svs__color-values {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 calc(4 * var(--svs-u));
+	min-width: 0;
+}
+
+/* Values copy on click: monospace, with a copy icon and a hover like a link's. */
 .svs__copy-value {
-	align-self: flex-start;
+	align-items: center;
 	color: var(--svs-text-weak);
 	cursor: copy;
+	display: inline-flex;
 	font-family: Menlo, Consolas, monaco, monospace;
 	font-size: var(--svs-font-xs);
+	gap: calc(2 * var(--svs-u));
 	max-width: 100%;
+	min-width: 0;
+}
+
+.svs__copy-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.svs__copy-value:hover {
+.svs__copy-value:hover,
+.svs__copy-value:focus-visible {
 	color: var(--svs-accent);
+}
+
+.svs__copy-value:hover .svs__copy-text {
 	text-decoration: underline;
+}
+
+/* Shown on hover and focus, holding its space so the value doesn't move. */
+.svs__copy-icon {
+	flex-shrink: 0;
+	height: calc(14 * var(--svs-u));
+	visibility: hidden;
+	width: calc(14 * var(--svs-u));
+}
+
+.svs__copy-value:hover .svs__copy-icon,
+.svs__copy-value:focus-visible .svs__copy-icon {
+	visibility: visible;
+}
+
+/* Under a pair that falls short of AA for text. */
+.svs__pair-need {
+	color: #b32d2e;
+	font-size: var(--svs-font-xs);
 }
 
 .svs__ratio {

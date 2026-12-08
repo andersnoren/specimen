@@ -456,6 +456,8 @@ final class Switcher {
 							/* translators: Too little contrast for WCAG AA. */
 							'fail'  => __( 'Low', 'style-variation-switcher' ),
 						),
+						/* translators: Under a color pair with less contrast than WCAG AA asks of text. */
+						'needs'       => __( 'Needs 4.5:1', 'style-variation-switcher' ),
 						'linkCopied'  => __( 'Link copied', 'style-variation-switcher' ),
 						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 					),
@@ -497,7 +499,7 @@ final class Switcher {
 	 * @param string $name       Icon name in core's "core" collection: "more-vertical" or "styles".
 	 * @param string $class_name Optional. A class for the SVG.
 	 */
-	private static function the_icon( $name, $class_name = '' ) {
+	public static function the_icon( $name, $class_name = '' ) {
 		if ( function_exists( 'wp_get_icon' ) ) {
 			$icon = wp_get_icon( 'core/' . $name, array( 'class' => $class_name ) );
 			if ( $icon ) {
