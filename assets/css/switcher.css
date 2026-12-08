@@ -880,8 +880,12 @@
 	display: flex;
 	flex-shrink: 0;
 	gap: calc(8 * var(--svs-u));
-	justify-content: space-between;
 	padding: calc(12 * var(--svs-u)) calc(24 * var(--svs-u));
+}
+
+/* Copy at the end, also when it's the only button. */
+.svs__viewer-copy {
+	margin-inline-start: auto;
 }
 
 /* For screen readers only; the Copy button shows "Copied". */

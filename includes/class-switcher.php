@@ -206,11 +206,11 @@ final class Switcher {
 			</span>
 			<pre class="svs__viewer-code" tabindex="0"><code></code></pre>
 			<span class="svs__viewer-footer">
+				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
 				<button type="button" class="svs__viewer-button svs__viewer-copy is-primary">
 					<?php self::the_icon( 'copy', 'svs__viewer-icon' ); ?>
 					<span class="svs__viewer-copy-label"><?php esc_html_e( 'Copy', 'style-variation-switcher' ); ?></span>
 				</button>
-				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
 				<span class="svs__viewer-status" role="status"></span>
 			</span>
 		</dialog>
