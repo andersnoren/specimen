@@ -158,8 +158,9 @@
 
 /* The button: the Styles icon and the label, dark or light depending on the page (see switcher.js). */
 .svs__toggle {
+	--svs-toggle-bg: var(--svs-strong);
 	align-items: center;
-	background: var(--svs-strong);
+	background: var(--svs-toggle-bg);
 	border-radius: var(--svs-radius-sm);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
@@ -172,17 +173,17 @@
 
 /* Darker on hover, like core's strong neutral buttons. */
 .svs__toggle:hover {
-	background: var(--svs-strong-hover);
+	--svs-toggle-bg: var(--svs-strong-hover);
 }
 
 .svs[data-tone="light"] .svs__toggle {
-	background: #fff;
+	--svs-toggle-bg: #fff;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
 	color: var(--svs-text);
 }
 
 .svs[data-tone="light"] .svs__toggle:hover {
-	background: var(--svs-neutral-hover);
+	--svs-toggle-bg: var(--svs-neutral-hover);
 }
 
 /* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
@@ -215,18 +216,18 @@
 .svs__dot {
 	background: #fff;
 	border-radius: 50%;
-	box-shadow: 0 0 0 2px var(--svs-text);
+	box-shadow: 0 0 0 2px var(--svs-toggle-bg); /* The ring cuts the dot out of the icon. */
 	display: none;
 	height: calc(6 * var(--svs-u));
 	inset-block-start: 1px;
 	inset-inline-end: 1px;
 	position: absolute;
+	transition: box-shadow 150ms;
 	width: calc(6 * var(--svs-u));
 }
 
 .svs[data-tone="light"] .svs__dot {
 	background: var(--svs-text);
-	box-shadow: 0 0 0 2px #fff;
 }
 
 .svs.has-selection .svs__toggle[aria-expanded="false"] .svs__dot {
@@ -394,7 +395,8 @@
 		animation: none;
 	}
 
-	.svs__toggle {
+	.svs__toggle,
+	.svs__dot {
 		transition: none;
 	}
 }
