@@ -17,8 +17,8 @@
 	--svs-button: calc(40 * var(--svs-u));
 
 	/*
-	 * Core's design tokens (WordPress 7.2's --wpds-* variables, from the wp-theme stylesheet, loaded with the
-	 * switcher's where WordPress has it), each with its current value as a fallback for older versions and in case
+	 * Core's design tokens (WordPress 7.2's --wpds-* variables, from the wp-theme stylesheet, when something on the
+	 * page loads it), each with its current value as a fallback: for pages without it, older versions, and in case
 	 * a name changes. They're fixed values, not the admin color scheme, so the switcher looks the same for everyone.
 	 * Where core has no token, or a value was chosen on purpose, it's the switcher's own.
 	 */
