@@ -35,6 +35,7 @@ final class Settings {
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_filter( 'option_page_capability_' . self::PAGE, array( __CLASS__, 'capability' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( FILE ), array( __CLASS__, 'add_action_link' ) );
+		add_filter( 'plugin_row_meta', array( __CLASS__, 'add_row_meta' ), 10, 2 );
 		add_action( 'update_option_' . self::OPTION, array( __CLASS__, 'flush' ) );
 		add_action( 'add_option_' . self::OPTION, array( __CLASS__, 'flush' ) );
 	}
@@ -159,6 +160,25 @@ final class Settings {
 			)
 		);
 		return $links;
+	}
+
+	/**
+	 * A "Documentation" link in the plugin's row on the Plugins screen, to the developer documentation in the readme
+	 * on GitHub, where the help sends developers.
+	 *
+	 * @param string[] $meta The row's links, like the version and author.
+	 * @param string   $file The plugin's file, relative to the plugins folder.
+	 * @return string[]
+	 */
+	public static function add_row_meta( $meta, $file ) {
+		if ( plugin_basename( FILE ) === $file ) {
+			$meta[] = sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( 'https://github.com/andersnoren/style-variation-switcher#readme' ),
+				esc_html__( 'Documentation', 'style-variation-switcher' )
+			);
+		}
+		return $meta;
 	}
 
 	/**

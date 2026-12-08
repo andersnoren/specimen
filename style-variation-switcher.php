@@ -1,13 +1,15 @@
 <?php
 /**
  * Plugin Name:       Style Variation Switcher
- * Description:       A front-end switcher for the active block theme’s style variations. Pick a full style, a color preset and a typography preset separately and see them together, rendered by WordPress’s own global styles engine. Shown to the user roles chosen in its settings.
+ * Plugin URI:        https://github.com/andersnoren/style-variation-switcher
+ * Description:       Try your block theme’s style variations on your site: pick a style, a color preset and a typography preset, and see them combined.
  * Version:           1.0.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Anders Norén
  * Author URI:        https://andersnoren.se
  * License:           GPLv2 or later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       style-variation-switcher
  *
  * @package Style_Variation_Switcher
