@@ -435,54 +435,57 @@ final class Details {
 	}
 
 	/**
-	 * The fonts: each family with a sample set as the theme uses it (headings in their weight, case and spacing; the
-	 * body as a line of text at its size and line height), the weights and styles it loads, the files that takes,
-	 * and what it's used for. Then the font sizes, each drawn at its size (up to 32px) with its value or range.
+	 * The fonts: each family with the same sample, its files and their size, the weights and styles it loads, which
+	 * is the body font, and which aren't used in the styles. Then the font sizes, each drawn at its size (up to 32px)
+	 * with its value or range.
 	 */
 	private static function the_typography() {
 		$styles = wp_get_global_styles();
-		$uses   = array(
-			__( 'Body', 'style-variation-switcher' )     => self::get( $styles, array( 'typography', 'fontFamily' ) ),
-			__( 'Headings', 'style-variation-switcher' ) => self::get( $styles, array( 'elements', 'heading', 'typography', 'fontFamily' ) ),
-			__( 'Buttons', 'style-variation-switcher' )  => self::get( $styles, array( 'elements', 'button', 'typography', 'fontFamily' ) ),
-		);
-		$set    = array(
-			__( 'Headings', 'style-variation-switcher' ) => self::get_type_style( $styles, array( 'elements', 'heading', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
-			__( 'Buttons', 'style-variation-switcher' )  => self::get_type_style( $styles, array( 'elements', 'button', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
-		);
-		$body   = self::get_type_style( $styles, array( 'typography' ), array( 'fontWeight', 'fontStyle', 'letterSpacing' ) );
 		$cap    = 'calc(32 * var(--svs-u))';
+		// Only the body font is named: its use is set in one place, while other fonts can be set on any element or
+		// block, so a list of uses would look complete without being so. The body font comes first.
+		$fonts = self::get_fonts( array( 'body' => self::get( $styles, array( 'typography', 'fontFamily' ) ) ), (string) wp_json_encode( $styles ) );
+		usort(
+			$fonts,
+			function ( $a, $b ) {
+				return (int) in_array( 'body', $b['uses'], true ) - (int) in_array( 'body', $a['uses'], true );
+			}
+		);
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Fonts', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__fonts">
-			<?php
-			foreach ( self::get_fonts( $uses, (string) wp_json_encode( $styles ) ) as $font ) :
-				$family  = 'font-family: ' . $font['family'] . ';';
-				$used    = array_intersect( array_keys( $set ), $font['uses'] );
-				$is_body = in_array( __( 'Body', 'style-variation-switcher' ), $font['uses'], true );
-				?>
+			<?php foreach ( $fonts as $font ) : ?>
 				<li class="svs__font">
-					<?php // The same sample for every font, set as the theme uses it: its first use's weight, style, case and spacing. ?>
-					<span class="svs__font-sample" style="<?php echo esc_attr( $family . ( $used ? $set[ reset( $used ) ] : ( $is_body ? $body : '' ) ) ); ?>">
+					<?php // The same sample for every font, at its regular weight, so they compare side by side. ?>
+					<span class="svs__font-sample" style="<?php echo esc_attr( 'font-family: ' . $font['family'] . ';' ); ?>">
 						<?php /* translators: A sample line of text, shown in each font. A pangram in your language works well. */ ?>
 						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'style-variation-switcher' ); ?></span>
 						<span>0123456789 &amp; ? ! @ # % ( ) “ ” ’ – —</span>
 					</span>
 					<span class="svs__font-head">
 						<span class="svs__font-name"><?php echo esc_html( $font['name'] ); ?></span>
-						<?php if ( $font['uses'] ) : ?>
-							<span class="svs__font-uses"><?php echo esc_html( wp_sprintf( '%l', $font['uses'] ) ); ?></span>
+						<?php if ( $font['files'] ) : ?>
+							<span class="svs__font-files">
+								<?php
+								/* translators: %d: The number of font files. */
+								$files = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
+								/* translators: 1: A number of files, like "2 files". 2: Their total size, like "196 KB". */
+								echo esc_html( null === $font['bytes'] ? $files : sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $files, size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) ) );
+								?>
+							</span>
 						<?php endif; ?>
 					</span>
 					<?php
 					$meta = array();
+					if ( in_array( 'body', $font['uses'], true ) ) {
+						$meta[] = __( 'Body', 'style-variation-switcher' );
+					}
 					if ( $font['faces'] ) {
 						$meta[] = self::describe_faces( $font['faces'] );
 					}
-					if ( $font['files'] ) {
-						/* translators: %d: The number of font files. */
-						$files  = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
-						$meta[] = null === $font['bytes'] ? $files : $files . ', ' . size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 );
+					if ( ! $font['uses'] ) {
+						// WordPress loads a theme's fonts whether or not anything uses them.
+						$meta[] = __( 'Not used in the styles', 'style-variation-switcher' );
 					}
 					?>
 					<?php if ( $meta ) : ?>
@@ -510,26 +513,6 @@ final class Details {
 			<?php endforeach; ?>
 		</ul>
 		<?php
-	}
-
-	/**
-	 * Typography from the styles as inline CSS, like "font-weight: 500; text-transform: uppercase;". Values that
-	 * aren't strings (like a "ref") are left out.
-	 *
-	 * @param array    $styles     The merged styles.
-	 * @param string[] $path       The path to a typography object.
-	 * @param string[] $properties The properties to include, in theme.json's names.
-	 * @return string
-	 */
-	private static function get_type_style( $styles, $path, $properties ) {
-		$css = '';
-		foreach ( $properties as $property ) {
-			$value = self::to_css( self::get( $styles, array_merge( $path, array( $property ) ) ) );
-			if ( '' !== $value && ! preg_match( '/[;{}<>]/', $value ) ) {
-				$css .= ' ' . _wp_to_kebab_case( $property ) . ': ' . $value . ';';
-			}
-		}
-		return $css;
 	}
 
 	/**
@@ -574,9 +557,10 @@ final class Details {
 	 * The font families, with families that use the same font (like Hemingway's "Body" and "Heading", both Lato)
 	 * shown once, with their uses together.
 	 *
-	 * @param array  $uses   Style values by use, like "Body" => "var:preset|font-family|body".
+	 * @param array  $uses   Style values by use, like "body" => "var:preset|font-family|body".
 	 * @param string $styles All styles, as JSON, for uses elsewhere.
-	 * @return array[] Each with "family" (CSS), "name", "faces" (like "400", "400 italic", "100–900") and "uses".
+	 * @return array[] Each with "family" (CSS), "name", "faces" (like "400", "400 italic", "100–900"), "uses" (the
+	 *                 uses that refer to it, "elsewhere" when only other styles do, or none), "files" and "bytes".
 	 */
 	private static function get_fonts( $uses, $styles ) {
 		$fonts = array();
@@ -619,7 +603,7 @@ final class Details {
 			if ( ! $font['uses'] ) {
 				foreach ( $font['slugs'] as $slug ) {
 					if ( self::refers_to( $styles, $slug ) ) {
-						$fonts[ $key ]['uses'][] = __( 'Elsewhere', 'style-variation-switcher' );
+						$fonts[ $key ]['uses'][] = 'elsewhere';
 						break;
 					}
 				}

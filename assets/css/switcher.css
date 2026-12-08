@@ -944,7 +944,7 @@
 	mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--svs-u)));
 }
 
-/* The name, with what it's used for at the end of the line. */
+/* The name, with its files at the end of the line. */
 .svs__font-head {
 	align-items: baseline;
 	display: flex;
@@ -959,15 +959,16 @@
 	font-weight: var(--svs-weight-emphasis);
 }
 
-.svs__font-meta,
-.svs__font-uses {
+.svs__font-meta {
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
 }
 
-.svs__font-uses {
-	text-align: end;
+.svs__font-files {
+	color: var(--svs-text-weak);
+	flex-shrink: 0;
+	font-size: var(--svs-font-sm);
 }
 
 /* A scale: each size's name drawn at that size (up to 32px), its value on the same baseline. */
