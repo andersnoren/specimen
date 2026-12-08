@@ -753,7 +753,8 @@
 		tooltip.hidden = true;
 	};
 
-	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) => {
+	// The tiles, and the pencils that edit a group in the Site Editor.
+	panel.querySelectorAll( '.svs__tile, .svs__details-edit' ).forEach( ( tile ) => {
 		tile.addEventListener( 'mouseenter', () => showTooltip( tile ) );
 		tile.addEventListener( 'mouseleave', hideTooltip );
 		tile.addEventListener( 'focus', () => {

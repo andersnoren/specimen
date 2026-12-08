@@ -81,6 +81,7 @@ final class Details {
 					<span class="svs__group-name"><?php echo esc_html( $title ); ?></span>
 					<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
 				</p>
+				<?php self::the_edit_link( $group ); ?>
 			</div>
 			<?php // The group's tiles, to pick another preset without leaving the details; filled by the script. ?>
 			<div class="svs__grid svs__grid--row" role="group" aria-label="<?php echo esc_attr( $title ); ?>" data-group="<?php echo esc_attr( $group ); ?>"></div>
@@ -91,7 +92,6 @@ final class Details {
 				} else {
 					self::the_typography();
 				}
-				self::the_edit_link( $group );
 				?>
 			</div>
 		</div>
@@ -99,7 +99,8 @@ final class Details {
 	}
 
 	/**
-	 * A link to the group's screen in the Site Editor, for users who can edit the theme's styles.
+	 * A link to the group's screen in the Site Editor, for users who can edit the theme's styles: a pencil at the end
+	 * of the heading row, in view without scrolling, named in its label and tooltip.
 	 *
 	 * @param string $group "color" or "typography".
 	 */
@@ -111,7 +112,10 @@ final class Details {
 		$section = 'color' === $group ? '%2Fcolors' : '%2Ftypography';
 		$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles&section=' . $section : 'site-editor.php?path=%2Fwp_global_styles';
 		?>
-		<a class="svs__details-edit svs__viewer-button" href="<?php echo esc_url( admin_url( $path ) ); ?>"><?php echo esc_html( 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ) ); ?></a>
+		<?php $label = 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ); ?>
+		<a class="svs__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" data-name="<?php echo esc_attr( $label ); ?>">
+			<?php Switcher::the_icon( 'pencil', 'svs__details-edit-icon' ); ?>
+		</a>
 		<?php
 	}
 

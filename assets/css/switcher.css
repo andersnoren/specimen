@@ -711,10 +711,31 @@
 	font-size: calc(20 * var(--svs-u));
 }
 
-/* A link to the group's screen in the Site Editor, at the end of the view, as a secondary button like the viewer's. */
+/* A pencil at the end of the heading row, to the group's screen in the Site Editor; like the back button. */
 .svs .svs__details-edit {
-	margin-top: calc(16 * var(--svs-u));
-	text-decoration: none;
+	align-items: center;
+	border-radius: var(--svs-radius-sm);
+	color: var(--svs-text);
+	display: flex;
+	flex-shrink: 0;
+	height: calc(28 * var(--svs-u));
+	justify-content: center;
+	margin-inline: auto calc(-6 * var(--svs-u));
+	width: calc(28 * var(--svs-u));
+}
+
+.svs .svs__details-edit:hover {
+	background: var(--svs-neutral-hover);
+}
+
+.svs .svs__details-edit:focus-visible {
+	outline: var(--svs-focus-width) solid var(--svs-focus);
+	outline-offset: calc(-1 * var(--svs-focus-width));
+}
+
+.svs__details-edit-icon {
+	height: calc(20 * var(--svs-u));
+	width: calc(20 * var(--svs-u));
 }
 
 .svs__details-body {
