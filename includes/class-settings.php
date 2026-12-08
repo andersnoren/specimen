@@ -384,10 +384,10 @@ final class Settings {
 					),
 					__( 'Does switching change my site for everyone?', 'style-variation-switcher' ) => array(
 						__( 'No. A choice only applies to the person who made it, in their own browser. Your site’s styles stay as they are.', 'style-variation-switcher' ),
-						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. The switcher’s menu (⋮) has a link there.', 'style-variation-switcher' ),
+						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. “Edit styles” in the switcher’s menu (⋮) takes you there.', 'style-variation-switcher' ),
 					),
 					__( 'What’s in the switcher’s menu?', 'style-variation-switcher' ) => array(
-						__( 'The ⋮ menu at the top of the switcher has a link to the Site Editor’s styles (for users who can edit the theme), a link to these settings (for users who can change them), and “Reset styles”, which goes back to your site’s own styles. Visitors only get “Reset styles”, as a button of its own.', 'style-variation-switcher' ),
+						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens these settings (for users who can change them), and “Reset styles”, which goes back to your site’s own styles. Visitors only get “Reset styles”, as a button of its own.', 'style-variation-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),

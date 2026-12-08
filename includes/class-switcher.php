@@ -493,7 +493,7 @@ final class Switcher {
 			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
 			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
 			$links[] = array(
-				'label' => __( 'Site Editor', 'style-variation-switcher' ),
+				'label' => __( 'Edit styles', 'style-variation-switcher' ),
 				'url'   => admin_url( $path ),
 			);
 		}
@@ -508,8 +508,8 @@ final class Switcher {
 		 * Filters the links in the switcher's ⋮ menu, like a "Get this theme" link on a demo site. Reset styles
 		 * always comes last. With no links, Reset styles is a button of its own.
 		 *
-		 * @param array[] $links Links, each with "label" and "url". By default the Site Editor and the plugin's
-		 *                       settings, for users who can use them.
+		 * @param array[] $links Links, each with "label" and "url". By default "Edit styles" (the Site Editor's
+		 *                       Styles screen) and the plugin's settings, for users who can use them.
 		 */
 		$links = array_values(
 			array_filter(
