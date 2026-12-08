@@ -999,7 +999,7 @@
 	justify-content: space-between;
 }
 
-/* "Sizes" and "Headings", when a theme has both, the second after a line like the palette's families. */
+/* "Headings", after a line like the palette's families, when a theme has other sizes too. */
 .svs__sizes-label {
 	color: var(--svs-text-weak);
 	display: block;
@@ -1011,6 +1011,12 @@
 	border-top: 1px solid var(--svs-line);
 	margin-top: calc(12 * var(--svs-u));
 	padding-top: calc(12 * var(--svs-u));
+}
+
+/* Only the line, for other sizes after heading sizes. */
+.svs__sizes-label:empty {
+	margin-bottom: 0;
+	padding-top: calc(8 * var(--svs-u));
 }
 
 .svs__size-name {

@@ -508,8 +508,8 @@ final class Details {
 
 		<p class="svs__details-heading"><?php esc_html_e( 'Font sizes', 'style-variation-switcher' ); ?></p>
 		<?php
-		// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, each run under its own label, when
-		// a theme has both.
+		// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, after a line and a "Headings" label,
+		// when a theme has both. The others need no label: they're what "Font sizes" leads you to expect.
 		$runs = array();
 		foreach ( self::get_presets( array( 'typography', 'fontSizes' ) ) as $size ) {
 			if ( empty( $size['size'] ) ) {
@@ -530,8 +530,10 @@ final class Details {
 		}
 		foreach ( $runs as $index => $run ) :
 			?>
-			<?php if ( count( $runs ) > 1 ) : ?>
-				<p class="svs__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php echo esc_html( $run['heading'] ? __( 'Headings', 'style-variation-switcher' ) : __( 'Sizes', 'style-variation-switcher' ) ); ?></p>
+			<?php if ( $run['heading'] && count( $runs ) > 1 ) : ?>
+				<p class="svs__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php esc_html_e( 'Headings', 'style-variation-switcher' ); ?></p>
+			<?php elseif ( $index ) : ?>
+				<p class="svs__sizes-label has-divider"></p>
 			<?php endif; ?>
 			<ul class="svs__sizes">
 				<?php foreach ( $run['sizes'] as $size ) : ?>
