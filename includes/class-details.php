@@ -594,8 +594,11 @@ final class Details {
 		<button type="button" class="svs__fold-toggle" aria-expanded="false" aria-controls="svs-fold-<?php echo esc_attr( $key ); ?>">
 			<span class="svs__fold-label"><?php echo esc_html( $label ); ?></span>
 			<span class="svs__fold-summary">
-				<?php echo esc_html( $summary ); ?>
-				<?php echo $extra; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it's built. ?>
+				<?php // What's in the section, for while it's folded; hidden while it's open, where the list says it. ?>
+				<span class="svs__fold-info">
+					<?php echo esc_html( $summary ); ?>
+					<?php echo $extra; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it's built. ?>
+				</span>
 				<svg class="svs__fold-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 			</span>
 		</button>

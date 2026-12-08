@@ -878,6 +878,16 @@
 	gap: calc(8 * var(--svs-u));
 }
 
+.svs__fold-info {
+	align-items: center;
+	display: flex;
+	gap: calc(8 * var(--svs-u));
+}
+
+.svs__fold.is-open .svs__fold-info {
+	display: none;
+}
+
 .svs__fold-dots {
 	display: flex;
 	padding-inline-start: calc(4 * var(--svs-u));
