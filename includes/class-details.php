@@ -130,7 +130,14 @@ final class Details {
 			<?php foreach ( self::get_pairs( $styles, $background ) as $pair ) : ?>
 				<li class="svs__pair" data-fg="<?php echo esc_attr( $pair['fg'] ); ?>" data-bg="<?php echo esc_attr( $pair['bg'] ); ?>">
 					<span class="svs__pair-sample" aria-hidden="true">Aa</span>
-					<span class="svs__pair-name"><span><?php echo esc_html( $pair['label'] ); ?></span></span>
+					<span class="svs__pair-name">
+						<span><?php echo esc_html( $pair['label'] ); ?></span>
+						<?php
+						/* translators: 1: The text color, like "Contrast 2". 2: The background color, like "Base". */
+						$colors = sprintf( __( '%1$s on %2$s', 'style-variation-switcher' ), self::get_color_label( $pair['fg'], $palette ), self::get_color_label( $pair['bg'], $palette ) );
+						?>
+						<span class="svs__pair-colors"><span><?php echo esc_html( $colors ); ?></span></span>
+					</span>
 					<span class="svs__ratio"></span>
 				</li>
 			<?php endforeach; ?>
@@ -149,11 +156,10 @@ final class Details {
 						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $slug ); ?></span>
 						<span class="svs__color-values">
 							<?php self::the_copy_button( $color['color'], $color['color'] ); ?>
-							<?php
-							if ( '' !== $slug ) {
-								self::the_copy_button( $slug, $variable );
-							}
-							?>
+							<?php if ( '' !== $slug ) : ?>
+								<span class="svs__color-sep" aria-hidden="true">·</span>
+								<?php self::the_copy_button( $slug, $variable ); ?>
+							<?php endif; ?>
 						</span>
 					</span>
 				</li>
@@ -370,7 +376,20 @@ final class Details {
 	}
 
 	/**
-	 * The name of the palette color a style value refers to, like "Base" for "var:preset|color|base".
+	 * A color as people know it: the palette color's name, or the value as written, like "#1a1a1a".
+	 *
+	 * @param string  $value   A style value.
+	 * @param array[] $palette The palette.
+	 * @return string
+	 */
+	private static function get_color_label( $value, $palette ) {
+		$name = self::get_color_name( $value, $palette );
+		return '' !== $name ? $name : $value;
+	}
+
+	/**
+	 * The name of the palette color a style value refers to, like "Base" for "var:preset|color|base", or that has
+	 * the same value.
 	 *
 	 * @param string  $value   A style value.
 	 * @param array[] $palette The palette.
@@ -378,8 +397,10 @@ final class Details {
 	 */
 	private static function get_color_name( $value, $palette ) {
 		foreach ( $palette as $color ) {
-			$slug = isset( $color['slug'] ) ? (string) $color['slug'] : '';
-			if ( '' !== $slug && ( 'var:preset|color|' . $slug === $value || 'var(--wp--preset--color--' . _wp_to_kebab_case( $slug ) . ')' === $value ) ) {
+			$slug   = isset( $color['slug'] ) ? (string) $color['slug'] : '';
+			$refers = '' !== $slug && ( 'var:preset|color|' . $slug === $value || 'var(--wp--preset--color--' . _wp_to_kebab_case( $slug ) . ')' === $value );
+			// A value written out, like "#ffffff", that's also in the palette.
+			if ( $refers || ( isset( $color['color'] ) && strtolower( (string) $color['color'] ) === strtolower( $value ) ) ) {
 				return isset( $color['name'] ) ? (string) $color['name'] : $slug;
 			}
 		}

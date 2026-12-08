@@ -817,16 +817,23 @@
 	padding-top: calc(12 * var(--svs-u));
 }
 
-/* A color's value and slug on one line (the value's copy icon spaces them), the slug shortened if it's long. */
+/* A color's value and slug on one line, with a dot between, the slug shortened if it's long. */
 .svs__color-values {
+	align-items: center;
 	display: flex;
-	gap: 0 calc(4 * var(--svs-u));
+	gap: calc(8 * var(--svs-u));
 	min-width: 0;
 }
 
 /* The value in full; the slug gives way. */
-.svs__color-values > :first-child {
+.svs__color-values > :first-child,
+.svs__color-sep {
 	flex-shrink: 0;
+}
+
+.svs__color-sep {
+	color: var(--svs-text-weak);
+	font-size: var(--svs-font-xs);
 }
 
 /* Values copy on click: monospace, with a copy icon and a hover like a link's. */
@@ -857,10 +864,22 @@
 	text-decoration: underline;
 }
 
-/* Shown on hover and focus, holding its space so the value doesn't move. */
+/*
+ * Shown on hover and focus just after the value, over the dot between value and slug, on the panel's background,
+ * so it takes no space of its own and nothing moves.
+ */
+.svs__copy-value {
+	overflow: visible;
+	position: relative;
+}
+
 .svs__copy-icon {
-	flex-shrink: 0;
+	background: #fff;
 	height: calc(14 * var(--svs-u));
+	inset-inline-start: calc(100% + 2 * var(--svs-u));
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
 	visibility: hidden;
 	width: calc(14 * var(--svs-u));
 }
@@ -870,10 +889,28 @@
 	visibility: visible;
 }
 
-/* Under a pair that falls short of AA for text. */
+/*
+ * The pair's colors, like "Contrast 2 on Base", under its name, as the palette's values are under theirs. Long
+ * values are shortened, never what follows them.
+ */
+.svs__pair-colors {
+	color: var(--svs-text-weak);
+	display: flex;
+	font-size: var(--svs-font-xs);
+	min-width: 0;
+	white-space: nowrap;
+}
+
+.svs__pair-colors > :first-child {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* After the colors of a pair that falls short of AA for text. */
 .svs__pair-need {
 	color: #b32d2e;
-	font-size: var(--svs-font-xs);
+	flex-shrink: 0;
+	white-space: pre;
 }
 
 .svs__ratio {

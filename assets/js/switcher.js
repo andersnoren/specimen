@@ -583,12 +583,12 @@
 			if ( fg ) {
 				const ratio = contrast( fg, bg );
 				showRatio( pair.querySelector( '.svs__ratio' ), ratio );
-				// What text needs, under pairs that fall short of it.
+				// What text needs, after the colors of pairs that fall short of it.
 				if ( ratio < 4.5 ) {
 					const need = document.createElement( 'span' );
 					need.className = 'svs__pair-need';
-					need.textContent = config.i18n.needs;
-					pair.querySelector( '.svs__pair-name' ).append( need );
+					need.textContent = ' · ' + config.i18n.needs;
+					pair.querySelector( '.svs__pair-colors' ).append( need );
 				}
 			}
 		} );
