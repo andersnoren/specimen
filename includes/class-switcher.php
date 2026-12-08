@@ -105,7 +105,8 @@ final class Switcher {
 	}
 
 	/**
-	 * A summary of the preset checks, like "18 files · 347 checks · 2 issues".
+	 * A summary of the preset checks, like "18 files · 404 checks performed · 2 issues", without the issues when
+	 * there are none.
 	 *
 	 * @param array $checks The checks' result.
 	 * @return string
@@ -119,11 +120,14 @@ final class Switcher {
 		$checks = isset( $checks['checks'] ) ? (int) $checks['checks'] : 0;
 		if ( $checks ) {
 			/* translators: %s: Number of checks. */
-			$parts[] = sprintf( _n( '%s check', '%s checks', $checks, 'style-variation-switcher' ), number_format_i18n( $checks ) );
+			$parts[] = sprintf( _n( '%s check performed', '%s checks performed', $checks, 'style-variation-switcher' ), number_format_i18n( $checks ) );
 		}
-		/* translators: %s: Number of issues. */
-		$parts[] = $count ? sprintf( _n( '%s issue', '%s issues', $count, 'style-variation-switcher' ), number_format_i18n( $count ) ) : __( 'no issues', 'style-variation-switcher' );
-		/* translators: Separates the parts of a summary like "18 files · 347 checks · no issues". */
+		// Without issues, the report says so below, larger.
+		if ( $count ) {
+			/* translators: %s: Number of issues. */
+			$parts[] = sprintf( _n( '%s issue', '%s issues', $count, 'style-variation-switcher' ), number_format_i18n( $count ) );
+		}
+		/* translators: Separates the parts of a summary like "18 files · 404 checks performed · 2 issues". */
 		return implode( _x( ' · ', 'summary separator', 'style-variation-switcher' ), $parts );
 	}
 
