@@ -20,7 +20,9 @@ Switching only changes what you see. Your site's styles stay the same for everyo
 
 * A panel modeled on the Site Editor's Styles screen, opened from the admin bar or a floating button.
 * Styles, color presets and typography presets, combined freely.
-* Details for the current choice: the contrast of its colors, and its fonts, weights and sizes.
+* Details for the current choice: the contrast of its color pairs, checked against the accessibility guidelines, its palette to copy from, and its fonts with their files and sizes.
+* For users who can edit the theme: a dot on color presets with low contrast, and links to each section in the Site Editor.
+* A layout for phones, with each group in one row.
 * Your choice is remembered across pages and visits.
 * Visitor mode for theme demo sites: visitors can switch too, and it works behind page caches.
 * Choose which user roles can switch.
@@ -65,7 +67,13 @@ The ⋮ menu at the top of the switcher has “Edit styles”, which opens the S
 
 = What’s behind “Details”? =
 
-“Details” next to Colors and Typography shows what the current choice uses. For colors: the contrast of text, links and buttons against their backgrounds, and every palette color with its value and its contrast against the background, marked AAA, AA, AA large or low by the accessibility guidelines (WCAG). For typography: each font, with a sample, the weights and styles it loads and what it’s used for, and the font sizes, with the range of fluid ones. Click a color’s value to copy it.
+“Details” next to Colors and Typography shows what the current choice uses, with the group’s choices at the top, so you can compare them without going back.
+
+For colors: how many of the color pairs the theme sets pass AA under the accessibility guidelines (WCAG), and each pair’s contrast. The pairs are text, links, headings, buttons and captions, their hover colors, and blocks with a background of their own. Then the palette: click a color’s value to copy it, or its slug to copy its CSS variable, like `var(--wp--preset--color--base)`.
+
+For typography: each font with a sample, the weights and styles it loads, how many files that takes and their size, and whether the styles use it at all, since WordPress loads it either way. Then the font sizes, with the range of fluid ones.
+
+The palette and the font sizes fold away, and start folded on phones. Users who can edit the theme also get a pencil that opens the section in the Site Editor, and a red dot on color presets with pairs below AA. Visitors see the details only when “Show color and font details to visitors” is on.
 
 = Can I use the switcher with a keyboard? =
 
