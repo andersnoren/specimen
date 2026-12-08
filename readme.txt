@@ -8,17 +8,17 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Try your block theme's style variations on your site: pick a style, a color preset and a typography preset, and see them combined.
+Try your block theme’s style variations on your site: pick a style, a color preset and a typography preset, and see them combined.
 
 == Description ==
 
-Style Variation Switcher adds a switcher to the front end of your site for the active block theme's style variations. Pick a full style, a color preset and a typography preset separately and see them together on your real pages, rendered by WordPress's own global styles engine, exactly as they would be if you chose them in the Site Editor.
+Style Variation Switcher adds a switcher to the front end of your site for the active block theme’s style variations. Pick a full style, a color preset and a typography preset separately and see them together on your real pages, rendered by WordPress’s own global styles engine, exactly as they would be if you chose them in the Site Editor.
 
-Switching only changes what you see. Your site's styles stay the same for everyone else, until you pick a combination in the Site Editor.
+Switching only changes what you see. Your site’s styles stay the same for everyone else, until you pick a combination in the Site Editor.
 
 = Features =
 
-* A panel modeled on the Site Editor's Styles screen, opened from the admin bar or a floating button.
+* A panel modeled on the Site Editor’s Styles screen, opened from the admin bar or a floating button.
 * Styles, color presets and typography presets, combined freely.
 * Details for the current choice: the contrast of its color pairs, checked against the accessibility guidelines, its palette to copy from, and its fonts with their files and sizes.
 * For users who can edit the theme: a dot on color presets with low contrast, and links to each section in the Site Editor.
@@ -27,7 +27,7 @@ Switching only changes what you see. Your site's styles stay the same for everyo
 * Visitor mode for theme demo sites: visitors can switch too, and it works behind page caches.
 * Choose which user roles can switch.
 * Works with child themes, right-to-left languages and the keyboard.
-* For theme authors on local sites: view the theme's JSON and check its presets for problems WordPress doesn't report.
+* For theme authors on local sites: view the theme’s JSON and check its presets for problems WordPress doesn’t report.
 
 = For developers =
 
@@ -37,7 +37,7 @@ Filters and actions, template functions for your own buttons and links, buttons 
 
 1. Install the plugin from Plugins › Add Plugin, or upload it to `/wp-content/plugins/`, and activate it.
 2. Activate a block theme with style variations.
-3. Open your site and choose "Styles" in the admin bar.
+3. Open your site and choose “Styles” in the admin bar.
 
 The settings are under Appearance › Style Switcher.
 
@@ -131,9 +131,19 @@ Its settings and saved block styles are removed. Cookies and browser storage are
 
 Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/style-variation-switcher#readme): its filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes, JavaScript events, and the developer tools for theme authors.
 
+== Screenshots ==
+
+1. Pick a style, a color preset and a typography preset, and see them combined on your site.
+2. Every page follows the choice, rendered by WordPress itself.
+3. See the contrast of the current colors and copy any color from the palette.
+4. See the fonts in use, what they cost to load, and the font sizes.
+5. Let visitors switch styles on theme demo sites. A visitor’s choice is kept in the page address, so it works behind page caches.
+6. Choose who can switch, and where the switcher shows.
+7. On local sites, view the theme’s JSON and check presets for problems.
+
 == Privacy ==
 
-Logged-in users who can switch get one cookie, holding only the style variations they picked for each theme. Visitors' choices are kept in their browser's local storage and in the page address. The plugin sends nothing anywhere and stores nothing about visitors on your site.
+Logged-in users who can switch get one cookie, holding only the style variations they picked for each theme. Visitors’ choices are kept in their browser’s local storage and in the page address. The plugin sends nothing anywhere and stores nothing about visitors on your site.
 
 == Changelog ==
 
