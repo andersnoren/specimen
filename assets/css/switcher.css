@@ -913,10 +913,11 @@
 	padding-inline-start: calc(8 * var(--svs-u));
 }
 
+/* 20 units, like the panel's icons. */
 .svs__viewer-icon {
 	flex-shrink: 0;
-	height: calc(24 * var(--svs-u));
-	width: calc(24 * var(--svs-u));
+	height: calc(20 * var(--svs-u));
+	width: calc(20 * var(--svs-u));
 }
 
 .svs__viewer-button:hover {
