@@ -52,9 +52,10 @@ final class Settings {
 			}
 		}
 		return array(
-			'roles'     => $roles,
-			'visitors'  => false,
-			'placement' => 'admin-bar',
+			'roles'           => $roles,
+			'visitors'        => false,
+			'visitor_details' => false,
+			'placement'       => 'admin-bar',
 		);
 	}
 
@@ -113,9 +114,10 @@ final class Settings {
 		$roles     = isset( $input['roles'] ) ? array_map( 'sanitize_key', (array) $input['roles'] ) : array();
 		$placement = isset( $input['placement'] ) ? sanitize_key( $input['placement'] ) : '';
 		return array(
-			'roles'     => array_values( array_intersect( $roles, array_keys( wp_roles()->roles ) ) ),
-			'visitors'  => ! empty( $input['visitors'] ),
-			'placement' => in_array( $placement, self::PLACEMENTS, true ) ? $placement : 'admin-bar',
+			'roles'           => array_values( array_intersect( $roles, array_keys( wp_roles()->roles ) ) ),
+			'visitors'        => ! empty( $input['visitors'] ),
+			'visitor_details' => ! empty( $input['visitor_details'] ),
+			'placement'       => in_array( $placement, self::PLACEMENTS, true ) ? $placement : 'admin-bar',
 		);
 	}
 
@@ -338,6 +340,11 @@ final class Settings {
 				?>
 			</p>
 			<p class="description"><?php esc_html_e( 'Logged-in users in roles that can’t switch count as visitors.', 'style-variation-switcher' ); ?></p>
+			<label class="svs-field__option">
+				<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[visitor_details]" value="1" <?php checked( self::get( 'visitor_details' ) ); ?> />
+				<?php esc_html_e( 'Show color and font details to visitors', 'style-variation-switcher' ); ?>
+			</label>
+			<p class="description"><?php esc_html_e( 'The contrast of the current colors and the fonts and sizes in use, under “Details” in the switcher. Users who can switch and save always see them.', 'style-variation-switcher' ); ?></p>
 		</fieldset>
 		<?php
 	}
@@ -392,6 +399,7 @@ final class Settings {
 					),
 					__( 'What’s behind “Details”?', 'style-variation-switcher' ) => array(
 						__( '“Details” next to Colors and Typography shows what the current choice uses. For colors: the contrast of text, links and buttons against their backgrounds, and every palette color with its value and its contrast against the background, marked AAA, AA, AA large or low by the accessibility guidelines (WCAG). For typography: each font, with a sample, the weights and styles it loads and what it’s used for, and the font sizes, with the range of fluid ones. Click a color’s value to copy it.', 'style-variation-switcher' ),
+						__( 'The group’s choices stay at the top of the view, so you can compare them without going back. Visitors see the details only when “Show color and font details to visitors” is on.', 'style-variation-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),

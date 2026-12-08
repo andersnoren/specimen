@@ -127,3 +127,8 @@
 		padding: 16px;
 	}
 }
+
+/* A second option after a description, like "Show color and font details to visitors". */
+.svs-field .description + .svs-field__option {
+	margin-top: 16px;
+}

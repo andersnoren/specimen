@@ -29,13 +29,14 @@ final class Details {
 	 */
 	public static function shows() {
 		/**
-		 * Filters whether the switcher's panel offers the details of the current colors and fonts. On by default,
-		 * for everyone who gets the switcher.
+		 * Filters whether the switcher's panel offers the details of the current colors and fonts. On for users who
+		 * can switch and save, and for visitors when the setting "Show color and font details to visitors" is on.
 		 *
 		 * @param bool   $show Whether to show them.
 		 * @param string $type "saving" for users whose choice is saved, "visitor" for visitors.
 		 */
-		return (bool) apply_filters( 'style_variation_switcher_show_details', true, Selection::get_switcher_type() );
+		$type = Selection::get_switcher_type();
+		return (bool) apply_filters( 'style_variation_switcher_show_details', 'visitor' === $type ? (bool) Settings::get( 'visitor_details' ) : true, $type );
 	}
 
 	/**
@@ -81,6 +82,8 @@ final class Details {
 					<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
 				</p>
 			</div>
+			<?php // The group's tiles, to pick another preset without leaving the details; filled by the script. ?>
+			<div class="svs__grid svs__grid--row" role="group" aria-label="<?php echo esc_attr( $title ); ?>" data-group="<?php echo esc_attr( $group ); ?>"></div>
 			<div class="svs__details-body">
 				<?php
 				if ( 'color' === $group ) {
@@ -88,9 +91,27 @@ final class Details {
 				} else {
 					self::the_typography();
 				}
+				self::the_edit_link( $group );
 				?>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * A link to the group's screen in the Site Editor, for users who can edit the theme's styles.
+	 *
+	 * @param string $group "color" or "typography".
+	 */
+	private static function the_edit_link( $group ) {
+		if ( ! current_user_can( 'edit_theme_options' ) || ! wp_is_block_theme() ) {
+			return;
+		}
+		// The Styles screen's sections are in its address since WordPress 6.8; before, the link goes to Styles.
+		$section = 'color' === $group ? '%2Fcolors' : '%2Ftypography';
+		$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles&section=' . $section : 'site-editor.php?path=%2Fwp_global_styles';
+		?>
+		<a class="svs__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>"><?php echo esc_html( 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ) ); ?></a>
 		<?php
 	}
 

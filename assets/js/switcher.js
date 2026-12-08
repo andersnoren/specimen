@@ -315,6 +315,17 @@
 		}
 	} );
 
+	/*
+	 * The details views get their group's tiles as a row at the top, to pick another preset without leaving them.
+	 * They're copies, made before the tiles get their listeners, so they work like the originals.
+	 */
+	panel.querySelectorAll( '.svs__grid--row' ).forEach( ( row ) => {
+		const grid = panel.querySelector( '.svs__grid--' + row.dataset.group );
+		if ( grid ) {
+			grid.querySelectorAll( '.svs__tile' ).forEach( ( tile ) => row.append( tile.cloneNode( true ) ) );
+		}
+	} );
+
 	/* The tiles. */
 
 	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) =>
@@ -590,7 +601,18 @@
 		} );
 	};
 
-	const setDetails = ( group ) => {
+	// The open details view is remembered, so picking a preset in it reloads straight back into it.
+	const rememberDetails = ( group ) => {
+		try {
+			if ( group ) {
+				localStorage.setItem( 'svsDetails', group );
+			} else {
+				localStorage.removeItem( 'svsDetails' );
+			}
+		} catch ( e ) {}
+	};
+
+	const setDetails = ( group, moveFocus = true ) => {
 		const opening = group ? panel.querySelector( '#svs-details-' + group ) : null;
 		const current = detailsOpen;
 		if ( current ) {
@@ -608,11 +630,19 @@
 				fillColors( opening );
 			}
 			opening.querySelector( '.svs__details-body' ).scrollTop = 0;
-			opening.querySelector( '.svs__details-back' ).focus();
+			// The current preset in view in the row of tiles.
+			const picked = opening.querySelector( '.svs__grid--row .svs__tile[aria-pressed="true"]' );
+			if ( picked ) {
+				picked.scrollIntoView( { block: 'nearest', inline: 'center' } );
+			}
+			if ( moveFocus ) {
+				opening.querySelector( '.svs__details-back' ).focus();
+			}
 		} else {
 			body.hidden = false;
 		}
 		detailsOpen = opening;
+		rememberDetails( opening ? group : null );
 		return current;
 	};
 
@@ -639,6 +669,16 @@
 			setDetails( null );
 		}
 	} );
+
+	// Back into the details view a preset was picked in, after the reload.
+	try {
+		const remembered = localStorage.getItem( 'svsDetails' );
+		if ( remembered && isOpen() && panel.querySelector( '#svs-details-' + remembered ) ) {
+			setDetails( remembered, false );
+		} else if ( remembered ) {
+			rememberDetails( null );
+		}
+	} catch ( e ) {}
 
 	// Values copy on click, and read "Copied" for a moment.
 	panel.querySelectorAll( '.svs__copy-value' ).forEach( ( button ) =>
