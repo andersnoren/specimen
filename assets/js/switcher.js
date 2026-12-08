@@ -53,30 +53,6 @@
 
 	/* Saving and applying a selection. */
 
-	// The cookie holds a selection per theme, keyed by stylesheet. Update this theme's, and keep the others.
-	const saveCookie = () => {
-		let themes = {};
-		const match = document.cookie.match( new RegExp( '(?:^|; )' + config.cookie + '=([^;]*)' ) );
-		if ( match ) {
-			try {
-				themes = JSON.parse( decodeURIComponent( match[ 1 ] ) ) || {};
-			} catch ( e ) {}
-		}
-		if ( Object.values( selection ).some( Boolean ) ) {
-			themes[ config.theme ] = selection;
-		} else {
-			delete themes[ config.theme ];
-		}
-		const value = Object.keys( themes ).length ? encodeURIComponent( JSON.stringify( themes ) ) : '';
-		document.cookie =
-			config.cookie + '=' + value +
-			';path=' + config.path +
-			( config.domain ? ';domain=' + config.domain : '' ) +
-			';SameSite=Lax' +
-			( 'https:' === window.location.protocol ? ';Secure' : '' ) +
-			( value ? ';max-age=31536000' : ';max-age=0' );
-	};
-
 	// Visitors keep their selection in their browser and in the address, so page caches serve the right page.
 	const applyVisitorSelection = () => {
 		const url = new URL( window.location.href );
@@ -107,15 +83,12 @@
 			applyVisitorSelection();
 			return;
 		}
-		saveCookie();
-		// A selection in the address applies to that page only, so leave it for the saved one.
+		// The server saves the pick in a cookie and redirects back to the address without it (and without a
+		// selection in the address, which applies to that page only).
 		const url = new URL( window.location.href );
-		if ( url.searchParams.has( config.queryVar ) ) {
-			url.searchParams.delete( config.queryVar );
-			window.location.assign( url.href );
-		} else {
-			window.location.reload();
-		}
+		url.searchParams.set( config.saveVar, [ selection.style, selection.color, selection.typography ].join( '.' ) );
+		url.searchParams.set( config.saveNonce, config.nonce );
+		window.location.assign( url.href );
 	};
 
 	/*

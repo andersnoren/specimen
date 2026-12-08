@@ -439,9 +439,9 @@ final class Switcher {
 			'var styleVariationSwitcher = ' . wp_json_encode(
 				array(
 					'type'       => $type,
-					'cookie'     => Selection::COOKIE,
-					'path'       => COOKIEPATH,
-					'domain'     => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+					'saveVar'    => Selection::SAVE_VAR,
+					'saveNonce'  => Selection::SAVE_NONCE,
+					'nonce'      => 'saving' === $type ? wp_create_nonce( Selection::SAVE_VAR ) : '',
 					'theme'      => get_stylesheet(),
 					'queryVar'   => Selection::get_query_var(),
 					'storageKey' => $storage_key,

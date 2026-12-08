@@ -17,6 +17,12 @@ final class Selection {
 	const COOKIE = 'style_variation_switcher';
 
 	/**
+	 * The query parameters a pick loads the page with, for saving switchers: the selection to save and its nonce.
+	 */
+	const SAVE_VAR   = 'svs-save';
+	const SAVE_NONCE = 'svs-save-nonce';
+
+	/**
 	 * The option listing the saved block styles caches, with when each was saved.
 	 */
 	const BLOCKS_CACHES = 'style_variation_switcher_blocks_caches';
@@ -30,6 +36,7 @@ final class Selection {
 		add_filter( 'pre_update_option__transient_wp_styles_for_blocks', array( __CLASS__, 'set_blocks_cache' ), 10, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+		add_action( 'template_redirect', array( __CLASS__, 'save' ), 0 );
 	}
 
 	/**
@@ -127,6 +134,45 @@ final class Selection {
 		}
 
 		return Variations::validate( array() );
+	}
+
+	/**
+	 * Save a pick for saving switchers. The panel loads the page with the selection and a nonce in the address; the
+	 * cookie is set here and the page redirects to its address without them. Setting it on the server, rather than
+	 * in the browser, also works where only cookies a server sets reach PHP, like WordPress Playground.
+	 */
+	public static function save() {
+		if ( ! isset( $_GET[ self::SAVE_VAR ], $_GET[ self::SAVE_NONCE ] ) || 'saving' !== self::get_switcher_type() ) {
+			return;
+		}
+		$redirect = remove_query_arg( array( self::SAVE_VAR, self::SAVE_NONCE, self::get_query_var() ) );
+
+		if ( wp_verify_nonce( sanitize_key( wp_unslash( $_GET[ self::SAVE_NONCE ] ) ), self::SAVE_VAR ) ) {
+			$value     = sanitize_text_field( wp_unslash( $_GET[ self::SAVE_VAR ] ) );
+			$selection = Variations::validate( array_combine( Variations::GROUPS, array_pad( explode( '.', $value, 3 ), 3, '' ) ) );
+
+			// The other themes' selections stay as they are.
+			$themes = isset( $_COOKIE[ self::COOKIE ] ) ? json_decode( sanitize_text_field( wp_unslash( $_COOKIE[ self::COOKIE ] ) ), true ) : array();
+			$themes = is_array( $themes ) ? $themes : array();
+			if ( array_filter( $selection ) ) {
+				$themes[ get_stylesheet() ] = $selection;
+			} else {
+				unset( $themes[ get_stylesheet() ] );
+			}
+
+			$options = array(
+				'expires'  => $themes ? time() + YEAR_IN_SECONDS : time() - YEAR_IN_SECONDS,
+				'path'     => COOKIEPATH,
+				'domain'   => COOKIE_DOMAIN ? COOKIE_DOMAIN : '',
+				'secure'   => is_ssl(),
+				'httponly' => true,
+				'samesite' => 'Lax',
+			);
+			setcookie( self::COOKIE, $themes ? wp_json_encode( $themes ) : '', $options );
+		}
+
+		wp_safe_redirect( $redirect );
+		exit;
 	}
 
 	/**
