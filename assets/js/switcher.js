@@ -88,7 +88,8 @@
 		const url = new URL( window.location.href );
 		url.searchParams.set( config.saveVar, [ selection.style, selection.color, selection.typography ].join( '.' ) );
 		url.searchParams.set( config.saveNonce, config.nonce );
-		window.location.assign( url.href );
+		// In place of this page in the history, like the reload it used to be, so Back goes to the page before.
+		window.location.replace( url.href );
 	};
 
 	/*
