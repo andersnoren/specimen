@@ -507,28 +507,42 @@ final class Details {
 		</ul>
 
 		<p class="svs__details-heading"><?php esc_html_e( 'Font sizes', 'style-variation-switcher' ); ?></p>
-		<ul class="svs__sizes">
-			<?php
-			$was_heading = null;
-			foreach ( self::get_presets( array( 'typography', 'fontSizes' ) ) as $size ) :
-				if ( empty( $size['size'] ) ) {
-					continue;
-				}
-				// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, with a line between, like
-				// the palette's color families.
-				$slug        = isset( $size['slug'] ) ? (string) $size['slug'] : '';
-				$name        = isset( $size['name'] ) ? (string) $size['name'] : $slug;
-				$is_heading  = (bool) ( preg_match( '/^(heading-?|h)\d$/i', $slug ) || preg_match( '/^(heading\s*|h)\d$/i', $name ) );
-				$divider     = null !== $was_heading && $is_heading !== $was_heading;
-				$was_heading = $is_heading;
-				?>
-				<li class="svs__size<?php echo $divider ? ' has-divider' : ''; ?>">
-					<span class="svs__size-name"><?php echo esc_html( $name ); ?></span>
-					<span class="svs__size-value"><?php echo esc_html( self::get_size_range( $size ) ); ?></span>
-				</li>
-			<?php endforeach; ?>
-		</ul>
 		<?php
+		// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, each run under its own label, when
+		// a theme has both.
+		$runs = array();
+		foreach ( self::get_presets( array( 'typography', 'fontSizes' ) ) as $size ) {
+			if ( empty( $size['size'] ) ) {
+				continue;
+			}
+			$slug       = isset( $size['slug'] ) ? (string) $size['slug'] : '';
+			$name       = isset( $size['name'] ) ? (string) $size['name'] : $slug;
+			$is_heading = (bool) ( preg_match( '/^(heading-?|h)\d$/i', $slug ) || preg_match( '/^(heading\s*|h)\d$/i', $name ) );
+			$last       = count( $runs ) - 1;
+			if ( $last < 0 || $runs[ $last ]['heading'] !== $is_heading ) {
+				$runs[] = array(
+					'heading' => $is_heading,
+					'sizes'   => array(),
+				);
+				++$last;
+			}
+			$runs[ $last ]['sizes'][] = array( $name, self::get_size_range( $size ) );
+		}
+		foreach ( $runs as $index => $run ) :
+			?>
+			<?php if ( count( $runs ) > 1 ) : ?>
+				<p class="svs__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php echo esc_html( $run['heading'] ? __( 'Headings', 'style-variation-switcher' ) : __( 'Sizes', 'style-variation-switcher' ) ); ?></p>
+			<?php endif; ?>
+			<ul class="svs__sizes">
+				<?php foreach ( $run['sizes'] as $size ) : ?>
+					<li class="svs__size">
+						<span class="svs__size-name"><?php echo esc_html( $size[0] ); ?></span>
+						<span class="svs__size-value"><?php echo esc_html( $size[1] ); ?></span>
+					</li>
+				<?php endforeach; ?>
+			</ul>
+			<?php
+		endforeach;
 	}
 
 	/**
@@ -679,7 +693,16 @@ final class Details {
 			$current .= $character;
 		}
 		$arguments[] = trim( $current );
-		return 3 === count( $arguments ) ? self::round_size( $arguments[0] ) . ' – ' . self::round_size( $arguments[2] ) : $value;
+		if ( 3 !== count( $arguments ) ) {
+			return $value;
+		}
+		$min = self::round_size( $arguments[0] );
+		$max = self::round_size( $arguments[2] );
+		// "20–23px" when both are in the same unit, else "1rem – 32px".
+		if ( preg_match( '/^([\d.]+)([a-z%]+)$/i', $min, $low ) && preg_match( '/^([\d.]+)([a-z%]+)$/i', $max, $high ) && strtolower( $low[2] ) === strtolower( $high[2] ) ) {
+			return $low[1] . '–' . $high[1] . $high[2];
+		}
+		return $min . ' – ' . $max;
 	}
 
 	/**

@@ -810,9 +810,8 @@
 	white-space: nowrap;
 }
 
-/* A line before each family of colors in the palette, and between other font sizes and heading sizes. */
-.svs .svs__colors > li.has-divider,
-.svs .svs__sizes > li.has-divider {
+/* A line before each family of colors in the palette. */
+.svs .svs__colors > li.has-divider {
 	border-top: 1px solid var(--svs-line);
 	margin-top: calc(4 * var(--svs-u));
 	padding-top: calc(12 * var(--svs-u));
@@ -998,6 +997,20 @@
 
 .svs .svs__sizes > li {
 	justify-content: space-between;
+}
+
+/* "Sizes" and "Headings", when a theme has both, the second after a line like the palette's families. */
+.svs__sizes-label {
+	color: var(--svs-text-weak);
+	display: block;
+	font-size: var(--svs-font-xs);
+	margin: 0 0 calc(6 * var(--svs-u));
+}
+
+.svs__sizes-label.has-divider {
+	border-top: 1px solid var(--svs-line);
+	margin-top: calc(12 * var(--svs-u));
+	padding-top: calc(12 * var(--svs-u));
 }
 
 .svs__size-name {
