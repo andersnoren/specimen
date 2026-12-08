@@ -204,9 +204,13 @@ final class Switcher {
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 			</span>
-			<pre class="svs__viewer-code" tabindex="0"><code></code></pre>
+			<pre class="svs__viewer-code" tabindex="0"><span class="svs__viewer-lines" aria-hidden="true"></span><code></code></pre>
 			<span class="svs__viewer-footer">
 				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
+				<button type="button" class="svs__viewer-switch" role="switch" aria-checked="false" hidden>
+					<span class="svs__viewer-switch-track"><span class="svs__viewer-switch-thumb"></span></span>
+					<span><?php esc_html_e( 'Hide WordPress defaults', 'style-variation-switcher' ); ?></span>
+				</button>
 				<button type="button" class="svs__viewer-button svs__viewer-copy is-primary">
 					<?php self::the_icon( 'copy', 'svs__viewer-icon' ); ?>
 					<span class="svs__viewer-copy-label"><?php esc_html_e( 'Copy', 'style-variation-switcher' ); ?></span>
@@ -233,6 +237,12 @@ final class Switcher {
 		$files = self::get_developer_files();
 		if ( 'merged' === $kind ) {
 			$json = wp_json_encode( \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		} elseif ( 'merged-theme' === $kind ) {
+			// Without WordPress's defaults: the theme's data with the picked variations, and the user's changes. A copy,
+			// since the resolver keeps the theme's data for the rest of the request.
+			$data = clone \WP_Theme_JSON_Resolver::get_theme_data();
+			$data->merge( \WP_Theme_JSON_Resolver::get_user_data() );
+			$json = wp_json_encode( $data->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		} elseif ( isset( $files[ $kind ] ) && is_readable( $files[ $kind ] ) ) {
 			$json = file_get_contents( $files[ $kind ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 		} else {
@@ -339,6 +349,7 @@ final class Switcher {
 						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'style-variation-switcher' ),
 						'copy'        => __( 'Copy', 'style-variation-switcher' ),
 						'copied'      => __( 'Copied', 'style-variation-switcher' ),
+						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 					),
 				)
 			) . ';',

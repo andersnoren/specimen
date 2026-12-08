@@ -547,24 +547,51 @@
 			return fragment;
 		};
 
-		const openViewer = ( item ) => {
+		const lines = viewer.querySelector( '.svs__viewer-lines' );
+		const codeFrame = viewer.querySelector( '.svs__viewer-code' );
+		const pathLine = viewer.querySelector( '.svs__viewer-path' );
+		const toggle = viewer.querySelector( '.svs__viewer-switch' );
+		let shown = null;
+
+		// "Hide WordPress defaults", for the merged JSON, remembered between openings.
+		const hidesDefaults = () => {
+			try {
+				return '1' === localStorage.getItem( 'svsHideDefaults' );
+			} catch ( e ) {
+				return false;
+			}
+		};
+
+		const show = ( text ) => {
+			json = text;
+			code.replaceChildren( highlight( text ) );
+			// Line numbers in a column of their own, left out of selections and copies.
+			const count = text.replace( /\n$/, '' ).split( '\n' ).length;
+			lines.textContent = Array.from( { length: count }, ( value, index ) => index + 1 ).join( '\n' );
+		};
+
+		const load = () => {
 			const current = ++request;
-			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
-			viewer.querySelector( '.svs__viewer-path' ).textContent = item.dataset.path;
-			editorButton.hidden = ! item.dataset.editorUrl;
-			editorButton.textContent = item.dataset.editorLabel;
-			editorButton.setAttribute( 'href', item.dataset.editorUrl || '#' );
+			const merged = 'merged' === shown.dataset.svsJson;
+			const hide = merged && hidesDefaults();
+			const url = new URL( shown.href );
+			if ( hide ) {
+				url.searchParams.set( 'svs-json', 'merged-theme' );
+			}
+			toggle.hidden = ! merged;
+			toggle.setAttribute( 'aria-checked', hide ? 'true' : 'false' );
+			pathLine.textContent = hide ? config.i18n.themePath : shown.dataset.path;
 			json = '';
+			lines.textContent = '';
 			code.textContent = config.i18n.jsonLoading;
 			setCopied( false );
-			viewer.showModal();
-			viewer.querySelector( '.svs__viewer-code' ).scrollTop = 0;
-			fetch( item.href, { credentials: 'same-origin' } )
+			fetch( url.href, { credentials: 'same-origin' } )
 				.then( ( response ) => ( response.ok ? response.text() : Promise.reject() ) )
 				.then( ( text ) => {
 					if ( current === request ) {
-						json = text;
-						code.replaceChildren( highlight( text ) );
+						show( text );
+						codeFrame.scrollTop = 0;
+						codeFrame.scrollLeft = 0;
 					}
 				} )
 				.catch( () => {
@@ -573,6 +600,23 @@
 					}
 				} );
 		};
+
+		const openViewer = ( item ) => {
+			shown = item;
+			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
+			editorButton.hidden = ! item.dataset.editorUrl;
+			editorButton.textContent = item.dataset.editorLabel;
+			editorButton.setAttribute( 'href', item.dataset.editorUrl || '#' );
+			viewer.showModal();
+			load();
+		};
+
+		toggle.addEventListener( 'click', () => {
+			try {
+				localStorage.setItem( 'svsHideDefaults', hidesDefaults() ? '0' : '1' );
+			} catch ( e ) {}
+			load();
+		} );
 
 		menu.addEventListener( 'click', ( event ) => {
 			const item = event.target.closest( '[data-svs-json]' );
@@ -590,7 +634,7 @@
 		} );
 
 		// Cmd+A or Ctrl+A in the code selects the JSON, not the whole page.
-		viewer.querySelector( '.svs__viewer-code' ).addEventListener( 'keydown', ( event ) => {
+		codeFrame.addEventListener( 'keydown', ( event ) => {
 			if ( ( event.metaKey || event.ctrlKey ) && 'a' === event.key.toLowerCase() && ! event.altKey && ! event.shiftKey ) {
 				event.preventDefault();
 				window.getSelection().selectAllChildren( code );

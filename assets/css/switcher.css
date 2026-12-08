@@ -389,6 +389,11 @@
 
 @media (prefers-reduced-motion: reduce) {
 
+	.svs__viewer-switch-track,
+	.svs__viewer-switch-thumb {
+		transition: none;
+	}
+
 	.svs__panel.is-opening,
 	.svs__panel.is-closing,
 	.svs.is-floating-off .svs__panel ~ .svs__toggle {
@@ -764,8 +769,8 @@
 	box-sizing: border-box;
 	color: var(--svs-text);
 	flex-direction: column;
-	height: min(calc(720 * var(--svs-u)), 80vh);
-	max-height: none;
+	height: fit-content; /* As tall as the JSON, up to the max height; "auto" would stretch between the insets. */
+	max-height: min(calc(720 * var(--svs-u)), 80vh);
 	max-width: calc(100vw - 2 * var(--svs-inset));
 	overflow: hidden;
 	padding: 0;
@@ -838,14 +843,18 @@
 	border-radius: 0;
 	box-shadow: none;
 	color: var(--svs-text);
-	flex: 1;
+	column-gap: calc(16 * var(--svs-u));
+	display: grid;
+	flex: 1 1 auto;
 	font: calc(12 * var(--svs-u))/1.6 Menlo, Consolas, monaco, monospace;
+	grid-template-columns: auto 1fr;
+	align-content: start;
 	letter-spacing: 0;
 	margin: 0;
 	max-width: none;
 	min-height: 0;
 	overflow: auto;
-	padding: calc(16 * var(--svs-u)) calc(24 * var(--svs-u));
+	padding: calc(16 * var(--svs-u)) calc(24 * var(--svs-u)) calc(16 * var(--svs-u)) 0;
 	tab-size: 4;
 	text-align: start;
 	-webkit-user-select: text;
@@ -855,6 +864,26 @@
 
 .svs .svs__viewer-code code {
 	all: unset;
+	white-space: pre;
+}
+
+/* Line numbers, staying put when the code scrolls sideways, and left out of selections. */
+.svs__viewer-lines {
+	background: #f6f7f7;
+	box-shadow: 1px 0 0 var(--svs-border);
+	color: var(--svs-disabled);
+	display: block;
+	left: 0;
+	padding: 0 calc(12 * var(--svs-u)) 0 calc(16 * var(--svs-u));
+	position: sticky;
+	text-align: end;
+	-webkit-user-select: none;
+	user-select: none;
+	white-space: pre;
+}
+
+.svs__viewer-lines:empty {
+	box-shadow: none;
 }
 
 /* Colors with at least 4.5:1 contrast on the code's gray. */
@@ -886,6 +915,66 @@
 
 .svs__viewer-footer > * {
 	flex-shrink: 0;
+}
+
+/* "Hide WordPress defaults", for the merged JSON: a switch like core's toggle control. */
+.svs__viewer-switch {
+	align-items: center;
+	cursor: pointer;
+	display: inline-flex;
+	gap: calc(8 * var(--svs-u));
+	height: calc(36 * var(--svs-u));
+	white-space: nowrap;
+}
+
+.svs__viewer-switch[hidden] {
+	display: none;
+}
+
+.svs__viewer-switch-track {
+	border-radius: calc(9 * var(--svs-u));
+	box-shadow: inset 0 0 0 1px var(--svs-text);
+	box-sizing: border-box;
+	display: block;
+	height: calc(18 * var(--svs-u));
+	position: relative;
+	transition: background-color 150ms;
+	width: calc(36 * var(--svs-u));
+}
+
+.svs__viewer-switch-thumb {
+	background: var(--svs-text);
+	border-radius: 50%;
+	display: block;
+	height: calc(12 * var(--svs-u));
+	inset-block-start: calc(3 * var(--svs-u));
+	inset-inline-start: calc(3 * var(--svs-u));
+	position: absolute;
+	transition: transform 150ms;
+	width: calc(12 * var(--svs-u));
+}
+
+.svs__viewer-switch[aria-checked="true"] .svs__viewer-switch-track {
+	background: var(--svs-primary);
+	box-shadow: none;
+}
+
+.svs__viewer-switch[aria-checked="true"] .svs__viewer-switch-thumb {
+	background: #fff;
+	transform: translateX(calc(18 * var(--svs-u)));
+}
+
+[dir="rtl"] .svs__viewer-switch[aria-checked="true"] .svs__viewer-switch-thumb {
+	transform: translateX(calc(-18 * var(--svs-u)));
+}
+
+.svs__viewer-switch:focus-visible {
+	outline: none;
+}
+
+.svs__viewer-switch:focus-visible .svs__viewer-switch-track {
+	outline: var(--svs-focus-width) solid var(--svs-focus);
+	outline-offset: 2px;
 }
 
 /* Copy at the end, also when it's the only button. */
