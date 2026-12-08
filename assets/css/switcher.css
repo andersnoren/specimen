@@ -852,8 +852,12 @@
 	white-space: nowrap;
 }
 
-.svs .svs__sizes .svs__copy-value {
-	align-self: center;
+.svs__size-value {
+	color: var(--svs-text-weak);
+	display: block;
+	flex-shrink: 0;
+	font-family: Menlo, Consolas, monaco, monospace;
+	font-size: var(--svs-font-xs);
 }
 
 .svs__group-name {

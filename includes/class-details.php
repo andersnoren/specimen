@@ -184,7 +184,7 @@ final class Details {
 
 	/**
 	 * The fonts: each family with a sample, the weights and styles it loads and what it's used for, then the font
-	 * sizes, with the range of fluid ones.
+	 * sizes, with the range of fluid ones (as text: a fluid size has no one value to copy).
 	 */
 	private static function the_typography() {
 		$styles = wp_json_encode( wp_get_global_styles() );
@@ -227,11 +227,10 @@ final class Details {
 				?>
 				<li class="svs__size">
 					<span class="svs__size-name"><?php echo esc_html( isset( $size['name'] ) ? $size['name'] : $size['slug'] ); ?></span>
-					<button type="button" class="svs__copy-value" data-value="<?php echo esc_attr( (string) $size['size'] ); ?>"><?php echo esc_html( $value ); ?></button>
+					<span class="svs__size-value"><?php echo esc_html( $value ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
-		<span class="svs__details-status" role="status"></span>
 		<?php
 	}
 
