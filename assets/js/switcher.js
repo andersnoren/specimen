@@ -20,6 +20,34 @@
 		const tileRect = picked.getBoundingClientRect();
 		row.scrollLeft += tileRect.left + tileRect.width / 2 - ( rowRect.left + rowRect.width / 2 );
 	}
+	/*
+	 * The groups scrolled so a current preset is in view, where they scroll (many variations, like Oaknut's styles):
+	 * the one just picked, after the reload, else the first group with something other than the default picked.
+	 * Only the groups move, and only when the preset isn't already in view.
+	 */
+	function showPicked() {
+		const groups = panel.querySelector( '.svs__body' );
+		if ( ! groups || groups.hidden || groups.scrollHeight <= groups.clientHeight ) {
+			return;
+		}
+		let group = null;
+		try {
+			group = sessionStorage.getItem( 'svsPicked' );
+			sessionStorage.removeItem( 'svsPicked' );
+		} catch ( e ) {}
+		const current = [ ...groups.querySelectorAll( '.svs__tile[aria-pressed="true"]' ) ];
+		const picked = current.find( ( tile ) => tile.dataset.group === group ) || current.find( ( tile ) => '' !== tile.dataset.slug );
+		if ( ! picked ) {
+			return;
+		}
+		const groupsRect = groups.getBoundingClientRect();
+		const tileRect = picked.getBoundingClientRect();
+		if ( tileRect.top >= groupsRect.top && tileRect.bottom <= groupsRect.bottom ) {
+			return;
+		}
+		groups.scrollTop += tileRect.top + tileRect.height / 2 - ( groupsRect.top + groupsRect.height / 2 );
+	}
+
 	const status = root.querySelector( '.svs__status' );
 	const selection = Object.assign( {}, config.selection );
 
@@ -243,7 +271,10 @@
 		root.classList.toggle( 'is-open', open );
 		// The current presets in view in rows that scroll, once the panel is laid out.
 		if ( open ) {
-			requestAnimationFrame( () => panel.querySelectorAll( '.svs__body .svs__grid' ).forEach( centerPicked ) );
+			requestAnimationFrame( () => {
+				panel.querySelectorAll( '.svs__body .svs__grid' ).forEach( centerPicked );
+				showPicked();
+			} );
 		}
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
@@ -353,6 +384,12 @@
 			if ( 0 === event.detail ) {
 				try {
 					sessionStorage.setItem( 'svsFocus', JSON.stringify( { group: tile.dataset.group, details: !! tile.closest( '.svs__details' ) } ) );
+				} catch ( e ) {}
+			}
+			// Picked among the groups, that group's current preset is scrolled into view after the reload.
+			if ( ! tile.closest( '.svs__details' ) ) {
+				try {
+					sessionStorage.setItem( 'svsPicked', tile.dataset.group );
 				} catch ( e ) {}
 			}
 			pick( tile.dataset.group, tile.dataset.slug );
@@ -676,6 +713,7 @@
 			body.hidden = false;
 			// Hidden behind a details view when the panel opened, the rows weren't scrolled yet.
 			body.querySelectorAll( '.svs__grid' ).forEach( centerPicked );
+			showPicked();
 		}
 		detailsOpen = opening;
 		rememberDetails( opening ? group : null );
