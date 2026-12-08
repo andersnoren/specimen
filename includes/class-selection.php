@@ -143,10 +143,9 @@ final class Selection {
 	}
 
 	/**
-	 * Classes on the body for the selection, so a theme can adjust things that theme.json can't reach: "has-style-
-	 * variation" when anything is picked, and "is-style-variation-{slug}", "is-color-{slug}" and
-	 * "is-typography-{slug}" for each pick. The style's class is longer than the others, since "is-style-{name}" is
-	 * the class of a block style, and a theme's CSS for one would otherwise apply to the body.
+	 * Classes on the body for the selection, so a theme can adjust things that theme.json can't reach:
+	 * "svs-has-selection" when anything is picked, and "svs-style-{slug}", "svs-color-{slug}" and
+	 * "svs-typography-{slug}" for each pick. Prefixed, so they can't clash with classes WordPress adds.
 	 *
 	 * @param string[] $classes The body's classes.
 	 * @return string[]
@@ -157,16 +156,11 @@ final class Selection {
 		}
 		$selection = self::get();
 		if ( array_filter( $selection ) ) {
-			$classes[] = 'has-style-variation';
+			$classes[] = 'svs-has-selection';
 		}
-		$prefixes = array(
-			'style'      => 'is-style-variation-',
-			'color'      => 'is-color-',
-			'typography' => 'is-typography-',
-		);
 		foreach ( $selection as $group => $slug ) {
 			if ( $slug ) {
-				$classes[] = $prefixes[ $group ] . $slug;
+				$classes[] = 'svs-' . $group . '-' . $slug;
 			}
 		}
 		return $classes;

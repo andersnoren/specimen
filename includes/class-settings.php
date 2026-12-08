@@ -483,7 +483,7 @@ final class Settings {
 						__( 'They need the switcher’s script, so they only work for people who get the switcher. On a link to `style_variation_switcher_get_url()`, the address works even without it.', 'style-variation-switcher' ),
 					),
 					__( 'How can my theme react to the current choice?', 'style-variation-switcher' ) => array(
-						__( 'In CSS, with the classes on the body: `has-style-variation` when anything is picked, and `is-style-variation-{slug}`, `is-color-{slug}` and `is-typography-{slug}` for each pick, like `is-color-dark`. Use them for what theme.json can’t reach.', 'style-variation-switcher' ),
+						__( 'In CSS, with the classes on the body: `svs-has-selection` when anything is picked, and `svs-style-{slug}`, `svs-color-{slug}` and `svs-typography-{slug}` for each pick, like `svs-color-dark`. Use them for what theme.json can’t reach.', 'style-variation-switcher' ),
 						__( 'In PHP, with `style_variation_switcher_get_selection()`. It returns the slugs picked for the page view, keyed by group (`style`, `color` and `typography`). An empty slug means the theme’s own styles, and all three are empty for people who don’t get the switcher.', 'style-variation-switcher' ),
 					),
 					__( 'Can I set the switcher’s settings in code?', 'style-variation-switcher' ) => array(
