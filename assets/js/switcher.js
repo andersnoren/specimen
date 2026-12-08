@@ -347,7 +347,16 @@
 	/* The tiles. */
 
 	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) =>
-		tile.addEventListener( 'click', () => pick( tile.dataset.group, tile.dataset.slug ) )
+		tile.addEventListener( 'click', ( event ) => {
+			// Picked with the keyboard (Enter or Space give a click with no pointer), the focus goes back to the
+			// picked tile after the reload, in the same view, rather than starting over at the top of the page.
+			if ( 0 === event.detail ) {
+				try {
+					sessionStorage.setItem( 'svsFocus', JSON.stringify( { group: tile.dataset.group, details: !! tile.closest( '.svs__details' ) } ) );
+				} catch ( e ) {}
+			}
+			pick( tile.dataset.group, tile.dataset.slug );
+		} )
 	);
 
 	/*
@@ -704,6 +713,19 @@
 			setDetails( remembered, false );
 		} else if ( remembered ) {
 			rememberDetails( null );
+		}
+	} catch ( e ) {}
+
+	// After a pick with the keyboard, the focus on the picked tile, where it was picked: in the details or the panel.
+	try {
+		const focus = JSON.parse( sessionStorage.getItem( 'svsFocus' ) || 'null' );
+		sessionStorage.removeItem( 'svsFocus' );
+		if ( focus && isOpen() ) {
+			const where = focus.details && detailsOpen ? detailsOpen.querySelector( '.svs__grid--row' ) : body.querySelector( '.svs__grid--' + focus.group );
+			const picked = where && where.querySelector( '.svs__tile[aria-pressed="true"]' );
+			if ( picked ) {
+				picked.focus( { preventScroll: true } );
+			}
 		}
 	} catch ( e ) {}
 
