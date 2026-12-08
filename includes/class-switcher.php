@@ -206,10 +206,12 @@ final class Switcher {
 			</span>
 			<pre class="svs__viewer-code" tabindex="0"><code></code></pre>
 			<span class="svs__viewer-footer">
-				<span class="svs__viewer-status" role="status"></span>
-				<button type="button" class="svs__viewer-button svs__viewer-copy"><?php esc_html_e( 'Copy', 'style-variation-switcher' ); ?></button>
+				<button type="button" class="svs__viewer-button svs__viewer-copy is-primary">
+					<?php self::the_icon( 'copy', 'svs__viewer-icon' ); ?>
+					<span class="svs__viewer-copy-label"><?php esc_html_e( 'Copy', 'style-variation-switcher' ); ?></span>
+				</button>
 				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
-				<button type="button" class="svs__viewer-button is-primary" data-svs-viewer-close><?php esc_html_e( 'Close', 'style-variation-switcher' ); ?></button>
+				<span class="svs__viewer-status" role="status"></span>
 			</span>
 		</dialog>
 		<?php
@@ -335,7 +337,8 @@ final class Switcher {
 						'loading'     => __( 'Loading the styles…', 'style-variation-switcher' ),
 						'jsonLoading' => __( 'Loading…', 'style-variation-switcher' ),
 						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'style-variation-switcher' ),
-						'copied'      => __( 'Copied.', 'style-variation-switcher' ),
+						'copy'        => __( 'Copy', 'style-variation-switcher' ),
+						'copied'      => __( 'Copied', 'style-variation-switcher' ),
 					),
 				)
 			) . ';',
@@ -383,7 +386,9 @@ final class Switcher {
 				return;
 			}
 		}
+		// The copy icon isn't in core's library (7.2); it's the editor's, from @wordpress/icons.
 		$paths = array(
+			'copy'          => '<path fill-rule="evenodd" clip-rule="evenodd" d="M5 4.5h11a.5.5 0 0 1 .5.5v11a.5.5 0 0 1-.5.5H5a.5.5 0 0 1-.5-.5V5a.5.5 0 0 1 .5-.5ZM3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5Zm17 3v10.75c0 .69-.56 1.25-1.25 1.25H6v1.5h12.75a2.75 2.75 0 0 0 2.75-2.75V8H20Z" fill="currentColor" stroke="none" />',
 			'more-vertical' => '<path d="M11.75 18.25L12.25 18.25L12.25 17.75L11.75 17.75L11.75 18.25ZM11.75 12.25L12.25 12.25L12.25 11.75L11.75 11.75L11.75 12.25ZM11.75 6.25L12.25 6.25L12.25 5.75L11.75 5.75L11.75 6.25Z" fill="currentColor" />',
 			'styles'        => '<path d="M12 4.75C7.99594 4.75 4.75 7.99593 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25L12 4.75Z" fill="currentColor" stroke="none" /><path d="M12 19.25C16.0041 19.25 19.25 16.0041 19.25 12C19.25 7.99594 16.0041 4.75 12 4.75C7.99594 4.75 4.75 7.99594 4.75 12C4.75 16.0041 7.99594 19.25 12 19.25Z" stroke-linejoin="round" />',
 		);

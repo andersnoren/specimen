@@ -848,6 +848,8 @@
 	padding: calc(16 * var(--svs-u)) calc(24 * var(--svs-u));
 	tab-size: 4;
 	text-align: start;
+	-webkit-user-select: text;
+	user-select: text;
 	white-space: pre;
 }
 
@@ -878,15 +880,21 @@
 	display: flex;
 	flex-shrink: 0;
 	gap: calc(8 * var(--svs-u));
+	justify-content: space-between;
 	padding: calc(12 * var(--svs-u)) calc(24 * var(--svs-u));
 }
 
+/* For screen readers only; the Copy button shows "Copied". */
 .svs__viewer-status {
-	color: var(--svs-text-weak);
-	flex: 1;
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }
 
-/* Secondary buttons like core's, with an outline; Close as the primary one. */
+/* Buttons like core's: Copy as the primary one, the editor link as a secondary one with an outline. */
 .svs__viewer-button {
 	align-items: center;
 	border-radius: var(--svs-radius-sm);
@@ -894,9 +902,21 @@
 	color: var(--svs-accent);
 	cursor: pointer;
 	display: inline-flex;
+	gap: calc(4 * var(--svs-u));
 	height: calc(36 * var(--svs-u));
 	padding: 0 calc(12 * var(--svs-u));
 	white-space: nowrap;
+}
+
+/* The icon's side of the button gets less padding, as in core. */
+.svs__viewer-button:has(.svs__viewer-icon) {
+	padding-inline-start: calc(8 * var(--svs-u));
+}
+
+.svs__viewer-icon {
+	flex-shrink: 0;
+	height: calc(24 * var(--svs-u));
+	width: calc(24 * var(--svs-u));
 }
 
 .svs__viewer-button:hover {

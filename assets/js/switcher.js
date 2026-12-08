@@ -504,6 +504,18 @@
 		const code = viewer.querySelector( 'code' );
 		const viewerStatus = viewer.querySelector( '.svs__viewer-status' );
 		const editorButton = viewer.querySelector( '.svs__viewer-editor' );
+		const copyLabel = viewer.querySelector( '.svs__viewer-copy-label' );
+		let copied = null;
+
+		// "Copied" on the button for a moment, and for screen readers in the status.
+		const setCopied = ( done ) => {
+			clearTimeout( copied );
+			copyLabel.textContent = done ? config.i18n.copied : config.i18n.copy;
+			viewerStatus.textContent = done ? config.i18n.copied : '';
+			if ( done ) {
+				copied = setTimeout( () => setCopied( false ), 2000 );
+			}
+		};
 		let json = '';
 		let request = 0;
 
@@ -544,7 +556,7 @@
 			editorButton.setAttribute( 'href', item.dataset.editorUrl || '#' );
 			json = '';
 			code.textContent = config.i18n.jsonLoading;
-			viewerStatus.textContent = '';
+			setCopied( false );
 			viewer.showModal();
 			viewer.querySelector( '.svs__viewer-code' ).scrollTop = 0;
 			fetch( item.href, { credentials: 'same-origin' } )
@@ -577,6 +589,14 @@
 			}
 		} );
 
+		// Cmd+A or Ctrl+A in the code selects the JSON, not the whole page.
+		viewer.querySelector( '.svs__viewer-code' ).addEventListener( 'keydown', ( event ) => {
+			if ( ( event.metaKey || event.ctrlKey ) && 'a' === event.key.toLowerCase() && ! event.altKey && ! event.shiftKey ) {
+				event.preventDefault();
+				window.getSelection().selectAllChildren( code );
+			}
+		} );
+
 		// Escape closes the viewer, not the panel behind it.
 		viewer.addEventListener( 'keydown', ( event ) => {
 			if ( 'Escape' === event.key ) {
@@ -599,9 +619,7 @@
 				return;
 			}
 			navigator.clipboard.writeText( json ).then(
-				() => {
-					viewerStatus.textContent = config.i18n.copied;
-				},
+				() => setCopied( true ),
 				// Without access to the clipboard, select the JSON to copy by hand.
 				() => window.getSelection().selectAllChildren( code )
 			);
