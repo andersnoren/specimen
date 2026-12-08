@@ -817,12 +817,16 @@
 	padding-top: calc(12 * var(--svs-u));
 }
 
-/* A color's value and slug, side by side (the value's copy icon spaces them), wrapping when the panel is narrow. */
+/* A color's value and slug on one line (the value's copy icon spaces them), the slug shortened if it's long. */
 .svs__color-values {
 	display: flex;
-	flex-wrap: wrap;
 	gap: 0 calc(4 * var(--svs-u));
 	min-width: 0;
+}
+
+/* The value in full; the slug gives way. */
+.svs__color-values > :first-child {
+	flex-shrink: 0;
 }
 
 /* Values copy on click: monospace, with a copy icon and a hover like a link's. */
@@ -906,12 +910,6 @@
 .svs__badge.is-fail {
 	background: #fcf0f1;
 	color: #b32d2e;
-}
-
-/* In the palette, low contrast isn't a fault. */
-.svs__badge.is-fail.is-neutral {
-	background: var(--svs-line);
-	color: var(--svs-text-weak);
 }
 
 /* Fonts: a sample in the font, then its name, weights and uses. */

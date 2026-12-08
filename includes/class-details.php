@@ -116,15 +116,14 @@ final class Details {
 	}
 
 	/**
-	 * The colors: the pairs the theme sets, with their contrast, then each palette color with its value, its slug and
-	 * its contrast as text on the background. The values are printed as written; the script resolves them and fills
+	 * The colors: the pairs the theme sets, with their contrast, then each palette color with its value and slug,
+	 * to copy. The values are printed as written; the script resolves them and fills
 	 * in the contrast.
 	 */
 	private static function the_colors() {
 		$styles     = wp_get_global_styles();
 		$background = self::get( $styles, array( 'color', 'background' ) );
 		$palette    = self::get_palette();
-		$on         = self::get_color_name( $background, $palette );
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Contrast', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__pairs" data-background="<?php echo esc_attr( $background ); ?>">
@@ -138,16 +137,6 @@ final class Details {
 		</ul>
 
 		<p class="svs__details-heading"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></p>
-		<p class="svs__details-intro">
-			<?php
-			echo esc_html(
-				$on
-					/* translators: %s: The background color's name, like "Base". */
-					? sprintf( __( 'Contrast as text on %s. AA needs 4.5:1, or 3:1 for large text.', 'style-variation-switcher' ), $on )
-					: __( 'Contrast as text on the background. AA needs 4.5:1, or 3:1 for large text.', 'style-variation-switcher' )
-			);
-			?>
-		</p>
 		<ul class="svs__colors">
 			<?php
 			foreach ( $palette as $color ) :
@@ -167,7 +156,6 @@ final class Details {
 							?>
 						</span>
 					</span>
-					<span class="svs__ratio"></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
