@@ -737,12 +737,16 @@
 	text-transform: uppercase;
 }
 
-/* What the palette's contrast is measured against, and what AA asks, before the colors. */
+/* Above the contrast pairs: how many pass, then what AA asks. */
 .svs__details-intro {
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
 	margin: calc(-4 * var(--svs-u)) 0 calc(12 * var(--svs-u));
+}
+
+.svs__pairs-summary {
+	color: var(--svs-text);
 }
 
 .svs__details-status {

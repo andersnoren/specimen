@@ -574,6 +574,8 @@
 		view.dataset.filled = '1';
 		const pairs = view.querySelector( '.svs__pairs' );
 		const background = toRgb( pairs && pairs.dataset.background ) || toRgb( getComputedStyle( document.body ).backgroundColor ) || [ 255, 255, 255 ];
+		let measured = 0;
+		let passing = 0;
 		view.querySelectorAll( '.svs__pair' ).forEach( ( pair ) => {
 			const fg = toRgb( pair.dataset.fg );
 			const bg = toRgb( pair.dataset.bg ) || background;
@@ -583,6 +585,8 @@
 			if ( fg ) {
 				const ratio = contrast( fg, bg );
 				showRatio( pair.querySelector( '.svs__ratio' ), ratio );
+				measured++;
+				passing += ratio >= 4.5 ? 1 : 0;
 				// What text needs, after the colors of pairs that fall short of it.
 				if ( ratio < 4.5 ) {
 					const need = document.createElement( 'span' );
@@ -596,6 +600,11 @@
 		view.querySelectorAll( '.svs__color' ).forEach( ( row ) => {
 			row.querySelector( '.svs__color-swatch' ).style.background = row.dataset.color;
 		} );
+		// "All pairs pass AA." or "5 of 6 pairs pass AA.", before the rows.
+		const summary = view.querySelector( '.svs__pairs-summary' );
+		if ( summary && measured ) {
+			summary.textContent = passing === measured ? config.i18n.allPass : config.i18n.somePass.replace( '%1$d', passing ).replace( '%2$d', measured );
+		}
 	};
 
 	// The open details view is remembered, so picking a preset in it reloads straight back into it.

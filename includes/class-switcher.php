@@ -458,6 +458,9 @@ final class Switcher {
 						),
 						/* translators: Under a color pair with less contrast than WCAG AA asks of text. */
 						'needs'       => __( 'Needs 4.5:1', 'style-variation-switcher' ),
+						'allPass'     => __( 'All pairs pass AA.', 'style-variation-switcher' ),
+						/* translators: 1: Pairs that pass, like 5. 2: All pairs, like 6. */
+						'somePass'    => __( '%1$d of %2$d pairs pass AA.', 'style-variation-switcher' ),
 						'linkCopied'  => __( 'Link copied', 'style-variation-switcher' ),
 						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 					),
