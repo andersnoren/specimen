@@ -672,11 +672,14 @@
 	text-transform: uppercase;
 }
 
+/* The note below the palette, after a line like the ones between color families. */
 .svs__details-note {
+	border-top: 1px solid var(--svs-line);
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
 	margin-top: calc(12 * var(--svs-u));
+	padding-top: calc(12 * var(--svs-u));
 }
 
 .svs__details-status {
