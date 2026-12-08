@@ -31,6 +31,7 @@
 			';path=' + config.path +
 			( config.domain ? ';domain=' + config.domain : '' ) +
 			';SameSite=Lax' +
+			( 'https:' === window.location.protocol ? ';Secure' : '' ) +
 			( value ? ';max-age=31536000' : ';max-age=0' );
 	};
 
@@ -545,13 +546,22 @@
 		return ( light + 0.05 ) / ( dark + 0.05 );
 	};
 
-	// "12.6:1" and a WCAG label: AAA from 7:1, AA from 4.5:1, AA for large text from 3:1.
-	const showRatio = ( element, ratio ) => {
+	/*
+	 * "12.6:1" and a WCAG label: AAA from 7:1, AA from 4.5:1, AA for large text from 3:1. In the palette (inPalette),
+	 * low contrast isn't a fault, since some colors are backgrounds: "Low" is neutral, and colors close to the
+	 * background (under 1.5:1) get no label.
+	 */
+	const showRatio = ( element, ratio, inPalette ) => {
+		const text = ( Math.floor( ratio * 10 ) / 10 ).toFixed( 1 ) + ':1';
+		if ( inPalette && ratio < 1.5 ) {
+			element.replaceChildren( text );
+			return;
+		}
 		const level = ratio >= 7 ? 'aaa' : ratio >= 4.5 ? 'aa' : ratio >= 3 ? 'large' : 'fail';
 		const label = document.createElement( 'span' );
-		label.className = 'svs__badge is-' + level;
+		label.className = 'svs__badge is-' + level + ( inPalette && 'fail' === level ? ' is-neutral' : '' );
 		label.textContent = config.i18n.levels[ level ];
-		element.replaceChildren( ( Math.floor( ratio * 10 ) / 10 ).toFixed( 1 ) + ':1', label );
+		element.replaceChildren( text, label );
 	};
 
 	const fillColors = ( view ) => {
@@ -575,7 +585,7 @@
 			row.querySelector( '.svs__color-swatch' ).style.background = row.dataset.color;
 			const rgb = toRgb( row.dataset.color );
 			if ( rgb ) {
-				showRatio( row.querySelector( '.svs__ratio' ), contrast( rgb, background ) );
+				showRatio( row.querySelector( '.svs__ratio' ), contrast( rgb, background ), true );
 			}
 		} );
 	};

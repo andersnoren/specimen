@@ -196,7 +196,7 @@ final class Settings {
 		<div class="wrap svs-settings">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 
-			<p class="svs-settings__intro"><?php esc_html_e( 'Try the style variations of your block theme on your site. Pick a style, a color preset and a typography preset, and see them together, the way the Site Editor puts them together. Switching never changes your site’s styles for anyone else.', 'style-variation-switcher' ); ?></p>
+			<p class="svs-settings__intro"><?php esc_html_e( 'Try the style variations of your block theme on your site. Pick a style, a color preset and a typography preset, and see them combined, as in the Site Editor. Switching never changes your site’s styles for anyone else.', 'style-variation-switcher' ); ?></p>
 
 			<?php
 			// Pages outside Settings don't show the "Settings saved" notice by themselves.
@@ -332,11 +332,12 @@ final class Settings {
 				<?php
 				printf(
 					/* translators: %s: The query parameter, like ?style-variation=…. */
-					esc_html__( 'For theme demo sites. A visitor’s choice is added to the page address (%s) and kept in their browser while they browse, so it works behind page caches. Pages with a choice in the address aren’t indexed by search engines. Logged-in users in roles that can’t switch count as visitors.', 'style-variation-switcher' ),
+					esc_html__( 'For theme demo sites. A visitor’s choice is added to the page address (%s) and kept in their browser while they browse, so it works behind page caches. Pages with a choice in the address ask search engines not to index them.', 'style-variation-switcher' ),
 					'<code>?style-variation=…</code>'
 				);
 				?>
 			</p>
+			<p class="description"><?php esc_html_e( 'Logged-in users in roles that can’t switch count as visitors.', 'style-variation-switcher' ); ?></p>
 		</fieldset>
 		<?php
 	}

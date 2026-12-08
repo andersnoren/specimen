@@ -808,6 +808,12 @@
 	color: #b32d2e;
 }
 
+/* In the palette, low contrast isn't a fault. */
+.svs__badge.is-fail.is-neutral {
+	background: var(--svs-line);
+	color: var(--svs-text-weak);
+}
+
 /* Fonts: a sample in the font, then its name, weights and uses. */
 .svs .svs__fonts > li {
 	align-items: flex-start;
