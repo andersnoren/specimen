@@ -867,6 +867,13 @@
 	min-width: 0;
 }
 
+/* Values and sizes are code, read left to right even in right-to-left languages ("#ffffff", not "ffffff#"). */
+.svs__copy-text,
+.svs__size-value {
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
 .svs__copy-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -1801,6 +1808,8 @@ html.svs-scroll-locked body {
 		overflow: hidden;
 		text-align: start;
 		text-overflow: ellipsis;
+		/* In the name's own direction, so an English name in a right-to-left site is cut off at its end. */
+		unicode-bidi: plaintext;
 		white-space: nowrap;
 	}
 
