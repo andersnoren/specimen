@@ -1712,3 +1712,130 @@ html.svs-scroll-locked body {
 	outline: var(--svs-focus-width) solid var(--svs-focus);
 	outline-offset: calc(-1 * var(--svs-focus-width));
 }
+
+/*
+ * On phones, each group is one row of tiles, scrolling sideways, with each tile's name under it (there's no hover to
+ * show it), so the panel covers less than half the screen. Previews and buttons are at least 44px tall, to tap.
+ */
+@media (max-width: 600px) {
+
+	.svs__body {
+		gap: calc(20 * var(--svs-u));
+	}
+
+	.svs__group-head {
+		margin-bottom: calc(10 * var(--svs-u));
+	}
+
+	.svs__body .svs__grid {
+		display: flex;
+		gap: calc(8 * var(--svs-u));
+		margin-inline: calc(-1 * var(--svs-inset));
+		overflow-x: auto;
+		padding: calc(4 * var(--svs-u)) var(--svs-inset);
+		scroll-padding-inline: var(--svs-inset);
+		scrollbar-width: none;
+	}
+
+	.svs__body .svs__grid::-webkit-scrollbar {
+		display: none;
+	}
+
+	/* The ring goes around the preview, not the name under it. */
+	.svs__body .svs__tile,
+	.svs__body .svs__tile:hover,
+	.svs__body .svs__tile[aria-pressed="true"] {
+		box-shadow: none;
+		display: block;
+		flex: 0 0 auto;
+		padding: 0;
+		width: calc(104 * var(--svs-u));
+	}
+
+	.svs__body .svs__tile .svs__stripes {
+		height: 44px;
+	}
+
+	.svs__body .svs__tile--typography,
+	.svs__body .svs__tile--typography:hover,
+	.svs__body .svs__tile--typography[aria-pressed="true"] {
+		aspect-ratio: auto;
+		width: calc(80 * var(--svs-u));
+	}
+
+	.svs__body .svs__tile--typography .svs__aa {
+		align-items: center;
+		border-radius: var(--svs-radius-sm);
+		box-shadow: inset 0 0 0 1px var(--svs-border);
+		display: flex;
+		font-size: calc(24 * var(--svs-u));
+		height: 44px;
+		justify-content: center;
+	}
+
+	.svs__body .svs__tile[aria-pressed="true"] .svs__stripes,
+	.svs__body .svs__tile[aria-pressed="true"] .svs__aa,
+	.svs__body .svs__tile[aria-pressed="true"] .svs__card {
+		outline: 2px solid var(--svs-text);
+		outline-offset: 2px;
+	}
+
+	/* The name, from the tile's own label; the current one stronger. */
+	.svs__body .svs__tile::after {
+		color: var(--svs-text-weak);
+		content: attr(data-name);
+		display: block;
+		font-size: calc(11 * var(--svs-u));
+		line-height: 1.3;
+		margin-top: calc(6 * var(--svs-u));
+		overflow: hidden;
+		text-align: start;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.svs__body .svs__tile[aria-pressed="true"]::after {
+		color: var(--svs-text);
+		font-weight: var(--svs-weight-emphasis);
+	}
+
+	/* The details view's row too, without a scrollbar, as touch scrolling needs none. */
+	.svs__grid.svs__grid--row {
+		scrollbar-width: none;
+	}
+
+	.svs__grid.svs__grid--row::-webkit-scrollbar {
+		display: none;
+	}
+
+	.svs__grid--row .svs__tile .svs__stripes,
+	.svs__grid--row .svs__tile--typography {
+		height: 44px;
+	}
+
+	/* 44px to tap, with negative margins so the rows keep their height. */
+	.svs__details-button {
+		height: 44px;
+		margin-block: -10px;
+	}
+
+	.svs__more-toggle,
+	.svs__details-back,
+	.svs .svs__details-edit {
+		height: 44px;
+		margin-block: -8px;
+		width: 44px;
+	}
+
+	.svs__details-back {
+		margin-inline-start: -8px;
+	}
+
+	.svs .svs__details-edit {
+		margin-inline-end: -14px;
+	}
+
+	.svs__more-toggle {
+		margin-inline-end: -6px;
+	}
+}
