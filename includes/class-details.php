@@ -451,14 +451,14 @@ final class Details {
 	}
 
 	/**
-	 * The fonts: each family with the same sample, its files and their size, the weights and styles it loads, which
-	 * is the body font, and which aren't used in the styles. Then the font sizes, with their values or ranges, and
+	 * The fonts, the body font first: each family with the same sample, its files and their size, the weights and
+	 * styles it loads, and which aren't used in the styles. Then the font sizes, with their values or ranges, and
 	 * heading sizes apart from the rest.
 	 */
 	private static function the_typography() {
 		$styles = wp_get_global_styles();
-		// Only the body font is named: its use is set in one place, while other fonts can be set on any element or
-		// block, so a list of uses would look complete without being so. The body font comes first.
+		// No list of uses: fonts can be set on any element, block or heading level, so a list would look complete
+		// without being so. The body font comes first, as the one use that's certain.
 		$fonts = self::get_fonts( array( 'body' => self::get( $styles, array( 'typography', 'fontFamily' ) ) ), (string) wp_json_encode( $styles ) );
 		usort(
 			$fonts,
@@ -492,9 +492,6 @@ final class Details {
 					</span>
 					<?php
 					$meta = array();
-					if ( in_array( 'body', $font['uses'], true ) ) {
-						$meta[] = __( 'Body', 'style-variation-switcher' );
-					}
 					if ( $font['faces'] ) {
 						$meta[] = self::describe_faces( $font['faces'] );
 					}
