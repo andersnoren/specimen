@@ -610,14 +610,37 @@
 }
 
 /*
- * A details view, in place of the groups, at their height (set by the script), with its heading fixed and the rest
- * scrolling.
+ * A details view, in place of the groups. It's at least their height (set by the script) and grows to the screen's
+ * height, since it's read rather than scanned. The heading and the row of tiles stay put while the rest scrolls, so
+ * presets can be compared at any point in the view.
  */
 .svs__details {
 	display: flex;
 	flex-direction: column;
-	max-height: min(calc(480 * var(--svs-u)), calc(100vh - calc(160 * var(--svs-u))));
+	/* Clear of the admin bar too, which core gives a height variable while it shows. */
+	max-height: calc(100vh - calc(160 * var(--svs-u)) - var(--wp-admin--admin-bar--height, 0px));
 	min-height: calc(200 * var(--svs-u));
+}
+
+/* On phones, the panel's usual height, so the page stays in view. */
+@media (max-width: 600px) {
+
+	.svs__details {
+		max-height: min(calc(480 * var(--svs-u)), calc(100vh - calc(160 * var(--svs-u))));
+	}
+}
+
+/* On short screens, the heading and tiles scroll with the rest, so there's room left to read. */
+@media (max-height: 560px) {
+
+	.svs__details {
+		overflow-y: auto;
+	}
+
+	.svs__details .svs__details-body {
+		flex: none;
+		overflow: visible;
+	}
 }
 
 .svs__details[hidden],
@@ -662,8 +685,14 @@
 	flex-shrink: 0;
 	gap: calc(8 * var(--svs-u));
 	overflow-x: auto;
+	border-bottom: 1px solid transparent;
 	padding: calc(10 * var(--svs-u)) var(--svs-inset) calc(8 * var(--svs-u));
 	scrollbar-width: thin;
+}
+
+/* A line under the tiles once the view scrolls beneath them, like the header's. */
+.svs__details.is-scrolled .svs__grid--row {
+	border-bottom-color: var(--svs-line);
 }
 
 .svs__grid--row .svs__tile {

@@ -617,15 +617,16 @@
 		const current = detailsOpen;
 		if ( current ) {
 			current.hidden = true;
-			current.style.height = '';
+			current.style.minHeight = '';
 		}
 		panel.querySelectorAll( '[data-svs-details]' ).forEach( ( button ) => button.setAttribute( 'aria-expanded', String( button.dataset.svsDetails === group ) ) );
 		if ( opening ) {
-			// The same height as the groups, so the panel doesn't change size.
+			// At least the groups' height, so the panel only grows; the stylesheet lets it grow to the screen's height.
 			const height = body.offsetHeight;
 			body.hidden = true;
 			opening.hidden = false;
-			opening.style.height = height + 'px';
+			opening.style.minHeight = height + 'px';
+			opening.classList.remove( 'is-scrolled' );
 			if ( 'color' === group ) {
 				fillColors( opening );
 			}
@@ -651,6 +652,13 @@
 			root.querySelector( '.svs__tooltip' ).hidden = true;
 			setDetails( button.dataset.svsDetails );
 		} )
+	);
+
+	// The line under the tiles, once the view scrolls beneath them.
+	panel.querySelectorAll( '.svs__details' ).forEach( ( view ) =>
+		view.querySelector( '.svs__details-body' ).addEventListener( 'scroll', ( event ) =>
+			view.classList.toggle( 'is-scrolled', event.target.scrollTop > 0 )
+		)
 	);
 
 	panel.querySelectorAll( '.svs__details-back' ).forEach( ( back ) =>
