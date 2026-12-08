@@ -714,13 +714,10 @@
 	font-size: calc(20 * var(--svs-u));
 }
 
-/* A link to the group's screen in the Site Editor, at the end of the view. */
-.svs__details-edit {
-	color: var(--svs-accent);
-	cursor: pointer;
-	display: inline-block;
+/* A link to the group's screen in the Site Editor, at the end of the view, as a secondary button like the viewer's. */
+.svs .svs__details-edit {
 	margin-top: calc(16 * var(--svs-u));
-	text-decoration: underline;
+	text-decoration: none;
 }
 
 .svs__details-body {

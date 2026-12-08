@@ -111,7 +111,7 @@ final class Details {
 		$section = 'color' === $group ? '%2Fcolors' : '%2Ftypography';
 		$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles&section=' . $section : 'site-editor.php?path=%2Fwp_global_styles';
 		?>
-		<a class="svs__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>"><?php echo esc_html( 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ) ); ?></a>
+		<a class="svs__details-edit svs__viewer-button" href="<?php echo esc_url( admin_url( $path ) ); ?>"><?php echo esc_html( 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ) ); ?></a>
 		<?php
 	}
 
