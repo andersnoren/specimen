@@ -42,6 +42,14 @@ final class Checks {
 	private static $files = null;
 
 	/**
+	 * How many checks were made: one per file for valid JSON, per preset reference, per font file, and per variation
+	 * for its title and (in a colors or typography folder) its group.
+	 *
+	 * @var int
+	 */
+	private static $count = 0;
+
+	/**
 	 * The findings, cached until a theme file changes.
 	 *
 	 * @return array {
@@ -65,6 +73,7 @@ final class Checks {
 		$result = array(
 			'checked'  => count( self::get_paths() ),
 			'findings' => self::run(),
+			'checks'   => self::$count,
 		);
 		set_transient( $key, $result, DAY_IN_SECONDS );
 		return $result;
@@ -121,10 +130,12 @@ final class Checks {
 	 */
 	private static function run() {
 		self::$files = array();
+		self::$count = 0;
 		$findings    = array();
 		$theme_files = array();
 
 		foreach ( self::get_paths() as $path ) {
+			++self::$count;
 			$raw  = (string) file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 			$data = json_decode( $raw, true );
 			if ( ! is_array( $data ) ) {
@@ -257,6 +268,7 @@ final class Checks {
 					if ( ! is_string( $src ) || 0 !== strpos( $src, 'file:./' ) ) {
 						continue;
 					}
+					++self::$count;
 					$relative = substr( $src, strlen( 'file:./' ) );
 					if ( file_exists( get_stylesheet_directory() . '/' . $relative ) || file_exists( get_template_directory() . '/' . $relative ) ) {
 						continue;
@@ -295,10 +307,14 @@ final class Checks {
 				}
 				$path = wp_normalize_path( $variation['file'] );
 				$titles[ strtolower( $variation['title'] ) ][] = $path;
+				++self::$count;
 
 				// A file in a colors or typography folder that WordPress lists elsewhere.
 				$folder = basename( dirname( $path ) );
 				$meant  = in_array( $folder, array( 'colors', 'color' ), true ) ? 'color' : ( in_array( $folder, array( 'typography', 'fonts' ), true ) ? 'typography' : '' );
+				if ( $meant ) {
+					++self::$count;
+				}
 				if ( $meant && $meant !== $group ) {
 					$other      = array_diff( self::get_properties( $variation['data'] ), array( $meant ) );
 					$findings[] = self::finding(
@@ -407,6 +423,7 @@ final class Checks {
 	 * @return bool
 	 */
 	private static function is_defined( $reference, $slugs ) {
+		++self::$count;
 		$defined = isset( $slugs[ $reference['type'] ] ) ? $slugs[ $reference['type'] ] : array();
 		return isset( $defined[ $reference['slug'] ] ) || isset( $defined[ _wp_to_kebab_case( $reference['slug'] ) ] );
 	}

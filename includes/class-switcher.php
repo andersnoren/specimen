@@ -105,21 +105,26 @@ final class Switcher {
 	}
 
 	/**
-	 * A summary of the preset checks, like "17 files checked · 2 issues".
+	 * A summary of the preset checks, like "18 files · 347 checks · 2 issues".
 	 *
 	 * @param array $checks The checks' result.
 	 * @return string
 	 */
 	private static function get_checks_summary( $checks ) {
-		$count = count( $checks['findings'] );
-		return sprintf(
-			/* translators: 1: Like "17 files checked". 2: Like "2 issues". */
-			__( '%1$s · %2$s', 'style-variation-switcher' ),
+		$count  = count( $checks['findings'] );
+		$parts  = array(
 			/* translators: %s: Number of files. */
-			sprintf( _n( '%s file checked', '%s files checked', $checks['checked'], 'style-variation-switcher' ), number_format_i18n( $checks['checked'] ) ),
-			/* translators: %s: Number of issues. */
-			$count ? sprintf( _n( '%s issue', '%s issues', $count, 'style-variation-switcher' ), number_format_i18n( $count ) ) : __( 'no issues', 'style-variation-switcher' )
+			sprintf( _n( '%s file', '%s files', $checks['checked'], 'style-variation-switcher' ), number_format_i18n( $checks['checked'] ) ),
 		);
+		$checks = isset( $checks['checks'] ) ? (int) $checks['checks'] : 0;
+		if ( $checks ) {
+			/* translators: %s: Number of checks. */
+			$parts[] = sprintf( _n( '%s check', '%s checks', $checks, 'style-variation-switcher' ), number_format_i18n( $checks ) );
+		}
+		/* translators: %s: Number of issues. */
+		$parts[] = $count ? sprintf( _n( '%s issue', '%s issues', $count, 'style-variation-switcher' ), number_format_i18n( $count ) ) : __( 'no issues', 'style-variation-switcher' );
+		/* translators: Separates the parts of a summary like "18 files · 347 checks · no issues". */
+		return implode( _x( ' · ', 'summary separator', 'style-variation-switcher' ), $parts );
 	}
 
 	/**
