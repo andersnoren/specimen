@@ -504,6 +504,23 @@
 	cursor: default;
 }
 
+/* The developer tools, under a small heading like the group names. */
+.svs__menu-group {
+	display: flex;
+	flex-direction: column;
+}
+
+.svs__menu-label {
+	color: var(--svs-text-weak);
+	display: flex;
+	align-items: center;
+	font-size: var(--svs-font-xs);
+	font-weight: var(--svs-weight-emphasis);
+	min-height: calc(28 * var(--svs-u));
+	padding: 0 calc(12 * var(--svs-u));
+	text-transform: uppercase;
+}
+
 .svs__menu-separator {
 	background: var(--svs-border);
 	display: block;

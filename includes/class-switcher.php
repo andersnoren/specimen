@@ -23,6 +23,126 @@ final class Switcher {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue' ) );
 		add_action( 'wp_footer', array( __CLASS__, 'render' ) );
 		add_action( 'admin_bar_menu', array( __CLASS__, 'add_admin_bar_item' ), 81 );
+		add_action( 'template_redirect', array( __CLASS__, 'print_theme_json' ) );
+	}
+
+	/**
+	 * Whether the ⋮ menu has the developer tools: for users who can edit the theme's styles, on local and development
+	 * sites, since the links contain the theme's full path on the server.
+	 *
+	 * @return bool
+	 */
+	public static function shows_developer_tools() {
+		$show = current_user_can( 'edit_theme_options' ) && in_array( wp_get_environment_type(), array( 'local', 'development' ), true );
+
+		/**
+		 * Filters whether the switcher's ⋮ menu has the developer tools: links that open the theme's JSON files
+		 * in a code editor, and the merged theme.json data for the current choice. On by default for users who
+		 * can edit theme options, on local and development sites (wp_get_environment_type()).
+		 *
+		 * @param bool $show Whether to show them.
+		 */
+		return (bool) apply_filters( 'style_variation_switcher_show_developer_tools', $show );
+	}
+
+	/**
+	 * The developer tools' links: the theme's theme.json and the file of each picked variation, opening in a code
+	 * editor, then the merged theme.json data.
+	 *
+	 * @return array[] Links, each with "label", "url", "protocols" (allowed URL schemes) and "new_tab".
+	 */
+	private static function get_developer_links() {
+		$links = array();
+		$files = array();
+		foreach ( array( get_stylesheet_directory(), get_template_directory() ) as $directory ) {
+			if ( file_exists( $directory . '/theme.json' ) ) {
+				$files[] = $directory . '/theme.json';
+				break;
+			}
+		}
+		$variations = Variations::get();
+		foreach ( Selection::get() as $group => $slug ) {
+			if ( $slug && ! empty( $variations[ $group ][ $slug ]['file'] ) ) {
+				$files[] = $variations[ $group ][ $slug ]['file'];
+			}
+		}
+		foreach ( array_unique( $files ) as $file ) {
+			$links[] = self::get_file_link( $file );
+		}
+
+		$query = array( 'svs-theme-json' => wp_create_nonce( 'svs-theme-json' ) );
+		// A choice in the address applies to that page view only, so keep it.
+		$url     = Selection::has_query_var() ? Selection::get_url( Selection::get() ) : home_url( '/' );
+		$links[] = array(
+			'label'     => __( 'View merged JSON', 'style-variation-switcher' ),
+			'url'       => add_query_arg( $query, $url ),
+			'protocols' => null,
+			'new_tab'   => true,
+		);
+		return $links;
+	}
+
+	/**
+	 * A link that opens a theme file in a code editor, or shows it in the browser when there's no editor link.
+	 *
+	 * @param string $file The file's full path.
+	 * @return array A link, with "label", "url", "protocols" and "new_tab".
+	 */
+	private static function get_file_link( $file ) {
+		$file = wp_normalize_path( $file );
+		// The path in the theme's folder, with the parent theme's folder name when it's the parent's file.
+		$theme_root = wp_normalize_path( get_theme_root() ) . '/';
+		$relative   = str_replace( array( wp_normalize_path( get_stylesheet_directory() ) . '/', $theme_root ), '', $file );
+
+		// Encoded per segment, keeping the drive letter's colon on Windows.
+		$encoded = str_replace( '%3A', ':', implode( '/', array_map( 'rawurlencode', explode( '/', ltrim( $file, '/' ) ) ) ) );
+
+		/**
+		 * Filters the link that opens a theme file in a code editor, from the developer tools in the ⋮ menu. The
+		 * default opens it in Visual Studio Code. Return a link for another editor, like
+		 * "cursor://file/{path}" or "phpstorm://open?file={path}", or change the path when the site runs in a
+		 * container. Return an empty string to show the file in the browser instead.
+		 *
+		 * @param string $url  The link. Default "vscode://file/" followed by the path.
+		 * @param string $file The file's full path on the server.
+		 */
+		$url = (string) apply_filters( 'style_variation_switcher_editor_url', 'vscode://file/' . $encoded, $file );
+
+		if ( '' === $url ) {
+			return array(
+				/* translators: %s: A file's path in the theme, like "styles/dark.json". */
+				'label'     => sprintf( __( 'View %s', 'style-variation-switcher' ), $relative ),
+				'url'       => str_replace( $theme_root, trailingslashit( get_theme_root_uri() ), $file ),
+				'protocols' => null,
+				'new_tab'   => true,
+			);
+		}
+		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
+		return array(
+			/* translators: %s: A file's path in the theme, like "styles/dark.json". */
+			'label'     => sprintf( __( 'Open %s', 'style-variation-switcher' ), $relative ),
+			'url'       => $url,
+			'protocols' => $scheme ? array( $scheme ) : null,
+			'new_tab'   => false,
+		);
+	}
+
+	/**
+	 * The merged theme.json data for the current choice, as JSON, for the developer tools' "View merged JSON":
+	 * WordPress's defaults, the theme's data with the picked variations, and the user's changes from the Site Editor.
+	 */
+	public static function print_theme_json() {
+		if ( ! isset( $_GET['svs-theme-json'] ) || ! self::is_shown() || ! self::shows_developer_tools() ) {
+			return;
+		}
+		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['svs-theme-json'] ) ), 'svs-theme-json' ) ) {
+			wp_die( esc_html__( 'The link has expired. Reload the page and try again.', 'style-variation-switcher' ), 403 );
+		}
+		nocache_headers();
+		header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
+		header( 'X-Robots-Tag: noindex' );
+		echo wp_json_encode( \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		exit;
 	}
 
 	/**
@@ -274,7 +394,9 @@ final class Switcher {
 			)
 		);
 
-		if ( ! $links ) {
+		$developer_links = self::shows_developer_tools() ? self::get_developer_links() : array();
+
+		if ( ! $links && ! $developer_links ) {
 			?>
 			<button type="button" class="svs__reset"<?php echo $has_selection ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
 			<?php
@@ -289,6 +411,17 @@ final class Switcher {
 				<?php foreach ( $links as $link ) : ?>
 					<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['label'] ); ?></a>
 				<?php endforeach; ?>
+				<?php if ( $developer_links ) : ?>
+					<?php if ( $links ) : ?>
+						<span class="svs__menu-separator" role="separator"></span>
+					<?php endif; ?>
+					<div class="svs__menu-group" role="group" aria-labelledby="svs-menu-developer">
+						<span id="svs-menu-developer" class="svs__menu-label"><?php esc_html_e( 'Developer', 'style-variation-switcher' ); ?></span>
+						<?php foreach ( $developer_links as $link ) : ?>
+							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'], $link['protocols'] ); ?>"<?php echo $link['new_tab'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $link['label'] ); ?></a>
+						<?php endforeach; ?>
+					</div>
+				<?php endif; ?>
 				<span class="svs__menu-separator" role="separator"></span>
 				<button type="button" class="svs__menu-item svs__reset" role="menuitem" tabindex="-1"<?php echo $has_selection ? '' : ' aria-disabled="true"'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
 			</div>

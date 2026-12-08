@@ -66,7 +66,13 @@ final class Variations {
 		// are read before the theme data, their styles inside the presets are sanitized away.
 		wp_register_block_style_variations_from_theme_json_partials( \WP_Theme_JSON_Resolver::get_style_variations( 'block' ) );
 
-		foreach ( \WP_Theme_JSON_Resolver::get_style_variations() as $variation ) {
+		// The file each variation came from, for the developer tools. WordPress doesn't keep it, so the files are
+		// listed the way it lists them; if the counts differ, no files are given.
+		$list  = \WP_Theme_JSON_Resolver::get_style_variations();
+		$files = self::get_variation_files();
+		$files = count( $files ) === count( $list ) ? $files : array();
+
+		foreach ( $list as $index => $variation ) {
 			$title = isset( $variation['title'] ) ? $variation['title'] : '';
 			$data  = self::unwrap_origins( $variation );
 			unset( $data['title'], $data['description'], $data['slug'] );
@@ -87,6 +93,7 @@ final class Variations {
 			self::$variations[ $group ][ $slug ] = array(
 				'title' => $title,
 				'data'  => $data,
+				'file'  => isset( $files[ $index ] ) ? $files[ $index ] : '',
 			);
 		}
 		self::$reading = false;
@@ -96,7 +103,7 @@ final class Variations {
 		 * variation left out can't be picked, in the switcher or through a page address.
 		 *
 		 * @param array  $variations Variations by group ("style", "color" and "typography"), each keyed by slug, with
-		 *                           "title" and "data" (its theme.json data).
+		 *                           "title", "data" (its theme.json data) and "file" (its full path, or empty).
 		 * @param string $stylesheet The active theme's stylesheet.
 		 */
 		$filtered         = apply_filters( 'style_variation_switcher_variations', self::$variations, get_stylesheet() );
@@ -112,6 +119,44 @@ final class Variations {
 			}
 		}
 		return self::$variations;
+	}
+
+	/**
+	 * The theme's style variation files, in the order WordPress reads them (WP_Theme_JSON_Resolver::
+	 * get_style_variations()): the child theme's and the parent's styles folders, a child's file replacing the
+	 * parent's of the same name, sorted by path, without block style partials and files that don't parse.
+	 *
+	 * @return string[] Full paths.
+	 */
+	private static function get_variation_files() {
+		$folders = array_unique( array( get_stylesheet_directory() . '/styles', get_template_directory() . '/styles' ) );
+		$files   = array();
+		$names   = array();
+		foreach ( $folders as $folder ) {
+			if ( ! is_dir( $folder ) ) {
+				continue;
+			}
+			$iterator = new \RecursiveIteratorIterator( new \RecursiveDirectoryIterator( $folder ) );
+			$found    = array();
+			foreach ( new \RegexIterator( $iterator, '/^.+\.json$/i', \RecursiveRegexIterator::GET_MATCH ) as $path => $match ) {
+				if ( ! isset( $names[ basename( $path ) ] ) ) {
+					$found[ $path ] = true;
+				}
+			}
+			foreach ( array_keys( $found ) as $path ) {
+				$names[ basename( $path ) ] = true;
+			}
+			$files += $found;
+		}
+		ksort( $files );
+		$list = array();
+		foreach ( array_keys( $files ) as $path ) {
+			$decoded = wp_json_file_decode( $path, array( 'associative' => true ) );
+			if ( is_array( $decoded ) && ! isset( $decoded['blockTypes'] ) ) {
+				$list[] = $path;
+			}
+		}
+		return $list;
 	}
 
 	/**
