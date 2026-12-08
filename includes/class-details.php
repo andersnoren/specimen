@@ -213,7 +213,12 @@ final class Details {
 	 * @return array[] Each with "label", "fg" and "bg".
 	 */
 	private static function get_pairs( $styles, $background ) {
-		$text     = self::get( $styles, array( 'color', 'text' ) );
+		// "inherit", "currentColor" and the like aren't colors of their own: such a color is the one it inherits.
+		$color    = function ( $path ) use ( $styles ) {
+			$value = self::get( $styles, $path );
+			return is_string( $value ) && in_array( strtolower( trim( $value ) ), array( 'inherit', 'currentcolor', 'unset', 'initial', 'revert', 'revert-layer' ), true ) ? '' : $value;
+		};
+		$text     = $color( array( 'color', 'text' ) );
 		$nodes    = array(
 			array( __( 'Text', 'style-variation-switcher' ), array() ),
 			array( __( 'Links', 'style-variation-switcher' ), array( 'elements', 'link' ) ),
@@ -245,14 +250,14 @@ final class Details {
 			list( $label, $path ) = $node;
 			// A hover state inherits from its element or block, which inherits from the page.
 			$parent = ':hover' === end( $path ) ? array_slice( $path, 0, -1 ) : array();
-			$fg     = self::get( $styles, array_merge( $path, array( 'color', 'text' ) ) );
-			$bg     = self::get( $styles, array_merge( $path, array( 'color', 'background' ) ) );
+			$fg     = $color( array_merge( $path, array( 'color', 'text' ) ) );
+			$bg     = $color( array_merge( $path, array( 'color', 'background' ) ) );
 			if ( ! $fg && ! $bg ) {
 				continue;
 			}
-			$fg  = $fg ? $fg : ( $parent ? self::get( $styles, array_merge( $parent, array( 'color', 'text' ) ) ) : '' );
+			$fg  = $fg ? $fg : ( $parent ? $color( array_merge( $parent, array( 'color', 'text' ) ) ) : '' );
 			$fg  = $fg ? $fg : $text;
-			$bg  = $bg ? $bg : ( $parent ? self::get( $styles, array_merge( $parent, array( 'color', 'background' ) ) ) : '' );
+			$bg  = $bg ? $bg : ( $parent ? $color( array_merge( $parent, array( 'color', 'background' ) ) ) : '' );
 			$bg  = $bg ? $bg : $background;
 			$key = strtolower( $fg . '|' . $bg );
 			if ( ! $fg || isset( $pairs[ $key ] ) ) {
