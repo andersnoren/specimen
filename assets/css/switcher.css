@@ -830,6 +830,8 @@
 /* Values copy on click: monospace, with a copy icon and a hover like a link's. */
 .svs__copy-value {
 	align-items: center;
+	/* As wide as its text, so the icon sits right after it. */
+	align-self: flex-start;
 	color: var(--svs-text-weak);
 	cursor: copy;
 	display: inline-flex;
