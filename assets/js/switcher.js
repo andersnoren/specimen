@@ -6,6 +6,20 @@
 	}
 	const toggle = root.querySelector( '.svs__toggle' );
 	const panel = root.querySelector( '.svs__panel' );
+
+	/*
+	 * A row of tiles scrolled sideways so its current preset is in the middle, where the row scrolls (on phones, and
+	 * in the details view). Only the row moves, never the panel or the page.
+	 */
+	function centerPicked( row ) {
+		const picked = row.querySelector( '.svs__tile[aria-pressed="true"]' );
+		if ( ! picked || row.scrollWidth <= row.clientWidth ) {
+			return;
+		}
+		const rowRect = row.getBoundingClientRect();
+		const tileRect = picked.getBoundingClientRect();
+		row.scrollLeft += tileRect.left + tileRect.width / 2 - ( rowRect.left + rowRect.width / 2 );
+	}
 	const status = root.querySelector( '.svs__status' );
 	const selection = Object.assign( {}, config.selection );
 
@@ -227,6 +241,10 @@
 			adminBarItem.parentElement.classList.toggle( 'hover', open );
 		}
 		root.classList.toggle( 'is-open', open );
+		// The current presets in view in rows that scroll, once the panel is laid out.
+		if ( open ) {
+			requestAnimationFrame( () => panel.querySelectorAll( '.svs__body .svs__grid' ).forEach( centerPicked ) );
+		}
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
 		} catch ( e ) {}
@@ -641,15 +659,14 @@
 			}
 			opening.querySelector( '.svs__details-body' ).scrollTop = 0;
 			// The current preset in view in the row of tiles.
-			const picked = opening.querySelector( '.svs__grid--row .svs__tile[aria-pressed="true"]' );
-			if ( picked ) {
-				picked.scrollIntoView( { block: 'nearest', inline: 'center' } );
-			}
+			centerPicked( opening.querySelector( '.svs__grid--row' ) );
 			if ( moveFocus ) {
 				opening.querySelector( '.svs__details-back' ).focus();
 			}
 		} else {
 			body.hidden = false;
+			// Hidden behind a details view when the panel opened, the rows weren't scrolled yet.
+			body.querySelectorAll( '.svs__grid' ).forEach( centerPicked );
 		}
 		detailsOpen = opening;
 		rememberDetails( opening ? group : null );
