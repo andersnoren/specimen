@@ -880,7 +880,12 @@
 	display: flex;
 	flex-shrink: 0;
 	gap: calc(8 * var(--svs-u));
+	overflow-x: auto; /* Scrolls sideways when the buttons don't fit, like on phones. */
 	padding: calc(12 * var(--svs-u)) calc(24 * var(--svs-u));
+}
+
+.svs__viewer-footer > * {
+	flex-shrink: 0;
 }
 
 /* Copy at the end, also when it's the only button. */
