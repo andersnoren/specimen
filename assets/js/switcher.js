@@ -494,4 +494,117 @@
 		tile.addEventListener( 'blur', hideTooltip );
 	} );
 	panel.querySelector( '.svs__body' ).addEventListener( 'scroll', hideTooltip, { passive: true } );
+
+	/*
+	 * The JSON viewer of the developer tools: a dialog that loads a JSON (theme.json, a picked preset's file, or the
+	 * merged data) and highlights it, with buttons to copy it and to open the file in a code editor.
+	 */
+	const viewer = root.querySelector( '.svs__viewer' );
+	if ( viewer && 'function' === typeof viewer.showModal ) {
+		const code = viewer.querySelector( 'code' );
+		const viewerStatus = viewer.querySelector( '.svs__viewer-status' );
+		const editorButton = viewer.querySelector( '.svs__viewer-editor' );
+		let json = '';
+		let request = 0;
+
+		// Keys, strings, numbers and true, false and null, as spans; everything else stays text.
+		const highlight = ( text ) => {
+			const fragment = document.createDocumentFragment();
+			const pattern = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g;
+			let last = 0;
+			let match;
+			const add = ( value, type ) => {
+				const span = document.createElement( 'span' );
+				span.className = 'svs__json-' + type;
+				span.textContent = value;
+				fragment.append( span );
+			};
+			while ( ( match = pattern.exec( text ) ) ) {
+				fragment.append( text.slice( last, match.index ) );
+				if ( match[ 1 ] && match[ 2 ] ) {
+					add( match[ 1 ], 'key' );
+					fragment.append( match[ 2 ] );
+				} else if ( match[ 1 ] ) {
+					add( match[ 1 ], 'string' );
+				} else {
+					add( match[ 0 ], match[ 3 ] ? 'literal' : 'number' );
+				}
+				last = pattern.lastIndex;
+			}
+			fragment.append( text.slice( last ) );
+			return fragment;
+		};
+
+		const openViewer = ( item ) => {
+			const current = ++request;
+			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
+			viewer.querySelector( '.svs__viewer-path' ).textContent = item.dataset.path;
+			editorButton.hidden = ! item.dataset.editorUrl;
+			editorButton.textContent = item.dataset.editorLabel;
+			editorButton.setAttribute( 'href', item.dataset.editorUrl || '#' );
+			json = '';
+			code.textContent = config.i18n.jsonLoading;
+			viewerStatus.textContent = '';
+			viewer.showModal();
+			viewer.querySelector( '.svs__viewer-code' ).scrollTop = 0;
+			fetch( item.href, { credentials: 'same-origin' } )
+				.then( ( response ) => ( response.ok ? response.text() : Promise.reject() ) )
+				.then( ( text ) => {
+					if ( current === request ) {
+						json = text;
+						code.replaceChildren( highlight( text ) );
+					}
+				} )
+				.catch( () => {
+					if ( current === request ) {
+						code.textContent = config.i18n.jsonError;
+					}
+				} );
+		};
+
+		menu.addEventListener( 'click', ( event ) => {
+			const item = event.target.closest( '[data-svs-json]' );
+			if ( item ) {
+				event.preventDefault();
+				openViewer( item );
+			}
+		} );
+
+		viewer.addEventListener( 'click', ( event ) => {
+			// The close buttons, and a click on the backdrop (the dialog itself, outside its content).
+			if ( event.target.closest( '[data-svs-viewer-close]' ) || event.target === viewer ) {
+				viewer.close();
+			}
+		} );
+
+		// Escape closes the viewer, not the panel behind it.
+		viewer.addEventListener( 'keydown', ( event ) => {
+			if ( 'Escape' === event.key ) {
+				event.stopPropagation();
+			}
+		} );
+
+		// Back to the menu's button, since the menu item that opened the viewer is hidden.
+		viewer.addEventListener( 'close', () => {
+			request++;
+			moreToggle.focus();
+		} );
+
+		viewer.querySelector( '.svs__viewer-copy' ).addEventListener( 'click', () => {
+			if ( ! json ) {
+				return;
+			}
+			if ( ! navigator.clipboard ) {
+				window.getSelection().selectAllChildren( code );
+				return;
+			}
+			navigator.clipboard.writeText( json ).then(
+				() => {
+					viewerStatus.textContent = config.i18n.copied;
+				},
+				// Without access to the clipboard, select the JSON to copy by hand.
+				() => window.getSelection().selectAllChildren( code )
+			);
+		} );
+	}
 } )();

@@ -46,115 +46,200 @@ final class Switcher {
 	}
 
 	/**
-	 * The developer tools' links: the theme's theme.json and the file of each picked variation, opening in a code
-	 * editor, then the merged theme.json data.
+	 * The developer tools' items: theme.json, the file of each picked variation, and the merged theme.json data.
+	 * Each opens in the JSON viewer, with its data from print_theme_json(); its address also works on its own.
 	 *
-	 * @return array[] Links, each with "label", "title" (a tooltip), "url", "protocols" (allowed URL schemes) and
-	 *                 "new_tab".
+	 * @return array[] Items, each with "kind", "label", "url", "title" (the viewer's title), "path" (the file's
+	 *                 path in the theme, or a description), "editor_label" and "editor_url".
 	 */
-	private static function get_developer_links() {
-		$links = array();
+	private static function get_developer_items() {
+		$items      = array();
+		$files      = self::get_developer_files();
+		$names      = array(
+			'theme'      => __( 'View theme.json', 'style-variation-switcher' ),
+			'style'      => __( 'View style JSON', 'style-variation-switcher' ),
+			'color'      => __( 'View color JSON', 'style-variation-switcher' ),
+			'typography' => __( 'View typography JSON', 'style-variation-switcher' ),
+		);
+		$variations = Variations::get();
+		$selection  = Selection::get();
+		foreach ( $files as $kind => $file ) {
+			$editor  = self::get_editor( $file );
+			$items[] = array(
+				'kind'         => $kind,
+				'label'        => $names[ $kind ],
+				'url'          => self::get_json_url( $kind ),
+				'title'        => 'theme' === $kind ? wp_get_theme()->display( 'Name', false ) : $variations[ $kind ][ $selection[ $kind ] ]['title'],
+				'path'         => self::get_theme_path( $file ),
+				/* translators: %s: A code editor's name, like "Visual Studio Code". */
+				'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'style-variation-switcher' ), $editor['name'] ) : '',
+				'editor_url'   => $editor['url'],
+			);
+		}
+		$items[] = array(
+			'kind'         => 'merged',
+			'label'        => __( 'View merged JSON', 'style-variation-switcher' ),
+			'url'          => self::get_json_url( 'merged' ),
+			'title'        => __( 'Merged JSON', 'style-variation-switcher' ),
+			'path'         => __( 'WordPress’s defaults, the theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
+			'editor_label' => '',
+			'editor_url'   => '',
+		);
+		return $items;
+	}
+
+	/**
+	 * The files the developer tools show: the theme's theme.json (the child theme's, else the parent's) and the file
+	 * of each picked variation.
+	 *
+	 * @return string[] Full paths, keyed by "theme" or the variation's group.
+	 */
+	private static function get_developer_files() {
+		$files = array();
 		foreach ( array( get_stylesheet_directory(), get_template_directory() ) as $directory ) {
 			if ( file_exists( $directory . '/theme.json' ) ) {
-				$links[] = self::get_file_link( $directory . '/theme.json', 'theme' );
+				$files['theme'] = $directory . '/theme.json';
 				break;
 			}
 		}
 		$variations = Variations::get();
 		foreach ( Selection::get() as $group => $slug ) {
 			if ( $slug && ! empty( $variations[ $group ][ $slug ]['file'] ) ) {
-				$links[] = self::get_file_link( $variations[ $group ][ $slug ]['file'], $group );
+				$files[ $group ] = $variations[ $group ][ $slug ]['file'];
 			}
 		}
-
-		$query = array( 'svs-theme-json' => wp_create_nonce( 'svs-theme-json' ) );
-		// A choice in the address applies to that page view only, so keep it.
-		$url     = Selection::has_query_var() ? Selection::get_url( Selection::get() ) : home_url( '/' );
-		$links[] = array(
-			'label'     => __( 'View merged JSON', 'style-variation-switcher' ),
-			'title'     => '',
-			'url'       => add_query_arg( $query, $url ),
-			'protocols' => null,
-			'new_tab'   => true,
-		);
-		return $links;
+		return $files;
 	}
 
 	/**
-	 * A link that opens a theme file in a code editor, or shows it in the browser when there's no editor link. The
-	 * file's path in the theme is the link's tooltip.
+	 * The address of a developer tools' JSON, for this page's choice.
+	 *
+	 * @param string $kind "theme", a variation's group, or "merged".
+	 * @return string
+	 */
+	private static function get_json_url( $kind ) {
+		// A choice in the address applies to that page view only, so keep it.
+		$url = Selection::has_query_var() ? Selection::get_url( Selection::get() ) : home_url( '/' );
+		return add_query_arg(
+			array(
+				'svs-json'       => $kind,
+				'svs-json-nonce' => wp_create_nonce( 'svs-json' ),
+			),
+			$url
+		);
+	}
+
+	/**
+	 * A file's path in the theme's folder, with the parent theme's folder name when it's the parent's file.
 	 *
 	 * @param string $file The file's full path.
-	 * @param string $kind "theme" for theme.json, or the variation's group.
-	 * @return array A link, with "label", "title", "url", "protocols" and "new_tab".
+	 * @return string
 	 */
-	private static function get_file_link( $file, $kind ) {
+	private static function get_theme_path( $file ) {
 		$file = wp_normalize_path( $file );
-		// The path in the theme's folder, with the parent theme's folder name when it's the parent's file.
-		$theme_root = wp_normalize_path( get_theme_root() ) . '/';
-		$relative   = str_replace( array( wp_normalize_path( get_stylesheet_directory() ) . '/', $theme_root ), '', $file );
+		return str_replace( array( wp_normalize_path( get_stylesheet_directory() ) . '/', wp_normalize_path( get_theme_root() ) . '/' ), '', $file );
+	}
 
+	/**
+	 * The code editor the JSON viewer opens files in.
+	 *
+	 * @param string $file The file's full path.
+	 * @return array The editor's "name" and "url", empty when there's none.
+	 */
+	private static function get_editor( $file ) {
+		$file = wp_normalize_path( $file );
 		// Encoded per segment, keeping the drive letter's colon on Windows.
 		$encoded = str_replace( '%3A', ':', implode( '/', array_map( 'rawurlencode', explode( '/', ltrim( $file, '/' ) ) ) ) );
 
 		/**
-		 * Filters the link that opens a theme file in a code editor, from the developer tools in the ⋮ menu. The
-		 * default opens it in Visual Studio Code. Return a link for another editor, like
-		 * "cursor://file/{path}" or "phpstorm://open?file={path}", or change the path when the site runs in a
-		 * container. Return an empty string to show the file in the browser instead.
+		 * Filters the code editor that the switcher's JSON viewer opens theme files in (on local and development
+		 * sites). Return another editor's name and link, like array( 'name' => 'Cursor', 'url' =>
+		 * 'cursor://file/' . $path ) or 'phpstorm://open?file=' for PhpStorm, or change the path when the site runs
+		 * in a container. An empty "url" hides the button.
 		 *
-		 * @param string $url  The link. Default "vscode://file/" followed by the path.
-		 * @param string $file The file's full path on the server.
+		 * @param array  $editor {
+		 *     The editor.
+		 *
+		 *     @type string $name The editor's name, for the button. Default "Visual Studio Code".
+		 *     @type string $url  The link that opens the file. Default "vscode://file/" followed by the path.
+		 * }
+		 * @param string $file   The file's full path on the server.
 		 */
-		$url = (string) apply_filters( 'style_variation_switcher_editor_url', 'vscode://file/' . $encoded, $file );
-
-		$open = array(
-			'theme'      => __( 'Open theme.json', 'style-variation-switcher' ),
-			'style'      => __( 'Open style JSON', 'style-variation-switcher' ),
-			'color'      => __( 'Open color JSON', 'style-variation-switcher' ),
-			'typography' => __( 'Open typography JSON', 'style-variation-switcher' ),
+		$editor = apply_filters(
+			'style_variation_switcher_editor',
+			array(
+				'name' => 'Visual Studio Code',
+				'url'  => 'vscode://file/' . $encoded,
+			),
+			$file
 		);
-		$view = array(
-			'theme'      => __( 'View theme.json', 'style-variation-switcher' ),
-			'style'      => __( 'View style JSON', 'style-variation-switcher' ),
-			'color'      => __( 'View color JSON', 'style-variation-switcher' ),
-			'typography' => __( 'View typography JSON', 'style-variation-switcher' ),
-		);
-
-		if ( '' === $url ) {
+		$name   = is_array( $editor ) && isset( $editor['name'] ) ? (string) $editor['name'] : '';
+		$url    = is_array( $editor ) && isset( $editor['url'] ) ? (string) $editor['url'] : '';
+		if ( '' === $name || '' === $url ) {
 			return array(
-				'label'     => $view[ $kind ],
-				'title'     => $relative,
-				'url'       => str_replace( $theme_root, trailingslashit( get_theme_root_uri() ), $file ),
-				'protocols' => null,
-				'new_tab'   => true,
+				'name' => '',
+				'url'  => '',
 			);
 		}
+		// The editor's own scheme is allowed, like vscode:.
 		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
 		return array(
-			'label'     => $open[ $kind ],
-			'title'     => $relative,
-			'url'       => $url,
-			'protocols' => $scheme ? array( $scheme ) : null,
-			'new_tab'   => false,
+			'name' => $name,
+			'url'  => esc_url_raw( $url, $scheme ? array( $scheme ) : null ),
 		);
 	}
 
 	/**
-	 * The merged theme.json data for the current choice, as JSON, for the developer tools' "View merged JSON":
-	 * WordPress's defaults, the theme's data with the picked variations, and the user's changes from the Site Editor.
+	 * The JSON viewer for the developer tools: a dialog with the JSON, highlighted by the panel's script.
+	 */
+	private static function the_viewer() {
+		?>
+		<dialog class="svs__viewer" aria-labelledby="svs-viewer-title" aria-describedby="svs-viewer-path">
+			<span class="svs__viewer-header">
+				<span class="svs__viewer-heading">
+					<span id="svs-viewer-title" class="svs__viewer-title"></span>
+					<span id="svs-viewer-path" class="svs__viewer-path"></span>
+				</span>
+				<button type="button" class="svs__viewer-x" data-svs-viewer-close aria-label="<?php esc_attr_e( 'Close', 'style-variation-switcher' ); ?>">
+					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
+			</span>
+			<pre class="svs__viewer-code" tabindex="0"><code></code></pre>
+			<span class="svs__viewer-footer">
+				<span class="svs__viewer-status" role="status"></span>
+				<button type="button" class="svs__viewer-button svs__viewer-copy"><?php esc_html_e( 'Copy', 'style-variation-switcher' ); ?></button>
+				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
+				<button type="button" class="svs__viewer-button is-primary" data-svs-viewer-close><?php esc_html_e( 'Close', 'style-variation-switcher' ); ?></button>
+			</span>
+		</dialog>
+		<?php
+	}
+
+	/**
+	 * A developer tools' JSON, for the JSON viewer: a theme file as it's written, or the merged theme.json data for the
+	 * current choice (WordPress's defaults, the theme's data with the picked variations, and the user's changes from
+	 * the Site Editor), pretty-printed. Only the theme's theme.json and the picked variations' files can be read.
 	 */
 	public static function print_theme_json() {
-		if ( ! isset( $_GET['svs-theme-json'] ) || ! self::is_shown() || ! self::shows_developer_tools() ) {
+		if ( ! isset( $_GET['svs-json'], $_GET['svs-json-nonce'] ) || ! self::is_shown() || ! self::shows_developer_tools() ) {
 			return;
 		}
-		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['svs-theme-json'] ) ), 'svs-theme-json' ) ) {
-			wp_die( esc_html__( 'The link has expired. Reload the page and try again.', 'style-variation-switcher' ), 403 );
+		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['svs-json-nonce'] ) ), 'svs-json' ) ) {
+			wp_die( esc_html__( 'The link has expired. Reload the page and try again.', 'style-variation-switcher' ), '', 403 );
+		}
+		$kind  = sanitize_key( wp_unslash( $_GET['svs-json'] ) );
+		$files = self::get_developer_files();
+		if ( 'merged' === $kind ) {
+			$json = wp_json_encode( \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		} elseif ( isset( $files[ $kind ] ) && is_readable( $files[ $kind ] ) ) {
+			$json = file_get_contents( $files[ $kind ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
+		} else {
+			wp_die( esc_html__( 'There’s no such file for the current choice.', 'style-variation-switcher' ), '', 404 );
 		}
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
 		header( 'X-Robots-Tag: noindex' );
-		echo wp_json_encode( \WP_Theme_JSON_Resolver::get_merged_data()->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON, sent as application/json.
 		exit;
 	}
 
@@ -247,7 +332,10 @@ final class Switcher {
 					'selection'  => Selection::get(),
 					'variations' => array_map( 'array_keys', Variations::get() ),
 					'i18n'       => array(
-						'loading' => __( 'Loading the styles…', 'style-variation-switcher' ),
+						'loading'     => __( 'Loading the styles…', 'style-variation-switcher' ),
+						'jsonLoading' => __( 'Loading…', 'style-variation-switcher' ),
+						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'style-variation-switcher' ),
+						'copied'      => __( 'Copied.', 'style-variation-switcher' ),
 					),
 				)
 			) . ';',
@@ -407,9 +495,9 @@ final class Switcher {
 			)
 		);
 
-		$developer_links = self::shows_developer_tools() ? self::get_developer_links() : array();
+		$developer_items = self::shows_developer_tools() ? self::get_developer_items() : array();
 
-		if ( ! $links && ! $developer_links ) {
+		if ( ! $links && ! $developer_items ) {
 			?>
 			<button type="button" class="svs__reset"<?php echo $has_selection ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
 			<?php
@@ -424,14 +512,14 @@ final class Switcher {
 				<?php foreach ( $links as $link ) : ?>
 					<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['label'] ); ?></a>
 				<?php endforeach; ?>
-				<?php if ( $developer_links ) : ?>
+				<?php if ( $developer_items ) : ?>
 					<?php if ( $links ) : ?>
 						<span class="svs__menu-separator" role="separator"></span>
 					<?php endif; ?>
 					<div class="svs__menu-group" role="group" aria-labelledby="svs-menu-developer">
 						<span id="svs-menu-developer" class="svs__menu-label"><?php esc_html_e( 'Developer', 'style-variation-switcher' ); ?></span>
-						<?php foreach ( $developer_links as $link ) : ?>
-							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'], $link['protocols'] ); ?>"<?php echo $link['title'] ? ' title="' . esc_attr( $link['title'] ) . '"' : ''; ?><?php echo $link['new_tab'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $link['label'] ); ?></a>
+						<?php foreach ( $developer_items as $item ) : ?>
+							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-svs-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>"><?php echo esc_html( $item['label'] ); ?></a>
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
@@ -609,6 +697,9 @@ final class Switcher {
 				</span>
 			</button>
 			<span class="svs__tooltip" aria-hidden="true" hidden></span>
+			<?php if ( self::shows_developer_tools() ) : ?>
+				<?php self::the_viewer(); ?>
+			<?php endif; ?>
 		</div>
 		<?php
 	}
