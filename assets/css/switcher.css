@@ -432,24 +432,6 @@
 	font-weight: var(--svs-weight-emphasis);
 }
 
-/*
- * Reset styles, as a button of its own when it's the only action: a text button like the editor's tertiary
- * buttons, 32px tall with a light tint of the accent color on hover. Its edge, not its text, lines up with the
- * panel's content, so the hover background does.
- */
-.svs__reset {
-	align-items: center;
-	border-radius: var(--svs-radius-sm);
-	color: var(--svs-accent);
-	display: inline-flex;
-	height: calc(32 * var(--svs-u));
-	padding: 0 calc(8 * var(--svs-u));
-}
-
-.svs__reset:hover {
-	background: var(--svs-tint);
-}
-
 /* The ⋮ menu, like the Site Editor's: an icon button that opens a small popover with the actions. */
 .svs__more {
 	position: relative;
@@ -532,6 +514,16 @@
 	min-height: calc(28 * var(--svs-u));
 	padding: 0 calc(12 * var(--svs-u));
 	text-transform: uppercase;
+}
+
+/* For screen readers: "Link copied". */
+.svs__menu .svs__menu-status {
+	clip-path: inset(50%);
+	height: 1px;
+	overflow: hidden;
+	position: absolute;
+	white-space: nowrap;
+	width: 1px;
 }
 
 .svs__menu-separator {
@@ -751,7 +743,6 @@
 }
 
 .svs.is-busy .svs__body,
-.svs.is-busy .svs__reset,
 .svs.is-busy .svs__more {
 	opacity: 0.5;
 	pointer-events: none;

@@ -358,10 +358,62 @@
 		} );
 	} );
 
+	/*
+	 * Copy link: this page's address with the current choice in it, built here so it works on cached pages. It
+	 * reads "Link copied" for a moment (also for screen readers), then the menu closes.
+	 */
+	const copyLink = panel.querySelector( '.svs__copy-link' );
+	if ( copyLink ) {
+		const copyLabel = copyLink.querySelector( 'span' );
+		const copyStatus = panel.querySelector( '.svs__menu-status' );
+		const label = copyLabel.textContent;
+		let closing = null;
+
+		const copyText = ( text ) => {
+			if ( navigator.clipboard && window.isSecureContext ) {
+				return navigator.clipboard.writeText( text );
+			}
+			// Without the Clipboard API (like on http:// sites other than localhost), the older way.
+			const field = document.createElement( 'textarea' );
+			field.value = text;
+			field.setAttribute( 'readonly', '' );
+			field.style.position = 'fixed';
+			field.style.opacity = '0';
+			document.body.append( field );
+			field.select();
+			const copied = document.execCommand( 'copy' );
+			field.remove();
+			return copied ? Promise.resolve() : Promise.reject();
+		};
+
+		copyLink.addEventListener( 'click', () => {
+			if ( 'true' === copyLink.getAttribute( 'aria-disabled' ) ) {
+				return;
+			}
+			const url = new URL( window.location.href );
+			url.searchParams.set( config.queryVar, [ selection.style, selection.color, selection.typography ].join( '.' ) );
+			url.hash = '';
+			copyText( url.href ).then(
+				() => {
+					clearTimeout( closing );
+					copyLabel.textContent = config.i18n.linkCopied;
+					copyStatus.textContent = config.i18n.linkCopied;
+					closing = setTimeout( () => {
+						setMenu( false );
+						moreToggle.focus();
+						copyLabel.textContent = label;
+						copyStatus.textContent = '';
+					}, 1000 );
+				},
+				() => {}
+			);
+		} );
+	}
+
 	const reset = panel.querySelector( '.svs__reset' );
 	if ( reset ) {
 		reset.addEventListener( 'click', () => {
-			// In the menu, Reset styles is there but disabled while nothing is picked, like in the Site Editor.
+			// Reset styles is there but disabled while nothing is picked, like in the Site Editor.
 			if ( 'true' === reset.getAttribute( 'aria-disabled' ) ) {
 				return;
 			}
@@ -370,8 +422,8 @@
 	}
 
 	/*
-	 * The ⋮ menu in the header, with the Site Editor, Settings and Reset styles, for users who have more than one of
-	 * them. Like the Site Editor's menus: arrow keys, Home and End move between items, Escape and Tab close it,
+	 * The ⋮ menu in the header, with Edit styles, Plugin settings and the developer tools for users who can, then
+	 * Copy link and Reset styles. Like the Site Editor's menus: arrow keys, Home and End move between items, Escape and Tab close it,
 	 * and so does a click outside.
 	 */
 	const moreToggle = panel.querySelector( '.svs__more-toggle' );
@@ -431,7 +483,9 @@
 			}
 		} );
 		menu.addEventListener( 'click', ( event ) => {
-			if ( event.target.closest( '[role="menuitem"]' ) && 'true' !== event.target.closest( '[role="menuitem"]' ).getAttribute( 'aria-disabled' ) ) {
+			const item = event.target.closest( '[role="menuitem"]' );
+			// Copy link closes the menu itself, after saying the link was copied.
+			if ( item && 'true' !== item.getAttribute( 'aria-disabled' ) && ! item.classList.contains( 'svs__copy-link' ) ) {
 				setMenu( false );
 			}
 		} );

@@ -387,7 +387,7 @@ final class Settings {
 						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. “Edit styles” in the switcher’s menu (⋮) takes you there.', 'style-variation-switcher' ),
 					),
 					__( 'What’s in the switcher’s menu?', 'style-variation-switcher' ) => array(
-						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens these settings (for users who can change them), and “Reset styles”, which goes back to your site’s own styles. Visitors only get “Reset styles”, as a button of its own.', 'style-variation-switcher' ),
+						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens these settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.', 'style-variation-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),
@@ -459,7 +459,7 @@ final class Settings {
 						__( '`style_variation_switcher_show_floating_button` decides whether the floating button shows. Return false when the switcher opens from a button of your own.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_variations` changes which of the theme’s style variations the switcher offers, and in what order. It gets the variations by group (`style`, `color` and `typography`), keyed by slug. A variation left out can’t be picked, in the switcher or through a page address.', 'style-variation-switcher' ),
 						__( '`style_variation_switcher_is_active` turns the switcher off for a request, like on a checkout page. The page then shows your site’s own styles. Conditional tags like `is_page()` work in it.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_menu_items` changes the links in the switcher’s ⋮ menu, like adding “Get this theme” on a demo site. Each link has a `label` and a `url`. Reset styles always comes last.', 'style-variation-switcher' ),
+						__( '`style_variation_switcher_menu_items` changes the links in the switcher’s ⋮ menu, like adding “Get this theme” on a demo site. Each link has a `label` and a `url`. Copy link and Reset styles always come last.', 'style-variation-switcher' ),
 					),
 					__( 'What’s in the Developer section of the switcher’s menu?', 'style-variation-switcher' ) => array(
 						__( 'On local and development sites (by `wp_get_environment_type()`), users who can edit theme options can view the theme’s `theme.json`, the file of each picked preset, and the merged JSON: the theme.json data WordPress uses for the current choice (its defaults, the theme with the picked presets, and changes from the Site Editor). They open in a viewer with line numbers and a button to copy the JSON; files also get one that opens them in Visual Studio Code (at a line, when you click its number first), and the merged JSON a switch that hides WordPress’s defaults.', 'style-variation-switcher' ),

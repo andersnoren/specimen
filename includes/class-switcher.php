@@ -358,6 +358,7 @@ final class Switcher {
 						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'style-variation-switcher' ),
 						'copy'        => __( 'Copy', 'style-variation-switcher' ),
 						'copied'      => __( 'Copied', 'style-variation-switcher' ),
+						'linkCopied'  => __( 'Link copied', 'style-variation-switcher' ),
 						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 					),
 				)
@@ -481,9 +482,9 @@ final class Switcher {
 	}
 
 	/**
-	 * The panel's actions, in its header: Reset styles, and for users who can, Settings and the Site Editor. With
-	 * more than one action, they're in a menu behind a ⋮ button, like the Site Editor's; with only Reset styles
-	 * (visitors, and users who can't change settings), it's a button of its own, shown when something is picked.
+	 * The panel's actions, in a menu behind a ⋮ button in its header, like the Site Editor's: for users who can,
+	 * Edit styles, Plugin settings and the developer tools; links added with the menu items filter; and for
+	 * everyone, Copy link and Reset styles, grayed out while nothing is picked.
 	 *
 	 * @param bool $has_selection Whether anything is picked.
 	 */
@@ -505,8 +506,8 @@ final class Switcher {
 		}
 
 		/**
-		 * Filters the links in the switcher's ⋮ menu, like a "Get this theme" link on a demo site. Reset styles
-		 * always comes last. With no links, Reset styles is a button of its own.
+		 * Filters the links in the switcher's ⋮ menu, like a "Get this theme" link on a demo site. Copy link and
+		 * Reset styles always come last.
 		 *
 		 * @param array[] $links Links, each with "label" and "url". By default "Edit styles" (the Site Editor's
 		 *                       Styles screen) and the plugin's settings, for users who can use them.
@@ -522,12 +523,7 @@ final class Switcher {
 
 		$developer_items = self::shows_developer_tools() ? self::get_developer_items() : array();
 
-		if ( ! $links && ! $developer_items ) {
-			?>
-			<button type="button" class="svs__reset"<?php echo $has_selection ? '' : ' hidden'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
-			<?php
-			return;
-		}
+		$disabled = $has_selection ? '' : ' aria-disabled="true"';
 		?>
 		<div class="svs__more">
 			<button type="button" class="svs__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="svs-menu" aria-label="<?php esc_attr_e( 'Options', 'style-variation-switcher' ); ?>">
@@ -548,8 +544,13 @@ final class Switcher {
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
-				<span class="svs__menu-separator" role="separator"></span>
-				<button type="button" class="svs__menu-item svs__reset" role="menuitem" tabindex="-1"<?php echo $has_selection ? '' : ' aria-disabled="true"'; ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
+				<?php if ( $links || $developer_items ) : ?>
+					<span class="svs__menu-separator" role="separator"></span>
+				<?php endif; ?>
+				<span class="svs__menu-status" role="status"></span>
+				<?php // A link to this page with the current choice, for sharing. ?>
+				<button type="button" class="svs__menu-item svs__copy-link" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Copy link', 'style-variation-switcher' ); ?></span></button>
+				<button type="button" class="svs__menu-item svs__reset" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Reset styles', 'style-variation-switcher' ); ?></span></button>
 			</div>
 		</div>
 		<?php
