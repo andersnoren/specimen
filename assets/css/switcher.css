@@ -809,8 +809,9 @@
 	white-space: nowrap;
 }
 
-/* A line before each family of colors in the palette. */
-.svs .svs__colors > li.has-divider {
+/* A line before each family of colors in the palette, and between other font sizes and heading sizes. */
+.svs .svs__colors > li.has-divider,
+.svs .svs__sizes > li.has-divider {
 	border-top: 1px solid var(--svs-line);
 	margin-top: calc(4 * var(--svs-u));
 	padding-top: calc(12 * var(--svs-u));
@@ -971,15 +972,12 @@
 	font-size: var(--svs-font-sm);
 }
 
-/* A scale: each size's name drawn at that size (up to 32px), its value on the same baseline. */
 .svs .svs__sizes > li {
-	align-items: baseline;
 	justify-content: space-between;
 }
 
 .svs__size-name {
 	display: block;
-	line-height: 1.25;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;

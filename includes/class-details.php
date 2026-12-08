@@ -436,12 +436,11 @@ final class Details {
 
 	/**
 	 * The fonts: each family with the same sample, its files and their size, the weights and styles it loads, which
-	 * is the body font, and which aren't used in the styles. Then the font sizes, each drawn at its size (up to 32px)
-	 * with its value or range.
+	 * is the body font, and which aren't used in the styles. Then the font sizes, with their values or ranges, and
+	 * heading sizes apart from the rest.
 	 */
 	private static function the_typography() {
 		$styles = wp_get_global_styles();
-		$cap    = 'calc(32 * var(--svs-u))';
 		// Only the body font is named: its use is set in one place, while other fonts can be set on any element or
 		// block, so a list of uses would look complete without being so. The body font comes first.
 		$fonts = self::get_fonts( array( 'body' => self::get( $styles, array( 'typography', 'fontFamily' ) ) ), (string) wp_json_encode( $styles ) );
@@ -498,16 +497,21 @@ final class Details {
 		<p class="svs__details-heading"><?php esc_html_e( 'Font sizes', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__sizes">
 			<?php
-			$body_family = self::to_css( self::get( $styles, array( 'typography', 'fontFamily' ) ) );
+			$was_heading = null;
 			foreach ( self::get_presets( array( 'typography', 'fontSizes' ) ) as $size ) :
-				if ( empty( $size['size'] ) || empty( $size['slug'] ) ) {
+				if ( empty( $size['size'] ) ) {
 					continue;
 				}
-				// Drawn with the page's own value for the size, so fluid sizes show as they are at this width.
-				$draw = 'font-size: min(var(--wp--preset--font-size--' . _wp_to_kebab_case( $size['slug'] ) . '), ' . $cap . ');' . ( $body_family ? ' font-family: ' . $body_family . ';' : '' );
+				// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, with a line between, like
+				// the palette's color families.
+				$slug        = isset( $size['slug'] ) ? (string) $size['slug'] : '';
+				$name        = isset( $size['name'] ) ? (string) $size['name'] : $slug;
+				$is_heading  = (bool) ( preg_match( '/^(heading-?|h)\d$/i', $slug ) || preg_match( '/^(heading\s*|h)\d$/i', $name ) );
+				$divider     = null !== $was_heading && $is_heading !== $was_heading;
+				$was_heading = $is_heading;
 				?>
-				<li class="svs__size">
-					<span class="svs__size-name" style="<?php echo esc_attr( $draw ); ?>"><?php echo esc_html( isset( $size['name'] ) ? $size['name'] : $size['slug'] ); ?></span>
+				<li class="svs__size<?php echo $divider ? ' has-divider' : ''; ?>">
+					<span class="svs__size-name"><?php echo esc_html( $name ); ?></span>
 					<span class="svs__size-value"><?php echo esc_html( self::get_size_range( $size ) ); ?></span>
 				</li>
 			<?php endforeach; ?>
@@ -537,20 +541,6 @@ final class Details {
 			return sprintf( __( '%s, with italics', 'style-variation-switcher' ), implode( ', ', $upright ) );
 		}
 		return implode( ', ', $faces );
-	}
-
-	/**
-	 * A style value as CSS: "var:preset|font-size|small" becomes var(--wp--preset--font-size--small).
-	 *
-	 * @param string $value A style value.
-	 * @return string
-	 */
-	private static function to_css( $value ) {
-		if ( 0 !== strpos( $value, 'var:' ) ) {
-			return $value;
-		}
-		$parts = explode( '|', substr( $value, 4 ) );
-		return 'var(--wp--' . implode( '--', array_map( '_wp_to_kebab_case', $parts ) ) . ')';
 	}
 
 	/**
