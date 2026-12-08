@@ -415,7 +415,7 @@ final class Settings {
 						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. “Edit styles” in the switcher’s menu (⋮) takes you there.', 'style-variation-switcher' ),
 					),
 					__( 'What’s in the switcher’s menu?', 'style-variation-switcher' ) => array(
-						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens these settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.', 'style-variation-switcher' ),
+						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens the plugin’s settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.', 'style-variation-switcher' ),
 					),
 					__( 'What’s behind “Details”?', 'style-variation-switcher' ) => array(
 						__( '“Details” next to Colors and Typography shows what the current choice uses, with the group’s choices at the top, so you can compare them without going back.', 'style-variation-switcher' ),

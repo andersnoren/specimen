@@ -35,7 +35,7 @@ Filters and actions, template functions for your own buttons and links, buttons 
 
 == Installation ==
 
-1. Install the plugin from Plugins › Add New, or upload it to `/wp-content/plugins/`, and activate it.
+1. Install the plugin from Plugins › Add Plugin, or upload it to `/wp-content/plugins/`, and activate it.
 2. Activate a block theme with style variations.
 3. Open your site and choose "Styles" in the admin bar.
 
@@ -63,7 +63,7 @@ To keep a combination for everyone, pick it in the Site Editor, under Styles. �
 
 = What’s in the switcher’s menu? =
 
-The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens these settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.
+The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens the plugin’s settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.
 
 = What’s behind “Details”? =
 

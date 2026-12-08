@@ -587,7 +587,7 @@ final class Switcher {
 			printf(
 				'<div class="svs__extra svs__extra--%1$s">%2$s</div>',
 				esc_attr( $modifier ),
-				$output // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Output of callbacks, who escape it.
+				wp_kses_post( $output )
 			);
 		}
 	}

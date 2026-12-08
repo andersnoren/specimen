@@ -69,7 +69,7 @@ add_filter( 'style_variation_switcher_is_active', fn( $active ) => $active && ! 
 | `style_variation_switcher_before_group` | `string $group`, `array $variations`, `string $stylesheet` | Above a group's heading. |
 | `style_variation_switcher_after_group` | `string $group`, `array $variations`, `string $stylesheet` | Right below a group's tiles. |
 
-Echo the HTML in your callback. It's wrapped in `.svs__extra`, which gives paragraphs spacing and links the accent color; a `svs-button` class makes a button. Content is shown to everyone who gets the switcher, visitors included, so check `current_user_can()` for content that's only for you.
+Echo the HTML in your callback. It goes through `wp_kses_post()`, so it can hold what a post can (links, buttons, images, `data-` attributes) but not scripts, styles or forms, and it's wrapped in `.svs__extra`, which gives paragraphs spacing and links the accent color; a `svs-button` class makes a button. Content is shown to everyone who gets the switcher, visitors included, so check `current_user_can()` for content that's only for you.
 
 ```php
 add_action( 'style_variation_switcher_after_group', function ( $group ) {
