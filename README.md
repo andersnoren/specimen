@@ -41,6 +41,7 @@ The choice is merged into the theme's theme.json data through `wp_theme_json_dat
 | `style_variation_switcher_menu_items` | `array $links` | The links in the switcher's ⋮ menu, each with `label` and `url`, like "Get this theme" on a demo site. Copy link and Reset styles always come last. |
 | `style_variation_switcher_show_details` | `bool $show`, `string $type` | Whether the panel offers the details of the current colors and fonts. |
 | `style_variation_switcher_color_pairs_limit` | `int $limit` | How many color pairs the color details show (8). |
+| `style_variation_switcher_show_contrast_dots` | `bool $show` | Whether color and style tiles show a dot when their color pairs fall short of AA for text. On for users who can edit theme options. |
 | `style_variation_switcher_query_var` | `string $name` | The name of the `style-variation` parameter. |
 | `style_variation_switcher_blocks_cache_limit` | `int $limit` | How many combinations have their block styles cached at a time (20). Beyond that, a combination's block styles are built on each page view. |
 | `style_variation_switcher_show_developer_tools` | `bool $show` | Whether the ⋮ menu has the developer tools. On for users who can edit theme options, on local and development sites. |

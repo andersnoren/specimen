@@ -860,8 +860,19 @@ final class Switcher {
 				$label = sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $name, $fonts );
 			}
 		}
+		// A dot on presets whose color pairs fall short of AA, for users who can edit the theme.
+		$issues = '';
+		if ( 'typography' !== $group && Details::shows_contrast_dots() ) {
+			$low = Details::get_low_contrast_pairs( $variation['data'] );
+			if ( $low ) {
+				/* translators: %s: A list of color pairs, like "Links and Button hover". */
+				$issues = sprintf( __( 'Low contrast: %s', 'style-variation-switcher' ), wp_sprintf( '%l', $low ) );
+				/* translators: 1: Preset name, or the name with its fonts. 2: The low-contrast note, like "Low contrast: Links". */
+				$label = sprintf( __( '%1$s. %2$s', 'style-variation-switcher' ), $label, $issues );
+			}
+		}
 		?>
-		<button type="button" class="svs__tile svs__tile--<?php echo esc_attr( $group ); ?>" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" data-name="<?php echo esc_attr( $name ); ?>" data-fonts="<?php echo esc_attr( $fonts ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-pressed="<?php echo $selected ? 'true' : 'false'; ?>">
+		<button type="button" class="svs__tile svs__tile--<?php echo esc_attr( $group ); ?><?php echo $issues ? ' has-issues' : ''; ?>" data-group="<?php echo esc_attr( $group ); ?>" data-slug="<?php echo esc_attr( $slug ); ?>" data-name="<?php echo esc_attr( $name ); ?>" data-fonts="<?php echo esc_attr( $fonts ); ?>" data-issues="<?php echo esc_attr( $issues ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" aria-pressed="<?php echo $selected ? 'true' : 'false'; ?>">
 			<?php
 			if ( 'color' === $group ) {
 				echo '<span class="svs__stripes">';
@@ -887,6 +898,9 @@ final class Switcher {
 					printf( '<span style="background:%s"></span>', esc_attr( $color ) );
 				}
 				echo '</span></span>';
+			}
+			if ( $issues ) {
+				echo '<span class="svs__tile-dot" aria-hidden="true"></span>';
 			}
 			?>
 		</button>

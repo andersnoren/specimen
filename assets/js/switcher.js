@@ -732,6 +732,12 @@
 			fonts.textContent = tile.dataset.fonts;
 			tooltip.append( fonts );
 		}
+		if ( tile.dataset.issues ) {
+			const issues = document.createElement( 'span' );
+			issues.className = 'svs__tooltip-issues';
+			issues.textContent = tile.dataset.issues;
+			tooltip.append( issues );
+		}
 		tooltip.hidden = false;
 		// Measure at the top left corner, at its natural width: where the last tooltip was, near the edge, the text
 		// can wrap and give a wrong size. Then keep that width, so it doesn't wrap again where it's placed.

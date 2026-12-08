@@ -265,6 +265,123 @@ final class Details {
 	}
 
 	/**
+	 * Whether color tiles show a dot when the preset's color pairs fall short of AA. For users who can edit the
+	 * theme, who can do something about it.
+	 *
+	 * @return bool
+	 */
+	public static function shows_contrast_dots() {
+		/**
+		 * Filters whether color and style tiles show a dot when their color pairs fall short of AA for text.
+		 *
+		 * @param bool $show Whether to show the dots. Default: whether the user can edit theme options.
+		 */
+		return (bool) apply_filters( 'style_variation_switcher_show_contrast_dots', current_user_can( 'edit_theme_options' ) );
+	}
+
+	/**
+	 * The names of a variation's color pairs that fall short of AA for text (4.5:1), worked out on the server from
+	 * the theme's styles with the variation's over them. Pairs with a color that can't be read here (anything but
+	 * hex, rgb() and hsl(), or not opaque) are skipped, so there's no dot rather than a wrong one.
+	 *
+	 * @param array $data Theme.json data of a variation, or the theme's defaults.
+	 * @return string[] The pairs' names, like "Links".
+	 */
+	public static function get_low_contrast_pairs( $data ) {
+		$merged = Variations::get_merged_styles( $data );
+		$styles = $merged['styles'];
+		$low    = array();
+		foreach ( self::get_pairs( $styles, self::get( $styles, array( 'color', 'background' ) ) ) as $pair ) {
+			$fg = self::parse_color( Variations::get_color( $pair['fg'], $merged['palette'] ) );
+			$bg = self::parse_color( Variations::get_color( $pair['bg'], $merged['palette'] ) );
+			if ( $fg && $bg && self::contrast( $fg, $bg ) < 4.5 ) {
+				$low[] = $pair['label'];
+			}
+		}
+		return $low;
+	}
+
+	/**
+	 * A CSS color as sRGB: hex, rgb() and hsl(), with commas or spaces, plus black and white.
+	 *
+	 * @param string $value The color.
+	 * @return int[]|null Red, green and blue, 0–255, or null when it can't be read or isn't opaque.
+	 */
+	private static function parse_color( $value ) {
+		$value = strtolower( trim( (string) $value ) );
+		$named = array(
+			'black' => '#000000',
+			'white' => '#ffffff',
+		);
+		$value = isset( $named[ $value ] ) ? $named[ $value ] : $value;
+		if ( preg_match( '/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/', $value, $match ) ) {
+			$hex = $match[1];
+			if ( strlen( $hex ) <= 4 ) {
+				$hex = preg_replace( '/(.)/', '$1$1', $hex );
+			}
+			if ( 8 === strlen( $hex ) && 'ff' !== substr( $hex, 6, 2 ) ) {
+				return null;
+			}
+			return array( hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ) );
+		}
+		if ( ! preg_match( '/^(rgba?|hsla?)\(\s*([^)]*)\)$/', $value, $match ) ) {
+			return null;
+		}
+		$parts = preg_split( '/[\s,\/]+/', trim( $match[2] ) );
+		if ( count( $parts ) < 3 ) {
+			return null;
+		}
+		if ( isset( $parts[3] ) ) {
+			$alpha = '%' === substr( $parts[3], -1 ) ? (float) $parts[3] / 100 : (float) $parts[3];
+			if ( $alpha < 1 ) {
+				return null;
+			}
+		}
+		if ( 'r' === $match[1][0] ) {
+			$rgb = array();
+			foreach ( array_slice( $parts, 0, 3 ) as $part ) {
+				$rgb[] = (int) round( max( 0, min( 255, '%' === substr( $part, -1 ) ? (float) $part * 2.55 : (float) $part ) ) );
+			}
+			return $rgb;
+		}
+		// Hue in degrees (or turns), saturation and lightness in percent.
+		$hue        = 'turn' === substr( $parts[0], -4 ) ? (float) $parts[0] * 360 : (float) $parts[0];
+		$hue        = fmod( fmod( $hue, 360 ) + 360, 360 ) / 360;
+		$saturation = max( 0, min( 1, (float) $parts[1] / 100 ) );
+		$lightness  = max( 0, min( 1, (float) $parts[2] / 100 ) );
+		$q          = $lightness < 0.5 ? $lightness * ( 1 + $saturation ) : $lightness + $saturation - $lightness * $saturation;
+		$p          = 2 * $lightness - $q;
+		$rgb        = array();
+		foreach ( array( $hue + 1 / 3, $hue, $hue - 1 / 3 ) as $t ) {
+			$t     = $t < 0 ? $t + 1 : ( $t > 1 ? $t - 1 : $t );
+			$c     = $t < 1 / 6 ? $p + ( $q - $p ) * 6 * $t : ( $t < 1 / 2 ? $q : ( $t < 2 / 3 ? $p + ( $q - $p ) * ( 2 / 3 - $t ) * 6 : $p ) );
+			$rgb[] = (int) round( $c * 255 );
+		}
+		return $rgb;
+	}
+
+	/**
+	 * The WCAG contrast ratio of two sRGB colors, as the script works it out.
+	 *
+	 * @param int[] $one A color.
+	 * @param int[] $two Another color.
+	 * @return float
+	 */
+	private static function contrast( $one, $two ) {
+		$luminance = function ( $rgb ) {
+			$channels = array();
+			foreach ( $rgb as $channel ) {
+				$channel    = $channel / 255;
+				$channels[] = $channel <= 0.03928 ? $channel / 12.92 : pow( ( $channel + 0.055 ) / 1.055, 2.4 );
+			}
+			return 0.2126 * $channels[0] + 0.7152 * $channels[1] + 0.0722 * $channels[2];
+		};
+		$light     = max( $luminance( $one ), $luminance( $two ) );
+		$dark      = min( $luminance( $one ), $luminance( $two ) );
+		return ( $light + 0.05 ) / ( $dark + 0.05 );
+	}
+
+	/**
 	 * The name of the palette color a style value refers to, like "Base" for "var:preset|color|base".
 	 *
 	 * @param string  $value   A style value.

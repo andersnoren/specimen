@@ -28,6 +28,13 @@ final class Variations {
 	private static $theme_styles = '';
 
 	/**
+	 * The styles of the theme's theme.json files, the child theme's over the parent's.
+	 *
+	 * @var array
+	 */
+	private static $theme_style_data = array();
+
+	/**
 	 * Variations by group and slug.
 	 *
 	 * @var array|null
@@ -211,9 +218,12 @@ final class Variations {
 			$decoded = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : array();
 			$data[]  = is_array( $decoded ) ? $decoded : array();
 		}
-		self::$theme_styles = '';
+		self::$theme_styles     = '';
+		self::$theme_style_data = array();
 		foreach ( $data as $theme_json ) {
-			self::$theme_styles .= wp_json_encode( isset( $theme_json['styles'] ) ? $theme_json['styles'] : array() );
+			$styles                 = isset( $theme_json['styles'] ) && is_array( $theme_json['styles'] ) ? $theme_json['styles'] : array();
+			self::$theme_styles    .= wp_json_encode( $styles );
+			self::$theme_style_data = array_replace_recursive( $styles, self::$theme_style_data );
 		}
 		$defaults = array();
 		foreach ( $paths as $path ) {
@@ -226,6 +236,36 @@ final class Variations {
 			}
 		}
 		return $defaults;
+	}
+
+	/**
+	 * The theme's styles with a variation's over them, and the palette its colors refer to: the variation's, then
+	 * the theme's. Read from the files, like the theme's defaults.
+	 *
+	 * @param array $data Theme.json data of a variation, or the theme's defaults.
+	 * @return array With "styles" and "palette".
+	 */
+	public static function get_merged_styles( $data ) {
+		$theme  = self::get_theme_defaults();
+		$styles = isset( $data['styles'] ) && is_array( $data['styles'] ) ? $data['styles'] : array();
+		return array(
+			'styles'  => array_replace_recursive( self::$theme_style_data, $styles ),
+			'palette' => array_merge(
+				isset( $data['settings']['color']['palette'] ) ? (array) $data['settings']['color']['palette'] : array(),
+				(array) _wp_array_get( $theme, array( 'settings', 'color', 'palette' ), array() )
+			),
+		);
+	}
+
+	/**
+	 * A color reference as a CSS value, looked up in a palette. See resolve_color().
+	 *
+	 * @param mixed $value   The reference or value.
+	 * @param array $palette Colors to look references up in.
+	 * @return string The color, or an empty string.
+	 */
+	public static function get_color( $value, $palette ) {
+		return self::resolve_color( $value, $palette );
 	}
 
 	/**

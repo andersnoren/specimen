@@ -999,6 +999,19 @@
 	position: relative;
 }
 
+/* A preset whose color pairs fall short of AA: a dot in the corner, ringed in white so it shows on any color. */
+.svs__tile-dot {
+	background: #d63638;
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #fff;
+	height: calc(8 * var(--svs-u));
+	inset-block-start: calc(-2 * var(--svs-u));
+	inset-inline-end: calc(-2 * var(--svs-u));
+	pointer-events: none;
+	position: absolute;
+	width: calc(8 * var(--svs-u));
+}
+
 /* On hover, the preview's own edge darkens, like in the Site Editor, rather than a ring around the tile. */
 .svs__tile:hover .svs__stripes::after,
 .svs__tile:hover .svs__card {
@@ -1102,6 +1115,12 @@
 
 .svs__tooltip-fonts {
 	color: #ddd;
+	display: block;
+}
+
+/* Light enough to read on the tooltip's dark background. */
+.svs__tooltip-issues {
+	color: #f86368;
 	display: block;
 }
 
