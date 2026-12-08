@@ -818,23 +818,13 @@
 	padding-top: calc(12 * var(--svs-u));
 }
 
-/* A color's value and slug on one line, with a dot between, the slug shortened if it's long. */
-.svs__color-values {
-	align-items: center;
+/* The value on the right, in a column like the contrast ratios, sized to its content. */
+.svs__color-value {
 	display: flex;
-	gap: calc(8 * var(--svs-u));
-	min-width: 0;
-}
-
-/* The value in full; the slug gives way. */
-.svs__color-values > :first-child,
-.svs__color-sep {
 	flex-shrink: 0;
-}
-
-.svs__color-sep {
-	color: var(--svs-text-weak);
-	font-size: var(--svs-font-xs);
+	justify-content: flex-end;
+	max-width: 50%;
+	min-width: 0;
 }
 
 /* Values copy on click: monospace, with a copy icon and a hover like a link's. */
@@ -865,10 +855,7 @@
 	text-decoration: underline;
 }
 
-/*
- * Shown on hover and focus just after the value, over the dot between value and slug, on the panel's background,
- * so it takes no space of its own and nothing moves.
- */
+/* Shown on hover and focus beside the value, on the panel's background, so it takes no space and nothing moves. */
 .svs__copy-value {
 	overflow: visible;
 	position: relative;
@@ -883,6 +870,12 @@
 	transform: translateY(-50%);
 	visibility: hidden;
 	width: calc(14 * var(--svs-u));
+}
+
+/* Before the value on the right, where there's room. */
+.svs__color-value .svs__copy-icon {
+	inset-inline-end: calc(100% + 2 * var(--svs-u));
+	inset-inline-start: auto;
 }
 
 .svs__copy-value:hover .svs__copy-icon,

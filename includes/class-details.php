@@ -154,14 +154,15 @@ final class Details {
 					<span class="svs__color-swatch" aria-hidden="true"></span>
 					<span class="svs__color-text">
 						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $slug ); ?></span>
-						<span class="svs__color-values">
-							<?php self::the_copy_button( $color['color'], $color['color'] ); ?>
-							<?php if ( '' !== $slug ) : ?>
-								<span class="svs__color-sep" aria-hidden="true">·</span>
-								<?php self::the_copy_button( $slug, $variable ); ?>
-							<?php endif; ?>
-						</span>
+						<?php
+						// The slug under the name, as its machine form, copying the CSS variable.
+						if ( '' !== $slug ) {
+							self::the_copy_button( $slug, $variable );
+						}
+						?>
 					</span>
+					<?php // The value apart, on the right: what the name stands for in this preset. ?>
+					<span class="svs__color-value"><?php self::the_copy_button( $color['color'], $color['color'] ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
