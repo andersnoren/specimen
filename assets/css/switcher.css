@@ -390,7 +390,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-	.svs__palette-chevron {
+	.svs__fold-chevron {
 		transition: none;
 	}
 
@@ -832,15 +832,15 @@
 }
 
 /*
- * The palette, folded behind a row with its size and first colors, between lines, opening in place: open at first on
- * larger screens, where it's the list to copy values from, and folded on phones, where contrast comes first.
+ * Sections that fold behind a row with their name and a summary, between lines, opening in place: the palette, with
+ * its first colors as dots, and the font sizes. Open at first on larger screens, where they're lists to copy from
+ * and look up, and folded on phones, where contrast and fonts come first.
  */
-.svs__palette > .svs__details-heading,
-.svs__palette:not(.is-open) > .svs__colors {
+.svs__fold:not(.is-open) > .svs__fold-content {
 	display: none;
 }
 
-.svs__palette-toggle {
+.svs__fold-toggle {
 	align-items: center;
 	border-bottom: 1px solid var(--svs-line);
 	border-top: 1px solid var(--svs-line);
@@ -853,19 +853,25 @@
 	width: 100%;
 }
 
-.svs__palette.is-open .svs__palette-toggle {
+/* Followed by another, the two share a line. */
+.svs__fold:not(.is-open) + .svs__fold .svs__fold-toggle {
+	border-top: 0;
+	margin-top: 0;
+}
+
+.svs__fold.is-open .svs__fold-toggle {
 	border-bottom: 0;
 	margin-bottom: calc(4 * var(--svs-u));
 }
 
-.svs__palette-label {
+.svs__fold-label {
 	color: var(--svs-text-weak);
 	font-size: var(--svs-font-xs);
 	font-weight: var(--svs-weight-emphasis);
 	text-transform: uppercase;
 }
 
-.svs__palette-summary {
+.svs__fold-summary {
 	align-items: center;
 	color: var(--svs-text-weak);
 	display: flex;
@@ -873,13 +879,13 @@
 	gap: calc(8 * var(--svs-u));
 }
 
-.svs__palette-dots {
+.svs__fold-dots {
 	display: flex;
 	padding-inline-start: calc(4 * var(--svs-u));
 }
 
 /* Overlapping, each ringed in white so neighbors stay apart. */
-.svs__palette-dots > span {
+.svs__fold-dots > span {
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	height: calc(14 * var(--svs-u));
@@ -887,16 +893,16 @@
 	width: calc(14 * var(--svs-u));
 }
 
-.svs__palette-chevron {
+.svs__fold-chevron {
 	flex-shrink: 0;
 	transition: transform 0.15s;
 }
 
-.svs__palette.is-open .svs__palette-chevron {
+.svs__fold.is-open .svs__fold-chevron {
 	transform: rotate(90deg);
 }
 
-[dir="rtl"] .svs__palette:not(.is-open) .svs__palette-chevron {
+[dir="rtl"] .svs__fold:not(.is-open) .svs__fold-chevron {
 	transform: scaleX(-1);
 }
 
@@ -1035,9 +1041,13 @@
 }
 
 /* Fonts: a sample in the font, then its name, weights and uses. */
+/* A line between fonts; the last one's is the font sizes' row. */
+.svs .svs__fonts > li:not(:last-child) {
+	border-bottom: 1px solid var(--svs-line);
+}
+
 .svs .svs__fonts > li {
 	align-items: flex-start;
-	border-bottom: 1px solid var(--svs-line);
 	flex-direction: column;
 	gap: calc(2 * var(--svs-u));
 	padding-bottom: calc(10 * var(--svs-u));

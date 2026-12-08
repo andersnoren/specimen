@@ -691,29 +691,31 @@
 	} catch ( e ) {}
 
 	/*
-	 * The palette opens and closes in place. It's open at first on larger screens and folded on phones; after that,
-	 * it stays as it was last left (localStorage svsPalette), across picks and reloads.
+	 * Folded sections (the palette, the font sizes) open and close in place. They're open at first on larger screens
+	 * and folded on phones; after that, each stays as it was last left (localStorage svsFold, by section), across
+	 * picks and reloads.
 	 */
-	const setPalette = ( open ) =>
-		panel.querySelectorAll( '.svs__palette' ).forEach( ( palette ) => {
-			palette.classList.toggle( 'is-open', open );
-			palette.querySelector( '.svs__palette-toggle' ).setAttribute( 'aria-expanded', String( open ) );
-		} );
-	let paletteOpen = ! window.matchMedia( '(max-width: 600px)' ).matches;
+	let folds = {};
 	try {
-		const stored = localStorage.getItem( 'svsPalette' );
-		paletteOpen = stored ? 'open' === stored : paletteOpen;
+		folds = JSON.parse( localStorage.getItem( 'svsFold' ) || '{}' ) || {};
 	} catch ( e ) {}
-	setPalette( paletteOpen );
-	panel.querySelectorAll( '.svs__palette-toggle' ).forEach( ( toggle ) =>
-		toggle.addEventListener( 'click', () => {
-			const open = 'true' !== toggle.getAttribute( 'aria-expanded' );
-			setPalette( open );
+	const openAtFirst = ! window.matchMedia( '(max-width: 600px)' ).matches;
+	const setFold = ( fold, open ) => {
+		fold.classList.toggle( 'is-open', open );
+		fold.querySelector( '.svs__fold-toggle' ).setAttribute( 'aria-expanded', String( open ) );
+	};
+	panel.querySelectorAll( '.svs__fold' ).forEach( ( fold ) => {
+		const key = fold.dataset.fold;
+		setFold( fold, 'boolean' === typeof folds[ key ] ? folds[ key ] : openAtFirst );
+		fold.querySelector( '.svs__fold-toggle' ).addEventListener( 'click', () => {
+			const open = ! fold.classList.contains( 'is-open' );
+			setFold( fold, open );
+			folds[ key ] = open;
 			try {
-				localStorage.setItem( 'svsPalette', open ? 'open' : 'closed' );
+				localStorage.setItem( 'svsFold', JSON.stringify( folds ) );
 			} catch ( e ) {}
-		} )
-	);
+		} );
+	} );
 
 	// Values copy on click, and read "Copied" for a moment.
 	panel.querySelectorAll( '.svs__copy-value' ).forEach( ( button ) =>

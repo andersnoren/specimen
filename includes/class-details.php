@@ -150,29 +150,15 @@ final class Details {
 		</ul>
 
 		<?php
-		/*
-		 * On phones the palette is folded behind a row with its size and a few of its colors, so the first screen is
-		 * about contrast; copying values is desktop work. The row is hidden on larger screens.
-		 */
+		$dots = '<span class="svs__fold-dots" aria-hidden="true">';
+		foreach ( array_slice( $palette, 0, 6 ) as $color ) {
+			$dots .= '<span style="background: ' . esc_attr( $color['color'] ) . '"></span>';
+		}
+		$dots .= '</span>';
+		/* translators: %d: The number of colors in the palette. */
+		self::the_fold_start( 'palette', __( 'Palette', 'style-variation-switcher' ), sprintf( _n( '%d color', '%d colors', count( $palette ), 'style-variation-switcher' ), count( $palette ) ), $dots );
 		?>
-		<div class="svs__palette">
-		<p class="svs__details-heading"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></p>
-		<button type="button" class="svs__palette-toggle" aria-expanded="false" aria-controls="svs-palette-colors">
-			<span class="svs__palette-label"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></span>
-			<span class="svs__palette-summary">
-				<?php
-				/* translators: %d: The number of colors in the palette. */
-				echo esc_html( sprintf( _n( '%d color', '%d colors', count( $palette ), 'style-variation-switcher' ), count( $palette ) ) );
-				?>
-				<span class="svs__palette-dots" aria-hidden="true">
-					<?php foreach ( array_slice( $palette, 0, 6 ) as $color ) : ?>
-						<span style="background: <?php echo esc_attr( $color['color'] ); ?>"></span>
-					<?php endforeach; ?>
-				</span>
-				<svg class="svs__palette-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
-			</span>
-		</button>
-		<ul class="svs__colors" id="svs-palette-colors">
+		<ul class="svs__colors svs__fold-content" id="svs-fold-palette">
 			<?php
 			foreach ( $palette as $color ) :
 				$slug     = isset( $color['slug'] ) ? (string) $color['slug'] : '';
@@ -530,7 +516,6 @@ final class Details {
 			<?php endforeach; ?>
 		</ul>
 
-		<p class="svs__details-heading"><?php esc_html_e( 'Font sizes', 'style-variation-switcher' ); ?></p>
 		<?php
 		// Sizes for headings ("heading-1", "h1", "Heading 1") apart from the rest, after a line and a "Headings" label,
 		// when a theme has both. The others need no label: they're what "Font sizes" leads you to expect.
@@ -552,6 +537,28 @@ final class Details {
 			}
 			$runs[ $last ]['sizes'][] = array( $name, self::get_size_range( $size ) );
 		}
+		// Folded behind a row with how many sizes there are and the span from the smallest to the largest, in px.
+		$count = 0;
+		$low   = null;
+		$high  = null;
+		foreach ( $runs as $run ) {
+			foreach ( $run['sizes'] as $size ) {
+				++$count;
+				if ( preg_match( '/^([\d.]+)(?:–([\d.]+))?px$/', $size[1], $match ) ) {
+					$low  = null === $low ? (float) $match[1] : min( $low, (float) $match[1] );
+					$high = max( (float) $high, (float) ( isset( $match[2] ) && '' !== $match[2] ? $match[2] : $match[1] ) );
+				} else {
+					$low = false;
+				}
+			}
+		}
+		/* translators: %d: The number of font sizes. */
+		$summary = sprintf( _n( '%d size', '%d sizes', $count, 'style-variation-switcher' ), $count );
+		if ( $low && $high ) {
+			$summary .= ' · ' . ( $low === $high ? $low . 'px' : $low . '–' . $high . 'px' );
+		}
+		self::the_fold_start( 'sizes', __( 'Font sizes', 'style-variation-switcher' ), $summary );
+		echo '<div class="svs__fold-content" id="svs-fold-sizes">';
 		foreach ( $runs as $index => $run ) :
 			?>
 			<?php if ( $run['heading'] && count( $runs ) > 1 ) : ?>
@@ -569,6 +576,30 @@ final class Details {
 			</ul>
 			<?php
 		endforeach;
+		echo '</div></div>';
+	}
+
+	/**
+	 * The start of a section that folds behind a row with the section's name, a summary, optional dots and a chevron. The section opens and closes in place; the script
+	 * keeps it as it was last left. Close with the content's element and this one's: two closing tags.
+	 *
+	 * @param string $key     The section, like "palette": its content's id is "svs-fold-{$key}".
+	 * @param string $label   Its name, like "Palette".
+	 * @param string $summary What's in it, like "9 colors".
+	 * @param string $extra   Optional markup after the summary, escaped, like the palette's dots.
+	 */
+	private static function the_fold_start( $key, $label, $summary, $extra = '' ) {
+		?>
+		<div class="svs__fold" data-fold="<?php echo esc_attr( $key ); ?>">
+		<button type="button" class="svs__fold-toggle" aria-expanded="false" aria-controls="svs-fold-<?php echo esc_attr( $key ); ?>">
+			<span class="svs__fold-label"><?php echo esc_html( $label ); ?></span>
+			<span class="svs__fold-summary">
+				<?php echo esc_html( $summary ); ?>
+				<?php echo $extra; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it's built. ?>
+				<svg class="svs__fold-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+			</span>
+		</button>
+		<?php
 	}
 
 	/**
