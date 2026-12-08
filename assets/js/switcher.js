@@ -379,12 +379,26 @@
 	const menuItems = () =>
 		Array.from( menu.querySelectorAll( '[role="menuitem"]' ) ).filter( ( item ) => 'true' !== item.getAttribute( 'aria-disabled' ) );
 
+	/*
+	 * Keep the menu above the bottom strip, where the Close button is, on short screens: it gets the room between
+	 * its top and the strip, and scrolls when it needs more.
+	 */
+	const fitMenu = () => {
+		const panelRect = panel.getBoundingClientRect();
+		const strip = parseFloat( getComputedStyle( panel ).paddingBlockEnd ) || 0;
+		const room = Math.min( panelRect.bottom - strip, window.innerHeight ) - menu.getBoundingClientRect().top - 8;
+		menu.style.maxHeight = Math.max( room, 120 ) + 'px';
+	};
+
 	const setMenu = ( open, focusItem ) => {
 		if ( ! menu ) {
 			return;
 		}
 		menu.hidden = ! open;
 		moreToggle.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+		if ( open ) {
+			fitMenu();
+		}
 		if ( open && focusItem ) {
 			menuItems()[ 0 ]?.focus();
 		}
@@ -424,6 +438,11 @@
 		document.addEventListener( 'click', ( event ) => {
 			if ( ! menu.hidden && ! event.target.closest( '.svs__more' ) ) {
 				setMenu( false );
+			}
+		} );
+		window.addEventListener( 'resize', () => {
+			if ( ! menu.hidden ) {
+				fitMenu();
 			}
 		} );
 	}

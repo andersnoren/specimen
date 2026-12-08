@@ -473,6 +473,9 @@
 	inset-block-start: calc(100% + 4 * var(--svs-u));
 	inset-inline-end: 0;
 	min-width: calc(200 * var(--svs-u));
+	overflow-y: auto; /* With the height the script gives it on short screens. */
+	overscroll-behavior: contain;
+	scroll-padding-block: calc(8 * var(--svs-u));
 	padding: calc(8 * var(--svs-u));
 	position: absolute;
 	z-index: 2;
@@ -502,6 +505,11 @@
 	background: none;
 	color: var(--svs-disabled);
 	cursor: default;
+}
+
+/* Scroll rather than squeeze the items when the menu is short. */
+.svs__menu > * {
+	flex-shrink: 0;
 }
 
 /* The developer tools, under a small heading like the group names. */
