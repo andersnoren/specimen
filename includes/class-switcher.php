@@ -448,6 +448,14 @@ final class Switcher {
 						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'style-variation-switcher' ),
 						'copy'        => __( 'Copy', 'style-variation-switcher' ),
 						'copied'      => __( 'Copied', 'style-variation-switcher' ),
+						'levels'      => array(
+							'aaa'   => 'AAA',
+							'aa'    => 'AA',
+							/* translators: The contrast level for large text only (WCAG AA, 3:1). */
+							'large' => __( 'AA large', 'style-variation-switcher' ),
+							/* translators: Too little contrast for WCAG AA. */
+							'fail'  => __( 'Low', 'style-variation-switcher' ),
+						),
 						'linkCopied'  => __( 'Link copied', 'style-variation-switcher' ),
 						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 					),
@@ -708,6 +716,7 @@ final class Switcher {
 
 		$variations = Variations::get();
 		$selection  = Selection::get();
+		$currents   = array();
 		$labels     = array(
 			'style'      => __( 'Styles', 'style-variation-switcher' ),
 			'color'      => __( 'Colors', 'style-variation-switcher' ),
@@ -748,22 +757,26 @@ final class Switcher {
 						 * @param string $stylesheet The active theme's stylesheet.
 						 */
 						self::the_extra( 'style_variation_switcher_before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
-						$options  = array(
+						$options            = array(
 							'' => array(
 								'title' => __( 'Default', 'style-variation-switcher' ),
 								'data'  => Variations::get_theme_defaults(),
 							),
 						) + $variations[ $group ];
-						$current  = '' !== $selection[ $group ] && isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ]['title'] : '';
-						$label_id = 'svs-label-' . $group;
+						$current            = '' !== $selection[ $group ] && isset( $options[ $selection[ $group ] ] ) ? $options[ $selection[ $group ] ]['title'] : '';
+						$currents[ $group ] = $current ? $current : $options['']['title'];
+						$label_id           = 'svs-label-' . $group;
 						?>
 						<div class="svs__group" role="group" aria-labelledby="<?php echo esc_attr( $label_id ); ?>">
-							<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>">
-								<span class="svs__group-name"><?php echo esc_html( $labels[ $group ] ); ?></span>
-								<?php if ( $current ) : ?>
-									<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
-								<?php endif; ?>
-							</p>
+							<div class="svs__group-head">
+								<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>">
+									<span class="svs__group-name"><?php echo esc_html( $labels[ $group ] ); ?></span>
+									<?php if ( $current ) : ?>
+										<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
+									<?php endif; ?>
+								</p>
+								<?php Details::the_button( $group ); ?>
+							</div>
 							<div class="svs__grid svs__grid--<?php echo esc_attr( $group ); ?>">
 								<?php
 								foreach ( $options as $slug => $variation ) {
@@ -795,6 +808,13 @@ final class Switcher {
 					self::the_extra( 'style_variation_switcher_panel_end', 'end', Selection::get_switcher_type(), $stylesheet );
 					?>
 				</div>
+
+				<?php
+				// The details of the current colors and fonts, each in place of the groups when opened.
+				foreach ( $currents as $group => $current ) {
+					Details::the_view( $group, $labels[ $group ], $current );
+				}
+				?>
 
 				<?php self::the_theme(); ?>
 				<span class="svs__status" role="status"></span>

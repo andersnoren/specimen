@@ -502,6 +502,155 @@
 	}
 
 	/*
+	 * The details views of Colors and Typography, in place of the groups: the panel keeps its height and the view
+	 * scrolls. Colors are resolved here, so every CSS color format and custom property works, and contrast is
+	 * worked out from the colors as the page shows them.
+	 */
+	const body = panel.querySelector( '.svs__body' );
+	let detailsOpen = null;
+
+	// A style value as CSS: "var:preset|color|base" becomes var(--wp--preset--color--base).
+	const toCss = ( value ) =>
+		String( value ).replace( /^var:(preset|custom)\|(.+)$/, ( match, kind, rest ) => 'var(--wp--' + kind + '--' + rest.split( '|' ).map( ( part ) => part.replace( /([a-z])([A-Z0-9])/g, '$1-$2' ).toLowerCase() ).join( '--' ) + ')' );
+
+	// A color as the page shows it, in sRGB: through a hidden element (for custom properties) and a canvas (for any
+	// color format the browser knows).
+	let canvasContext = null;
+	const toRgb = ( value ) => {
+		if ( ! value ) {
+			return null;
+		}
+		const probe = document.createElement( 'span' );
+		probe.style.display = 'none';
+		probe.style.color = toCss( value );
+		document.body.append( probe );
+		const computed = getComputedStyle( probe ).color;
+		probe.remove();
+		if ( ! canvasContext ) {
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = 1;
+			canvas.height = 1;
+			canvasContext = canvas.getContext( '2d', { willReadFrequently: true } );
+		}
+		canvasContext.clearRect( 0, 0, 1, 1 );
+		canvasContext.fillStyle = '#000';
+		canvasContext.fillStyle = computed;
+		canvasContext.fillRect( 0, 0, 1, 1 );
+		const [ r, g, b, a ] = canvasContext.getImageData( 0, 0, 1, 1 ).data;
+		return a ? [ r, g, b ] : null;
+	};
+
+	const contrast = ( one, two ) => {
+		const [ light, dark ] = [ luminance( one ), luminance( two ) ].sort( ( x, y ) => y - x );
+		return ( light + 0.05 ) / ( dark + 0.05 );
+	};
+
+	// "12.6:1" and a WCAG label: AAA from 7:1, AA from 4.5:1, AA for large text from 3:1.
+	const showRatio = ( element, ratio ) => {
+		const level = ratio >= 7 ? 'aaa' : ratio >= 4.5 ? 'aa' : ratio >= 3 ? 'large' : 'fail';
+		const label = document.createElement( 'span' );
+		label.className = 'svs__badge is-' + level;
+		label.textContent = config.i18n.levels[ level ];
+		element.replaceChildren( ( Math.floor( ratio * 10 ) / 10 ).toFixed( 1 ) + ':1', label );
+	};
+
+	const fillColors = ( view ) => {
+		if ( view.dataset.filled ) {
+			return;
+		}
+		view.dataset.filled = '1';
+		const pairs = view.querySelector( '.svs__pairs' );
+		const background = toRgb( pairs && pairs.dataset.background ) || toRgb( getComputedStyle( document.body ).backgroundColor ) || [ 255, 255, 255 ];
+		view.querySelectorAll( '.svs__pair' ).forEach( ( pair ) => {
+			const fg = toRgb( pair.dataset.fg );
+			const bg = toRgb( pair.dataset.bg ) || background;
+			const sample = pair.querySelector( '.svs__pair-sample' );
+			sample.style.color = toCss( pair.dataset.fg );
+			sample.style.backgroundColor = 'rgb(' + bg.join( ',' ) + ')';
+			if ( fg ) {
+				showRatio( pair.querySelector( '.svs__ratio' ), contrast( fg, bg ) );
+			}
+		} );
+		view.querySelectorAll( '.svs__color' ).forEach( ( row ) => {
+			row.querySelector( '.svs__color-swatch' ).style.background = row.dataset.color;
+			const rgb = toRgb( row.dataset.color );
+			if ( rgb ) {
+				showRatio( row.querySelector( '.svs__ratio' ), contrast( rgb, background ) );
+			}
+		} );
+	};
+
+	const setDetails = ( group ) => {
+		const opening = group ? panel.querySelector( '#svs-details-' + group ) : null;
+		const current = detailsOpen;
+		if ( current ) {
+			current.hidden = true;
+			current.style.height = '';
+		}
+		panel.querySelectorAll( '[data-svs-details]' ).forEach( ( button ) => button.setAttribute( 'aria-expanded', String( button.dataset.svsDetails === group ) ) );
+		if ( opening ) {
+			// The same height as the groups, so the panel doesn't change size.
+			const height = body.offsetHeight;
+			body.hidden = true;
+			opening.hidden = false;
+			opening.style.height = height + 'px';
+			if ( 'color' === group ) {
+				fillColors( opening );
+			}
+			opening.querySelector( '.svs__details-body' ).scrollTop = 0;
+			opening.querySelector( '.svs__details-back' ).focus();
+		} else {
+			body.hidden = false;
+		}
+		detailsOpen = opening;
+		return current;
+	};
+
+	panel.querySelectorAll( '[data-svs-details]' ).forEach( ( button ) =>
+		button.addEventListener( 'click', () => {
+			root.querySelector( '.svs__tooltip' ).hidden = true;
+			setDetails( button.dataset.svsDetails );
+		} )
+	);
+
+	panel.querySelectorAll( '.svs__details-back' ).forEach( ( back ) =>
+		back.addEventListener( 'click', () => {
+			const closed = setDetails( null );
+			const button = closed && panel.querySelector( '[data-svs-details="' + closed.id.replace( 'svs-details-', '' ) + '"]' );
+			if ( button ) {
+				button.focus();
+			}
+		} )
+	);
+
+	// Back to the groups when the panel closes.
+	document.addEventListener( 'style-variation-switcher:close', () => {
+		if ( detailsOpen ) {
+			setDetails( null );
+		}
+	} );
+
+	// Values copy on click, and read "Copied" for a moment.
+	panel.querySelectorAll( '.svs__copy-value' ).forEach( ( button ) =>
+		button.addEventListener( 'click', () => {
+			if ( ! navigator.clipboard ) {
+				return;
+			}
+			navigator.clipboard.writeText( button.dataset.value ).then( () => {
+				const text = button.dataset.label || button.textContent;
+				button.dataset.label = text;
+				button.textContent = config.i18n.copied;
+				const status = button.closest( '.svs__details' ).querySelector( '.svs__details-status' );
+				status.textContent = config.i18n.copied;
+				setTimeout( () => {
+					button.textContent = text;
+					status.textContent = '';
+				}, 1200 );
+			}, () => {} );
+		} )
+	);
+
+	/*
 	 * A tile's name shows in a tooltip on hover and keyboard focus, like in the Site Editor. It's positioned on the
 	 * page rather than in the panel, so the panel's scrolling doesn't clip it.
 	 */
