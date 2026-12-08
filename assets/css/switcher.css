@@ -744,6 +744,13 @@
 	white-space: nowrap;
 }
 
+/* A line before each family of colors in the palette. */
+.svs .svs__colors > li.has-divider {
+	border-top: 1px solid var(--svs-line);
+	margin-top: calc(4 * var(--svs-u));
+	padding-top: calc(12 * var(--svs-u));
+}
+
 /* Values copy on click: monospace, with a hover like a link's. */
 .svs__copy-value {
 	align-self: flex-start;

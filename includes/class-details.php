@@ -130,13 +130,8 @@ final class Details {
 
 		<p class="svs__details-heading"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__colors">
-			<?php foreach ( self::get_presets( array( 'color', 'palette' ) ) as $color ) : ?>
-				<?php
-				if ( empty( $color['color'] ) ) {
-					continue;
-				}
-				?>
-				<li class="svs__color" data-color="<?php echo esc_attr( $color['color'] ); ?>">
+			<?php foreach ( self::get_palette() as $color ) : ?>
+				<li class="svs__color<?php echo $color['divider'] ? ' has-divider' : ''; ?>" data-color="<?php echo esc_attr( $color['color'] ); ?>">
 					<span class="svs__color-swatch" aria-hidden="true"></span>
 					<span class="svs__color-text">
 						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $color['slug'] ); ?></span>
@@ -149,6 +144,42 @@ final class Details {
 		<p class="svs__details-note"><?php esc_html_e( 'Contrast against the background. AA needs 4.5:1 for text, and 3:1 for large text.', 'style-variation-switcher' ); ?></p>
 		<span class="svs__details-status" role="status"></span>
 		<?php
+	}
+
+	/**
+	 * The palette, with a divider before each family of colors, like Hemingway's "Base", "Base 2", then "Contrast"
+	 * to "Contrast 5": colors next to each other whose slugs match apart from a number at the end. A divider only
+	 * goes where a family of two or more colors starts or ends, so a palette without families stays one list.
+	 *
+	 * @return array[] Colors with a value, each with "divider" set.
+	 */
+	private static function get_palette() {
+		$runs = array();
+		foreach ( self::get_presets( array( 'color', 'palette' ) ) as $color ) {
+			if ( empty( $color['color'] ) ) {
+				continue;
+			}
+			$slug   = isset( $color['slug'] ) ? (string) $color['slug'] : '';
+			$family = preg_replace( '/-?\d+$/', '', $slug );
+			$family = '' === $family ? $slug : $family;
+			$last   = count( $runs ) - 1;
+			if ( $last >= 0 && $runs[ $last ]['family'] === $family ) {
+				$runs[ $last ]['colors'][] = $color;
+			} else {
+				$runs[] = array(
+					'family' => $family,
+					'colors' => array( $color ),
+				);
+			}
+		}
+		$palette = array();
+		foreach ( $runs as $index => $run ) {
+			foreach ( $run['colors'] as $position => $color ) {
+				$color['divider'] = $index > 0 && 0 === $position && ( count( $run['colors'] ) > 1 || count( $runs[ $index - 1 ]['colors'] ) > 1 );
+				$palette[]        = $color;
+			}
+		}
+		return $palette;
 	}
 
 	/**
