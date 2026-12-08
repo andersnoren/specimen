@@ -527,7 +527,7 @@
 	width: 1px;
 }
 
-/* The number of issues next to Check presets. */
+/* The number of issues next to Check for issues. */
 .svs__menu .svs__menu-count {
 	background: var(--svs-line);
 	border-radius: calc(9 * var(--svs-u));

@@ -92,9 +92,9 @@ final class Switcher {
 		$items[] = array(
 			'kind'         => 'checks',
 			/* translators: Checks for problems in the theme's style variation files. */
-			'label'        => __( 'Check presets', 'style-variation-switcher' ),
+			'label'        => __( 'Check for issues', 'style-variation-switcher' ),
 			'url'          => self::get_json_url( 'checks' ),
-			'title'        => __( 'Preset checks', 'style-variation-switcher' ),
+			'title'        => __( 'Issues', 'style-variation-switcher' ),
 			'path'         => self::get_checks_summary( $checks ),
 			'editor_label' => '',
 			'editor_url'   => '',
