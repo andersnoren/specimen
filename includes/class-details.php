@@ -218,12 +218,7 @@ final class Details {
 				if ( empty( $size['size'] ) ) {
 					continue;
 				}
-				$value = (string) $size['size'];
-				if ( isset( $size['fluid']['min'], $size['fluid']['max'] ) ) {
-					$value = $size['fluid']['min'] . ' – ' . $size['fluid']['max'];
-				} elseif ( isset( $size['fluid']['min'] ) ) {
-					$value = $size['fluid']['min'] . ' – ' . $size['size'];
-				}
+				$value = self::get_size_range( $size );
 				?>
 				<li class="svs__size">
 					<span class="svs__size-name"><?php echo esc_html( isset( $size['name'] ) ? $size['name'] : $size['slug'] ); ?></span>
@@ -292,6 +287,50 @@ final class Details {
 			$fonts[ $key ]['uses']  = array_values( $fonts[ $key ]['uses'] );
 		}
 		return array_values( $fonts );
+	}
+
+	/**
+	 * A font size as the page uses it: WordPress's own value for the preset (with fluid sizes worked out, whether set
+	 * per size, partly, or for the whole theme), and a clamp() as the range from its minimum to its maximum, like
+	 * "20px – 23px". Other values, like min() or a plain size, as they are.
+	 *
+	 * @param array $size A font size preset.
+	 * @return string
+	 */
+	private static function get_size_range( $size ) {
+		$value = function_exists( 'wp_get_typography_font_size_value' ) ? wp_get_typography_font_size_value( $size ) : $size['size'];
+		$value = trim( (string) ( $value ? $value : $size['size'] ) );
+		if ( ! preg_match( '/^clamp\((.*)\)$/is', $value, $match ) ) {
+			return $value;
+		}
+		// The arguments at the top level, so commas inside calc() or var() don't split them.
+		$arguments = array();
+		$depth     = 0;
+		$current   = '';
+		foreach ( str_split( $match[1] ) as $character ) {
+			if ( ',' === $character && 0 === $depth ) {
+				$arguments[] = trim( $current );
+				$current     = '';
+				continue;
+			}
+			$depth   += '(' === $character ? 1 : ( ')' === $character ? -1 : 0 );
+			$current .= $character;
+		}
+		$arguments[] = trim( $current );
+		return 3 === count( $arguments ) ? self::round_size( $arguments[0] ) . ' – ' . self::round_size( $arguments[2] ) : $value;
+	}
+
+	/**
+	 * A size with at most two decimals, like "17.91px" for WordPress's computed "17.905px".
+	 *
+	 * @param string $size A size.
+	 * @return string
+	 */
+	private static function round_size( $size ) {
+		if ( ! preg_match( '/^(-?\d*\.?\d+)([a-z%]*)$/i', $size, $match ) ) {
+			return $size;
+		}
+		return rtrim( rtrim( number_format( (float) $match[1], 2, '.', '' ), '0' ), '.' ) . $match[2];
 	}
 
 	/**
