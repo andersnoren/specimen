@@ -690,6 +690,15 @@
 		}
 	} catch ( e ) {}
 
+	// The folded palette on phones opens and closes in place.
+	panel.querySelectorAll( '.svs__palette-toggle' ).forEach( ( toggle ) =>
+		toggle.addEventListener( 'click', () => {
+			const open = 'true' !== toggle.getAttribute( 'aria-expanded' );
+			toggle.setAttribute( 'aria-expanded', String( open ) );
+			toggle.closest( '.svs__palette' ).classList.toggle( 'is-open', open );
+		} )
+	);
+
 	// Values copy on click, and read "Copied" for a moment.
 	panel.querySelectorAll( '.svs__copy-value' ).forEach( ( button ) =>
 		button.addEventListener( 'click', () => {

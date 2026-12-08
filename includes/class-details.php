@@ -149,8 +149,30 @@ final class Details {
 			<?php endforeach; ?>
 		</ul>
 
+		<?php
+		/*
+		 * On phones the palette is folded behind a row with its size and a few of its colors, so the first screen is
+		 * about contrast; copying values is desktop work. The row is hidden on larger screens.
+		 */
+		?>
+		<div class="svs__palette">
 		<p class="svs__details-heading"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></p>
-		<ul class="svs__colors">
+		<button type="button" class="svs__palette-toggle" aria-expanded="false" aria-controls="svs-palette-colors">
+			<span class="svs__palette-label"><?php esc_html_e( 'Palette', 'style-variation-switcher' ); ?></span>
+			<span class="svs__palette-summary">
+				<?php
+				/* translators: %d: The number of colors in the palette. */
+				echo esc_html( sprintf( _n( '%d color', '%d colors', count( $palette ), 'style-variation-switcher' ), count( $palette ) ) );
+				?>
+				<span class="svs__palette-dots" aria-hidden="true">
+					<?php foreach ( array_slice( $palette, 0, 6 ) as $color ) : ?>
+						<span style="background: <?php echo esc_attr( $color['color'] ); ?>"></span>
+					<?php endforeach; ?>
+				</span>
+				<svg class="svs__palette-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+			</span>
+		</button>
+		<ul class="svs__colors" id="svs-palette-colors">
 			<?php
 			foreach ( $palette as $color ) :
 				$slug     = isset( $color['slug'] ) ? (string) $color['slug'] : '';
@@ -172,6 +194,7 @@ final class Details {
 				</li>
 			<?php endforeach; ?>
 		</ul>
+		</div>
 		<span class="svs__details-status" role="status"></span>
 		<?php
 	}
