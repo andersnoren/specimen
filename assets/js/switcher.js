@@ -690,12 +690,28 @@
 		}
 	} catch ( e ) {}
 
-	// The folded palette on phones opens and closes in place.
+	/*
+	 * The palette opens and closes in place. It's open at first on larger screens and folded on phones; after that,
+	 * it stays as it was last left (localStorage svsPalette), across picks and reloads.
+	 */
+	const setPalette = ( open ) =>
+		panel.querySelectorAll( '.svs__palette' ).forEach( ( palette ) => {
+			palette.classList.toggle( 'is-open', open );
+			palette.querySelector( '.svs__palette-toggle' ).setAttribute( 'aria-expanded', String( open ) );
+		} );
+	let paletteOpen = ! window.matchMedia( '(max-width: 600px)' ).matches;
+	try {
+		const stored = localStorage.getItem( 'svsPalette' );
+		paletteOpen = stored ? 'open' === stored : paletteOpen;
+	} catch ( e ) {}
+	setPalette( paletteOpen );
 	panel.querySelectorAll( '.svs__palette-toggle' ).forEach( ( toggle ) =>
 		toggle.addEventListener( 'click', () => {
 			const open = 'true' !== toggle.getAttribute( 'aria-expanded' );
-			toggle.setAttribute( 'aria-expanded', String( open ) );
-			toggle.closest( '.svs__palette' ).classList.toggle( 'is-open', open );
+			setPalette( open );
+			try {
+				localStorage.setItem( 'svsPalette', open ? 'open' : 'closed' );
+			} catch ( e ) {}
 		} )
 	);
 

@@ -831,9 +831,73 @@
 	white-space: nowrap;
 }
 
-/* The row that folds the palette on phones; not on larger screens. */
-.svs__palette-toggle {
+/*
+ * The palette, folded behind a row with its size and first colors, between lines, opening in place: open at first on
+ * larger screens, where it's the list to copy values from, and folded on phones, where contrast comes first.
+ */
+.svs__palette > .svs__details-heading,
+.svs__palette:not(.is-open) > .svs__colors {
 	display: none;
+}
+
+.svs__palette-toggle {
+	align-items: center;
+	border-bottom: 1px solid var(--svs-line);
+	border-top: 1px solid var(--svs-line);
+	cursor: pointer;
+	display: flex;
+	gap: calc(8 * var(--svs-u));
+	justify-content: space-between;
+	margin-top: calc(16 * var(--svs-u));
+	min-height: 44px;
+	width: 100%;
+}
+
+.svs__palette.is-open .svs__palette-toggle {
+	border-bottom: 0;
+	margin-bottom: calc(4 * var(--svs-u));
+}
+
+.svs__palette-label {
+	color: var(--svs-text-weak);
+	font-size: var(--svs-font-xs);
+	font-weight: var(--svs-weight-emphasis);
+	text-transform: uppercase;
+}
+
+.svs__palette-summary {
+	align-items: center;
+	color: var(--svs-text-weak);
+	display: flex;
+	font-size: var(--svs-font-sm);
+	gap: calc(8 * var(--svs-u));
+}
+
+.svs__palette-dots {
+	display: flex;
+	padding-inline-start: calc(4 * var(--svs-u));
+}
+
+/* Overlapping, each ringed in white so neighbors stay apart. */
+.svs__palette-dots > span {
+	border-radius: 50%;
+	box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+	height: calc(14 * var(--svs-u));
+	margin-inline-start: calc(-4 * var(--svs-u));
+	width: calc(14 * var(--svs-u));
+}
+
+.svs__palette-chevron {
+	flex-shrink: 0;
+	transition: transform 0.15s;
+}
+
+.svs__palette.is-open .svs__palette-chevron {
+	transform: rotate(90deg);
+}
+
+[dir="rtl"] .svs__palette:not(.is-open) .svs__palette-chevron {
+	transform: scaleX(-1);
 }
 
 /* A line before each family of colors in the palette. */
@@ -1816,72 +1880,6 @@ html.svs-scroll-locked body {
 	.svs__body .svs__tile[aria-pressed="true"]::after {
 		color: var(--svs-text);
 		font-weight: var(--svs-weight-emphasis);
-	}
-
-	/* The palette folded behind a row with its size and first colors, between lines, opening in place. */
-	.svs__palette > .svs__details-heading,
-	.svs__palette:not(.is-open) > .svs__colors {
-		display: none;
-	}
-
-	.svs__palette-toggle {
-		align-items: center;
-		border-bottom: 1px solid var(--svs-line);
-		border-top: 1px solid var(--svs-line);
-		cursor: pointer;
-		display: flex;
-		gap: calc(8 * var(--svs-u));
-		justify-content: space-between;
-		margin-top: calc(16 * var(--svs-u));
-		min-height: 44px;
-		width: 100%;
-	}
-
-	.svs__palette.is-open .svs__palette-toggle {
-		border-bottom: 0;
-		margin-bottom: calc(4 * var(--svs-u));
-	}
-
-	.svs__palette-label {
-		color: var(--svs-text-weak);
-		font-size: var(--svs-font-xs);
-		font-weight: var(--svs-weight-emphasis);
-		text-transform: uppercase;
-	}
-
-	.svs__palette-summary {
-		align-items: center;
-		color: var(--svs-text-weak);
-		display: flex;
-		font-size: var(--svs-font-sm);
-		gap: calc(8 * var(--svs-u));
-	}
-
-	.svs__palette-dots {
-		display: flex;
-		padding-inline-start: calc(4 * var(--svs-u));
-	}
-
-	/* Overlapping, each ringed in white so neighbors stay apart. */
-	.svs__palette-dots > span {
-		border-radius: 50%;
-		box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-		height: calc(14 * var(--svs-u));
-		margin-inline-start: calc(-4 * var(--svs-u));
-		width: calc(14 * var(--svs-u));
-	}
-
-	.svs__palette-chevron {
-		flex-shrink: 0;
-		transition: transform 0.15s;
-	}
-
-	.svs__palette.is-open .svs__palette-chevron {
-		transform: rotate(90deg);
-	}
-
-	[dir="rtl"] .svs__palette:not(.is-open) .svs__palette-chevron {
-		transform: scaleX(-1);
 	}
 
 	/* The details view's row too, without a scrollbar, as touch scrolling needs none. */
