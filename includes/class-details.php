@@ -127,7 +127,7 @@ final class Details {
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Contrast', 'style-variation-switcher' ); ?></p>
 		<?php // The summary is filled in by the script, which works out the ratios. ?>
-		<p class="svs__details-intro"><span class="svs__pairs-summary"></span> <?php esc_html_e( 'AA needs 4.5:1 for text, or 3:1 for large text.', 'style-variation-switcher' ); ?></p>
+		<p class="svs__details-intro"></p>
 		<ul class="svs__pairs" data-background="<?php echo esc_attr( $background ); ?>">
 			<?php foreach ( self::get_pairs( $styles, $background ) as $pair ) : ?>
 				<li class="svs__pair" data-fg="<?php echo esc_attr( $pair['fg'] ); ?>" data-bg="<?php echo esc_attr( $pair['bg'] ); ?>">

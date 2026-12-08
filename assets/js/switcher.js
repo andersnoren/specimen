@@ -564,6 +564,10 @@
 		const label = document.createElement( 'span' );
 		label.className = 'svs__badge is-' + level;
 		label.textContent = config.i18n.levels[ level ];
+		// The large-text rule, where it makes the difference.
+		if ( 'large' === level ) {
+			label.title = config.i18n.largeOnly;
+		}
 		element.replaceChildren( text, label );
 	};
 
@@ -600,10 +604,10 @@
 		view.querySelectorAll( '.svs__color' ).forEach( ( row ) => {
 			row.querySelector( '.svs__color-swatch' ).style.background = row.dataset.color;
 		} );
-		// "All pairs pass AA." or "5 of 6 pairs pass AA.", before the rows.
-		const summary = view.querySelector( '.svs__pairs-summary' );
+		// "All 6 pass AA (4.5:1)." or "4 of 6 pass AA (4.5:1).", before the rows.
+		const summary = view.querySelector( '.svs__details-intro' );
 		if ( summary && measured ) {
-			summary.textContent = passing === measured ? config.i18n.allPass : config.i18n.somePass.replace( '%1$d', passing ).replace( '%2$d', measured );
+			summary.textContent = passing === measured ? config.i18n.allPass.replace( '%d', measured ) : config.i18n.somePass.replace( '%1$d', passing ).replace( '%2$d', measured );
 		}
 	};
 
