@@ -771,9 +771,8 @@ final class Switcher {
 							<div class="svs__group-head">
 								<p class="svs__group-title" id="<?php echo esc_attr( $label_id ); ?>">
 									<span class="svs__group-name"><?php echo esc_html( $labels[ $group ] ); ?></span>
-									<?php if ( $current ) : ?>
-										<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
-									<?php endif; ?>
+									<?php // The current pick, "Default" for the theme's own, so it's named without hovering, also on touch. ?>
+									<span class="svs__group-current"><?php echo esc_html( $currents[ $group ] ); ?></span>
 								</p>
 								<?php Details::the_button( $group ); ?>
 							</div>
