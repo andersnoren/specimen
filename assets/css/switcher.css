@@ -688,7 +688,7 @@
 	overflow-x: auto;
 	/* Full width, like the header's, between the parts that stay put and the parts that scroll. */
 	border-bottom: 1px solid var(--svs-line);
-	padding: calc(10 * var(--svs-u)) var(--svs-inset) calc(10 * var(--svs-u));
+	padding: calc(10 * var(--svs-u)) var(--svs-inset) var(--svs-inset);
 	scrollbar-width: thin;
 }
 
