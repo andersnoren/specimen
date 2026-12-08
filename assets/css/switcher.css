@@ -1111,8 +1111,11 @@ html.svs-scroll-locked body {
 
 .svs__finding-severity {
 	border-radius: var(--svs-radius-sm);
+	box-sizing: border-box;
 	display: block;
 	flex-shrink: 0;
+	min-width: var(--svs-severity-width, 0);
+	text-align: center;
 	font-size: var(--svs-font-xs);
 	font-weight: var(--svs-weight-emphasis);
 	padding: calc(2 * var(--svs-u)) calc(6 * var(--svs-u));

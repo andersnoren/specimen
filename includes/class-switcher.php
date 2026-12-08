@@ -337,8 +337,10 @@ final class Switcher {
 			'empty'    => __( 'No issues found.', 'style-variation-switcher' ),
 			'error'    => __( 'Error', 'style-variation-switcher' ),
 			'warning'  => __( 'Warning', 'style-variation-switcher' ),
+			/* translators: %d: A line number, shortened like in code editors' "Ln 12". */
+			'line'     => __( 'Ln %d', 'style-variation-switcher' ),
 			/* translators: %d: A line number. */
-			'line'     => __( 'Line %d', 'style-variation-switcher' ),
+			'lineName' => __( 'Line %d', 'style-variation-switcher' ),
 			'findings' => $findings,
 		);
 	}

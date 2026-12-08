@@ -205,12 +205,13 @@ final class Checks {
 						$path,
 						self::find_line( $path, '"' . self::TYPES[ $reference['type'] ][1] . '"' ),
 						sprintf(
-							/* translators: 1: A file name, like "theme.json". 2: A line number. 3: A preset type, like "color". 4: A preset slug. */
-							__( 'When this is picked, %1$s (line %2$d) uses the %3$s “%4$s”, which this file doesn’t define. Its presets of that type replace the theme’s.', 'style-variation-switcher' ),
+							/* translators: 1: A preset type, like "color". 2: A preset slug. 3: A file name, like "theme.json". 4: A line number. 5: A preset type in plural, like "colors". */
+							__( 'Doesn’t define the %1$s “%2$s”, which %3$s uses on line %4$d. This preset’s %5$s replace the theme’s, so it’s missing while the preset is picked.', 'style-variation-switcher' ),
+							self::type_name( $reference['type'] ),
+							$reference['slug'],
 							$theme_file ? basename( $theme_file ) : 'theme.json',
 							$theme_file ? self::find_line( $theme_file, $reference['text'] ) : 0,
-							self::type_name( $reference['type'] ),
-							$reference['slug']
+							self::type_name( $reference['type'], true )
 						)
 					);
 				}
@@ -304,13 +305,19 @@ final class Checks {
 						'warning',
 						$path,
 						1,
-						sprintf(
-							/* translators: 1: A folder name, like "colors". 2: A list of properties, like "typography and spacing". 3: A group name, like "Styles". 4: A group name, like "Colors". */
-							__( 'It’s in the %1$s folder, but it also sets %2$s, so WordPress lists it under %3$s, not %4$s.', 'style-variation-switcher' ),
-							$folder,
-							$other ? wp_sprintf( '%l', $other ) : __( 'more than that', 'style-variation-switcher' ),
+						$other ? sprintf(
+							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". 4: A list of properties, like "typography and spacing". */
+							__( 'Listed under %1$s instead of %2$s, because besides %3$s it also sets %4$s.', 'style-variation-switcher' ),
 							$names[ $group ],
-							$names[ $meant ]
+							$names[ $meant ],
+							'color' === $meant ? __( 'colors', 'style-variation-switcher' ) : __( 'typography', 'style-variation-switcher' ),
+							wp_sprintf( '%l', $other )
+						) : sprintf(
+							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". */
+							__( 'Listed under %1$s instead of %2$s, because it sets more than %3$s.', 'style-variation-switcher' ),
+							$names[ $group ],
+							$names[ $meant ],
+							'color' === $meant ? __( 'colors', 'style-variation-switcher' ) : __( 'typography', 'style-variation-switcher' )
 						)
 					);
 				}
@@ -327,7 +334,7 @@ final class Checks {
 						self::find_line( $path, '"title"' ),
 						sprintf(
 							/* translators: 1: A group name, like "Colors". 2: A list of files. */
-							__( 'Its title is also used by %2$s, so %1$s shows two presets with the same name.', 'style-variation-switcher' ),
+							__( 'Shares its title with %2$s, so %1$s shows two presets with the same name.', 'style-variation-switcher' ),
 							$names[ $group ],
 							wp_sprintf( '%l', $others )
 						)
@@ -549,10 +556,23 @@ final class Checks {
 	/**
 	 * A preset type's name, for messages.
 	 *
-	 * @param string $type A preset type, like "font-size".
+	 * @param string $type   A preset type, like "font-size".
+	 * @param bool   $plural Whether to return the plural, like "font sizes".
 	 * @return string
 	 */
-	private static function type_name( $type ) {
+	private static function type_name( $type, $plural = false ) {
+		$plurals = array(
+			'color'       => __( 'colors', 'style-variation-switcher' ),
+			'gradient'    => __( 'gradients', 'style-variation-switcher' ),
+			'duotone'     => __( 'duotone filters', 'style-variation-switcher' ),
+			'font-family' => __( 'font families', 'style-variation-switcher' ),
+			'font-size'   => __( 'font sizes', 'style-variation-switcher' ),
+			'spacing'     => __( 'spacing sizes', 'style-variation-switcher' ),
+			'shadow'      => __( 'shadows', 'style-variation-switcher' ),
+		);
+		if ( $plural ) {
+			return $plurals[ $type ];
+		}
 		$names = array(
 			'color'       => __( 'color', 'style-variation-switcher' ),
 			'gradient'    => __( 'gradient', 'style-variation-switcher' ),

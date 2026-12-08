@@ -705,6 +705,7 @@
 					const line = document.createElement( 'span' );
 					line.className = 'svs__finding-line';
 					line.textContent = report.line.replace( '%d', finding.line );
+					line.title = report.lineName.replace( '%d', finding.line );
 					button.append( line );
 				}
 				button.addEventListener( 'click', () => {
@@ -727,6 +728,15 @@
 			code.style.removeProperty( '--svs-digits' );
 			code.classList.add( 'is-report' );
 			code.replaceChildren( container );
+		};
+
+		// The report's labels share the widest one's width, so the messages line up. Measured once it's on screen.
+		const alignReport = () => {
+			const container = code.querySelector( '.svs__report' );
+			const widths = container ? Array.from( container.querySelectorAll( '.svs__finding-severity' ), ( label ) => label.offsetWidth ) : [];
+			if ( widths.length ) {
+				container.style.setProperty( '--svs-severity-width', Math.max( ...widths ) + 'px' );
+			}
 		};
 
 		const showMessage = ( message ) => {
@@ -801,6 +811,7 @@
 				codeFrame.scrollTop = 0;
 				codeFrame.scrollLeft = 0;
 				done();
+				alignReport();
 				// A file opened from the checks: its line, marked and in view.
 				const row = shown.line ? code.querySelector( '.svs__row[data-line="' + shown.line + '"]' ) : null;
 				if ( row ) {
