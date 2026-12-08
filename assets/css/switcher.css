@@ -194,6 +194,15 @@
 	width: calc(20 * var(--svs-u));
 }
 
+/*
+ * Core's icon library (wp_get_icon) prints SVGs without a fill, so they'd be black wherever the theme doesn't set one,
+ * like on a dark button. Our own copies say fill="none" and set their colors on the paths, so they're left alone.
+ */
+.svs svg:not([fill]),
+:where(.svs-toggle) svg:not([fill]) {
+	fill: currentColor;
+}
+
 /* One icon at a time: the Styles icon while closed, the × while open. */
 .svs__icon svg {
 	display: block;
