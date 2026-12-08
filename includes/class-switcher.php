@@ -49,25 +49,22 @@ final class Switcher {
 	 * The developer tools' links: the theme's theme.json and the file of each picked variation, opening in a code
 	 * editor, then the merged theme.json data.
 	 *
-	 * @return array[] Links, each with "label", "url", "protocols" (allowed URL schemes) and "new_tab".
+	 * @return array[] Links, each with "label", "title" (a tooltip), "url", "protocols" (allowed URL schemes) and
+	 *                 "new_tab".
 	 */
 	private static function get_developer_links() {
 		$links = array();
-		$files = array();
 		foreach ( array( get_stylesheet_directory(), get_template_directory() ) as $directory ) {
 			if ( file_exists( $directory . '/theme.json' ) ) {
-				$files[] = $directory . '/theme.json';
+				$links[] = self::get_file_link( $directory . '/theme.json', 'theme' );
 				break;
 			}
 		}
 		$variations = Variations::get();
 		foreach ( Selection::get() as $group => $slug ) {
 			if ( $slug && ! empty( $variations[ $group ][ $slug ]['file'] ) ) {
-				$files[] = $variations[ $group ][ $slug ]['file'];
+				$links[] = self::get_file_link( $variations[ $group ][ $slug ]['file'], $group );
 			}
-		}
-		foreach ( array_unique( $files ) as $file ) {
-			$links[] = self::get_file_link( $file );
 		}
 
 		$query = array( 'svs-theme-json' => wp_create_nonce( 'svs-theme-json' ) );
@@ -75,6 +72,7 @@ final class Switcher {
 		$url     = Selection::has_query_var() ? Selection::get_url( Selection::get() ) : home_url( '/' );
 		$links[] = array(
 			'label'     => __( 'View merged JSON', 'style-variation-switcher' ),
+			'title'     => '',
 			'url'       => add_query_arg( $query, $url ),
 			'protocols' => null,
 			'new_tab'   => true,
@@ -83,12 +81,14 @@ final class Switcher {
 	}
 
 	/**
-	 * A link that opens a theme file in a code editor, or shows it in the browser when there's no editor link.
+	 * A link that opens a theme file in a code editor, or shows it in the browser when there's no editor link. The
+	 * file's path in the theme is the link's tooltip.
 	 *
 	 * @param string $file The file's full path.
-	 * @return array A link, with "label", "url", "protocols" and "new_tab".
+	 * @param string $kind "theme" for theme.json, or the variation's group.
+	 * @return array A link, with "label", "title", "url", "protocols" and "new_tab".
 	 */
-	private static function get_file_link( $file ) {
+	private static function get_file_link( $file, $kind ) {
 		$file = wp_normalize_path( $file );
 		// The path in the theme's folder, with the parent theme's folder name when it's the parent's file.
 		$theme_root = wp_normalize_path( get_theme_root() ) . '/';
@@ -108,10 +108,23 @@ final class Switcher {
 		 */
 		$url = (string) apply_filters( 'style_variation_switcher_editor_url', 'vscode://file/' . $encoded, $file );
 
+		$open = array(
+			'theme'      => __( 'Open theme.json', 'style-variation-switcher' ),
+			'style'      => __( 'Open style JSON', 'style-variation-switcher' ),
+			'color'      => __( 'Open color JSON', 'style-variation-switcher' ),
+			'typography' => __( 'Open typography JSON', 'style-variation-switcher' ),
+		);
+		$view = array(
+			'theme'      => __( 'View theme.json', 'style-variation-switcher' ),
+			'style'      => __( 'View style JSON', 'style-variation-switcher' ),
+			'color'      => __( 'View color JSON', 'style-variation-switcher' ),
+			'typography' => __( 'View typography JSON', 'style-variation-switcher' ),
+		);
+
 		if ( '' === $url ) {
 			return array(
-				/* translators: %s: A file's path in the theme, like "styles/dark.json". */
-				'label'     => sprintf( __( 'View %s', 'style-variation-switcher' ), $relative ),
+				'label'     => $view[ $kind ],
+				'title'     => $relative,
 				'url'       => str_replace( $theme_root, trailingslashit( get_theme_root_uri() ), $file ),
 				'protocols' => null,
 				'new_tab'   => true,
@@ -119,8 +132,8 @@ final class Switcher {
 		}
 		$scheme = wp_parse_url( $url, PHP_URL_SCHEME );
 		return array(
-			/* translators: %s: A file's path in the theme, like "styles/dark.json". */
-			'label'     => sprintf( __( 'Open %s', 'style-variation-switcher' ), $relative ),
+			'label'     => $open[ $kind ],
+			'title'     => $relative,
 			'url'       => $url,
 			'protocols' => $scheme ? array( $scheme ) : null,
 			'new_tab'   => false,
@@ -418,7 +431,7 @@ final class Switcher {
 					<div class="svs__menu-group" role="group" aria-labelledby="svs-menu-developer">
 						<span id="svs-menu-developer" class="svs__menu-label"><?php esc_html_e( 'Developer', 'style-variation-switcher' ); ?></span>
 						<?php foreach ( $developer_links as $link ) : ?>
-							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'], $link['protocols'] ); ?>"<?php echo $link['new_tab'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $link['label'] ); ?></a>
+							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'], $link['protocols'] ); ?>"<?php echo $link['title'] ? ' title="' . esc_attr( $link['title'] ) . '"' : ''; ?><?php echo $link['new_tab'] ? ' target="_blank" rel="noopener"' : ''; ?>><?php echo esc_html( $link['label'] ); ?></a>
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>
