@@ -37,6 +37,8 @@
 	--svs-primary-active: var(--wpds-color-background-interactive-brand-strong-active, #2e49d9);
 	--svs-primary-text: var(--wpds-color-foreground-interactive-brand-strong, #eff0f2);
 	--svs-neutral-hover: var(--wpds-color-background-interactive-neutral-weak-active, #ededed);
+	--svs-strong: var(--wpds-color-background-interactive-neutral-strong, #2d2d2d);
+	--svs-strong-hover: var(--wpds-color-background-interactive-neutral-strong-active, #1e1e1e);
 	--svs-line: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
 	--svs-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
 	--svs-border-hover: var(--wpds-color-stroke-interactive-neutral, #8d8d8d);
@@ -157,7 +159,7 @@
 /* The button: the Styles icon and the label, dark or light depending on the page (see switcher.js). */
 .svs__toggle {
 	align-items: center;
-	background: var(--svs-text);
+	background: var(--svs-strong);
 	border-radius: var(--svs-radius-sm);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
@@ -165,12 +167,22 @@
 	gap: calc(4 * var(--svs-u));
 	height: var(--svs-button);
 	padding-inline: calc(8 * var(--svs-u)) calc(12 * var(--svs-u));
+	transition: background-color 150ms;
+}
+
+/* Darker on hover, like core's strong neutral buttons. */
+.svs__toggle:hover {
+	background: var(--svs-strong-hover);
 }
 
 .svs[data-tone="light"] .svs__toggle {
 	background: #fff;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
 	color: var(--svs-text);
+}
+
+.svs[data-tone="light"] .svs__toggle:hover {
+	background: var(--svs-neutral-hover);
 }
 
 /* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
@@ -380,6 +392,10 @@
 	.svs__panel.is-closing,
 	.svs.is-floating-off .svs__panel ~ .svs__toggle {
 		animation: none;
+	}
+
+	.svs__toggle {
+		transition: none;
 	}
 }
 
