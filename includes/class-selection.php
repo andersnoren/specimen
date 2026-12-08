@@ -17,6 +17,11 @@ final class Selection {
 	const COOKIE = 'style_variation_switcher';
 
 	/**
+	 * The option listing the saved block styles caches, with when each was saved.
+	 */
+	const BLOCKS_CACHES = 'style_variation_switcher_blocks_caches';
+
+	/**
 	 * Hooks.
 	 */
 	public static function init() {
@@ -207,6 +212,8 @@ final class Selection {
 	 * expires and isn't autoloaded, and leave the shared one to requests without a selection.
 	 *
 	 * With a persistent object cache, transients live there instead of in the options table, so writes are cheap.
+	 *
+	 * At most 20 selections are cached at a time (see set_blocks_cache()).
 	 */
 
 	/**
@@ -256,7 +263,35 @@ final class Selection {
 		if ( ! $key ) {
 			return $value;
 		}
-		set_transient( $key, $value, DAY_IN_SECONDS );
+
+		/*
+		 * Anyone can ask for any combination through a page address, and each cache is about 25 KB, so only a limited
+		 * number are saved at a time. Beyond that, a combination's block styles are built on each page view instead.
+		 * A cache's place frees up when it expires, after a day. The list isn't autoloaded.
+		 */
+		$saved  = get_option( self::BLOCKS_CACHES, array() );
+		$saved  = is_array( $saved ) ? $saved : array();
+		$caches = array_filter(
+			$saved,
+			function ( $time ) {
+				return (int) $time > time() - DAY_IN_SECONDS;
+			}
+		);
+
+		/**
+		 * Filters how many combinations of style variations have their block styles cached at a time.
+		 *
+		 * @param int $limit The number of combinations. Default 20.
+		 */
+		$limit = (int) apply_filters( 'style_variation_switcher_blocks_cache_limit', 20 );
+		if ( isset( $caches[ $key ] ) || count( $caches ) < $limit ) {
+			set_transient( $key, $value, DAY_IN_SECONDS );
+			$caches[ $key ] = time();
+		}
+		// Written only when it changes, since uncached combinations come through here on every page view.
+		if ( $caches !== $saved ) {
+			update_option( self::BLOCKS_CACHES, $caches, false );
+		}
 		return $old_value;
 	}
 }
