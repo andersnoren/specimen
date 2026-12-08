@@ -392,7 +392,6 @@ final class Settings {
 					),
 					__( 'What’s behind “Details”?', 'style-variation-switcher' ) => array(
 						__( '“Details” next to Colors and Typography shows what the current choice uses. For colors: the contrast of text, links and buttons against their backgrounds, and every palette color with its value and its contrast against the background, marked AAA, AA, AA large or low by the accessibility guidelines (WCAG). For typography: each font, with a sample, the weights and styles it loads and what it’s used for, and the font sizes, with the range of fluid ones. Click a color’s value to copy it.', 'style-variation-switcher' ),
-						__( 'It’s shown to everyone who gets the switcher. `style_variation_switcher_show_details` turns it off, for everyone or, with its second argument, for visitors only.', 'style-variation-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),
@@ -439,7 +438,7 @@ final class Settings {
 						__( 'Nothing is sent anywhere, and nothing about visitors is stored on your site.', 'style-variation-switcher' ),
 					),
 					__( 'What does the plugin store on my site?', 'style-variation-switcher' ) => array(
-						__( 'Its settings, and a copy of the block styles for each combination that has been viewed, kept for a day so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the block styles there instead.', 'style-variation-switcher' ),
+						__( 'Its settings, and a copy of the block styles for each combination of variations that has been viewed, for up to 20 combinations at a time, kept for a day, so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the copies there instead.', 'style-variation-switcher' ),
 					),
 				),
 			),
@@ -452,58 +451,8 @@ final class Settings {
 					__( 'What happens when I delete the plugin?', 'style-variation-switcher' ) => array(
 						__( 'Its settings and saved block styles are removed. Cookies and browser storage are left in people’s browsers, where they do nothing without the plugin.', 'style-variation-switcher' ),
 					),
-				),
-			),
-			array(
-				'title'     => __( 'Developers', 'style-variation-switcher' ),
-				'questions' => array(
-					__( 'Which filters are there?', 'style-variation-switcher' ) => array(
-						__( '`style_variation_switcher_can_switch` decides whether a logged-in user can switch and save a choice. It gets whether the user has one of the roles chosen above, and the user’s ID.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_button_label` changes the label of the button that opens the switcher (“Styles” by default), like “Try other styles” on a demo site.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_query_var` changes the name of the `style-variation` parameter in visitors’ page addresses.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_show_floating_button` decides whether the floating button shows. Return false when the switcher opens from a button of your own.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_variations` changes which of the theme’s style variations the switcher offers, and in what order. It gets the variations by group (`style`, `color` and `typography`), keyed by slug. A variation left out can’t be picked, in the switcher or through a page address.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_is_active` turns the switcher off for a request, like on a checkout page. The page then shows your site’s own styles. Conditional tags like `is_page()` work in it.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_menu_items` changes the links in the switcher’s ⋮ menu, like adding “Get this theme” on a demo site. Each link has a `label` and a `url`. Copy link and Reset styles always come last.', 'style-variation-switcher' ),
-					),
-					__( 'What’s in the Developer section of the switcher’s menu?', 'style-variation-switcher' ) => array(
-						__( 'On local and development sites (by `wp_get_environment_type()`), users who can edit theme options can view the theme’s `theme.json`, the file of each picked preset, and the merged JSON: the theme.json data WordPress uses for the current choice (its defaults, the theme with the picked presets, and changes from the Site Editor). They open in a viewer with line numbers and a button to copy the JSON; files also get one that opens them in Visual Studio Code (at a line, when you click its number first), and the merged JSON a switch that hides WordPress’s defaults.', 'style-variation-switcher' ),
-						__( '“Check for issues” looks for problems WordPress doesn’t report: files that aren’t valid JSON, colors, fonts, sizes and other presets that styles use but nothing defines (also theme.json’s, when a preset replaces the theme’s palette or fonts), missing font files, presets with the same title, and presets in a colors or typography folder that WordPress lists under Styles. Click an issue to see it in its file.', 'style-variation-switcher' ),
-						sprintf(
-							/* translators: 1: A line format for PhpStorm, like "&line=%d". 2: The line format for Visual Studio Code and Cursor. */
-							__( '`style_variation_switcher_editor` changes the editor: return its `name` and `url`, like `array( \'name\' => \'Cursor\', \'url\' => \'cursor://file/\' . $path )`, or change the path when the site runs in a container. Add a `line` format for opening a file at a line, like %1$s for PhpStorm (%2$s for Visual Studio Code and Cursor). It gets the editor and the file’s full path. An empty `url` hides the button. `style_variation_switcher_show_developer_tools` turns the section on or off.', 'style-variation-switcher' ),
-							'`&line=%d`',
-							'`:%d`'
-						),
-					),
-					__( 'How do I add my own content to the switcher?', 'style-variation-switcher' ) => array(
-						__( 'Use the actions `style_variation_switcher_panel_start` and `style_variation_switcher_panel_end` (above and below the groups), or `style_variation_switcher_before_group` and `style_variation_switcher_after_group` (around one group, which they get as their first argument, followed by its variations), like for a documentation link or “More color presets in the Pro version”. Echo the HTML in your callback.', 'style-variation-switcher' ),
-						__( 'What you print gets the switcher’s text styles: spaced paragraphs, links in the accent color, and a `svs-button` class for a button. It’s shown to everyone who gets the switcher, visitors included, so check `current_user_can()` for content that’s only for you.', 'style-variation-switcher' ),
-					),
-					__( 'Can I track which styles visitors try?', 'style-variation-switcher' ) => array(
-						__( 'Yes, with your own script. Before the page reloads with a new choice, the switcher fires a `style-variation-switcher:pick` event on the document. Its `detail` has the `group` and `slug` that were picked (`null` and an empty slug for Reset styles) and the whole new `selection`. Send it with `navigator.sendBeacon()`, since the page reloads right away.', 'style-variation-switcher' ),
-					),
-					__( 'How do I open the switcher from a button of my own?', 'style-variation-switcher' ) => array(
-						__( 'Call `style_variation_switcher_toggle()` where the button should be, like in a header or a demo bar. It prints a button that opens and closes the switcher, and nothing for people who can’t switch. `style_variation_switcher_get_toggle()` returns the button instead.', 'style-variation-switcher' ),
-						__( 'Both take an array of options: `label` for the text, `icon` to show the Styles icon, `show_label` to show the text, and `class` for the button’s classes. By default, the button has the `wp-element-button` class, so it looks like your theme’s buttons; your own classes replace it.', 'style-variation-switcher' ),
-						__( 'To hide the floating button at the same time: `add_filter( \'style_variation_switcher_show_floating_button\', \'__return_false\' );`', 'style-variation-switcher' ),
-						__( 'The switcher fires `style-variation-switcher:open` and `style-variation-switcher:close` events on the document when the panel opens and closes, also when a page loads with it open, for scripts that follow it.', 'style-variation-switcher' ),
-					),
-					__( 'How do I link to a page in a given style?', 'style-variation-switcher' ) => array(
-						__( '`style_variation_switcher_get_url()` returns an address that opens a page in the style variations you give it, like `style_variation_switcher_get_url( array( \'color\' => \'dark\' ), get_permalink() )` for a “See it in dark” link on a demo site. It takes the slugs by group (`style`, `color` and `typography`) and, optionally, the address to add them to (the home page by default).', 'style-variation-switcher' ),
-						__( 'It works for anyone who gets the switcher. For logged-in users whose choice is saved, the address applies to that page view only.', 'style-variation-switcher' ),
-					),
-					__( 'Can I add buttons that pick a style?', 'style-variation-switcher' ) => array(
-						__( 'Yes. Any element with a `data-svs-pick` attribute picks when clicked, just like the switcher’s own tiles: `data-svs-pick="color:dark"` picks the “dark” color preset, `data-svs-pick="color:"` goes back to the theme’s own colors, and `data-svs-pick="reset"` resets all three groups. Buttons get `aria-pressed="true"` when they match the current choice, which you can style.', 'style-variation-switcher' ),
-						__( 'They need the switcher’s script, so they only work for people who get the switcher. On a link to `style_variation_switcher_get_url()`, the address works even without it.', 'style-variation-switcher' ),
-					),
-					__( 'How can my theme react to the current choice?', 'style-variation-switcher' ) => array(
-						__( 'In CSS, with the classes on the body: `svs-has-selection` when anything is picked, and `svs-style-{slug}`, `svs-color-{slug}` and `svs-typography-{slug}` for each pick, like `svs-color-dark`. Use them for what theme.json can’t reach.', 'style-variation-switcher' ),
-						__( 'In PHP, with `style_variation_switcher_get_selection()`. It returns the slugs picked for the page view, keyed by group (`style`, `color` and `typography`). An empty slug means the theme’s own styles, and all three are empty for people who don’t get the switcher.', 'style-variation-switcher' ),
-					),
-					__( 'Can I set the switcher’s settings in code?', 'style-variation-switcher' ) => array(
-						__( 'Yes, with WordPress’s own option filters, like on a demo site set up from a script. The settings are saved in the `style_variation_switcher_settings` option, with `roles` (role slugs), `visitors` (true or false) and `placement` (`floating` or `admin-bar`).', 'style-variation-switcher' ),
-						__( 'To set all three, whatever is saved: `add_filter( \'pre_option_style_variation_switcher_settings\', fn() => array( \'roles\' => array( \'administrator\' ), \'visitors\' => true, \'placement\' => \'floating\' ) );`. Give all three: a setting left out counts as empty, so without `roles`, no logged-in user can switch. This page then shows those settings, and saving it doesn’t change them.', 'style-variation-switcher' ),
+					__( 'Is there documentation for developers?', 'style-variation-switcher' ) => array(
+						__( 'Yes, in the plugin’s [readme on GitHub](https://github.com/andersnoren/style-variation-switcher#readme): its filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes, JavaScript events, and the developer tools for theme authors.', 'style-variation-switcher' ),
 					),
 				),
 			),
@@ -514,12 +463,21 @@ final class Settings {
 	 * A question with an answer that opens when it is clicked.
 	 *
 	 * @param string   $question   The question.
-	 * @param string[] $paragraphs The answer, one paragraph at a time. Text between backticks is shown as code.
+	 * @param string[] $paragraphs The answer, one paragraph at a time. Text between backticks is shown as code, and
+	 *                             [text](https://…) as a link.
 	 */
 	private static function the_faq_item( $question, $paragraphs ) {
 		echo '<details class="svs-disclosure"><summary>' . esc_html( $question ) . '</summary>';
 		foreach ( $paragraphs as $paragraph ) {
-			echo '<p>' . preg_replace( '/`([^`]+)`/', '<code>$1</code>', esc_html( $paragraph ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped first; only code tags are added.
+			$html = preg_replace( '/`([^`]+)`/', '<code>$1</code>', esc_html( $paragraph ) );
+			$html = preg_replace_callback(
+				'/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/',
+				function ( $link ) {
+					return '<a href="' . esc_url( $link[2] ) . '">' . $link[1] . '</a>';
+				},
+				$html
+			);
+			echo '<p>' . $html . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped first; only code tags and links (escaped) are added.
 		}
 		echo '</details>';
 	}
