@@ -450,7 +450,7 @@ final class Details {
 			__( 'Headings', 'style-variation-switcher' ) => self::get_type_style( $styles, array( 'elements', 'heading', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
 			__( 'Buttons', 'style-variation-switcher' )  => self::get_type_style( $styles, array( 'elements', 'button', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
 		);
-		$body   = self::get_type_style( $styles, array( 'typography' ), array( 'fontSize', 'lineHeight', 'fontWeight', 'fontStyle', 'letterSpacing' ) );
+		$body   = self::get_type_style( $styles, array( 'typography' ), array( 'fontWeight', 'fontStyle', 'letterSpacing' ) );
 		$cap    = 'calc(32 * var(--svs-u))';
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Fonts', 'style-variation-switcher' ); ?></p>
@@ -462,29 +462,31 @@ final class Details {
 				$is_body = in_array( __( 'Body', 'style-variation-switcher' ), $font['uses'], true );
 				?>
 				<li class="svs__font">
-					<?php if ( $used || ! $is_body ) : ?>
-						<span class="svs__font-sample" style="<?php echo esc_attr( $family . ( $used ? $set[ reset( $used ) ] : '' ) ); ?>">Aa Bb Cc 123</span>
-					<?php endif; ?>
-					<?php if ( $is_body ) : ?>
-						<?php /* translators: A sample line of text, set in the site's body font. A pangram in your language works well. */ ?>
-						<span class="svs__font-body" style="<?php echo esc_attr( $family . self::cap_size( $body, $cap ) ); ?>"><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'style-variation-switcher' ); ?></span>
-					<?php endif; ?>
-					<span class="svs__font-name"><?php echo esc_html( $font['name'] ); ?></span>
-					<?php if ( $font['faces'] ) : ?>
-						<span class="svs__font-faces"><?php echo esc_html( implode( ', ', $font['faces'] ) ); ?></span>
-					<?php endif; ?>
-					<?php if ( $font['files'] ) : ?>
-						<span class="svs__font-files">
-							<?php
-							/* translators: %d: The number of font files. */
-							$files = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
-							echo esc_html( null === $font['bytes'] ? $files : $files . ' · ' . size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) );
-							?>
-						</span>
-					<?php endif; ?>
-					<?php if ( $font['uses'] ) : ?>
-						<?php /* translators: %s: A list of uses, like "Body and Headings". */ ?>
-						<span class="svs__font-uses"><?php echo esc_html( sprintf( __( 'Used for: %s', 'style-variation-switcher' ), wp_sprintf( '%l', $font['uses'] ) ) ); ?></span>
+					<?php // The same sample for every font, set as the theme uses it: its first use's weight, style, case and spacing. ?>
+					<span class="svs__font-sample" style="<?php echo esc_attr( $family . ( $used ? $set[ reset( $used ) ] : ( $is_body ? $body : '' ) ) ); ?>">
+						<?php /* translators: A sample line of text, shown in each font. A pangram in your language works well. */ ?>
+						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'style-variation-switcher' ); ?></span>
+						<span>0123456789 &amp; ? ! @ # % ( ) “ ” ’ – —</span>
+					</span>
+					<span class="svs__font-head">
+						<span class="svs__font-name"><?php echo esc_html( $font['name'] ); ?></span>
+						<?php if ( $font['uses'] ) : ?>
+							<span class="svs__font-uses"><?php echo esc_html( wp_sprintf( '%l', $font['uses'] ) ); ?></span>
+						<?php endif; ?>
+					</span>
+					<?php
+					$meta = array();
+					if ( $font['faces'] ) {
+						$meta[] = self::describe_faces( $font['faces'] );
+					}
+					if ( $font['files'] ) {
+						/* translators: %d: The number of font files. */
+						$files  = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
+						$meta[] = null === $font['bytes'] ? $files : $files . ', ' . size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 );
+					}
+					?>
+					<?php if ( $meta ) : ?>
+						<span class="svs__font-meta"><?php echo esc_html( implode( ' · ', $meta ) ); ?></span>
 					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
@@ -531,14 +533,27 @@ final class Details {
 	}
 
 	/**
-	 * Inline CSS with its font size, if it has one, kept to a cap, so a large body size doesn't overflow the panel.
+	 * A font's faces in short: "200–800, with italics" when the italics have the same weights as the upright faces,
+	 * else the list, like "400, 700, 400 italic".
 	 *
-	 * @param string $css Inline CSS.
-	 * @param string $cap The largest size, as CSS.
+	 * @param string[] $faces Faces, like "200–800" and "200–800 italic".
 	 * @return string
 	 */
-	private static function cap_size( $css, $cap ) {
-		return preg_replace( '/font-size: ([^;]+);/', 'font-size: min($1, ' . $cap . ');', $css );
+	private static function describe_faces( $faces ) {
+		$upright = array();
+		$italic  = array();
+		foreach ( $faces as $face ) {
+			if ( ' italic' === substr( $face, -7 ) ) {
+				$italic[] = substr( $face, 0, -7 );
+			} else {
+				$upright[] = $face;
+			}
+		}
+		if ( $upright && $italic === $upright ) {
+			/* translators: %s: Font weights, like "200–800" or "400, 700". */
+			return sprintf( __( '%s, with italics', 'style-variation-switcher' ), implode( ', ', $upright ) );
+		}
+		return implode( ', ', $faces );
 	}
 
 	/**

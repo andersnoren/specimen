@@ -923,37 +923,51 @@
 }
 
 .svs__font-sample {
-	display: block;
-	font-size: calc(22 * var(--svs-u));
-	line-height: 1.3;
-	margin-bottom: calc(2 * var(--svs-u));
+	display: flex;
+	flex-direction: column;
+	font-size: calc(20 * var(--svs-u));
+	line-height: 1.4;
+	margin-bottom: calc(6 * var(--svs-u));
+	width: 100%;
+}
+
+/* One line each, fading out at the end rather than wrapping. */
+.svs__font-sample > span {
+	-webkit-mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--svs-u)));
+	mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--svs-u)));
 	overflow: hidden;
-	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+[dir="rtl"] .svs__font-sample > span {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--svs-u)));
+	mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--svs-u)));
+}
+
+/* The name, with what it's used for at the end of the line. */
+.svs__font-head {
+	align-items: baseline;
+	display: flex;
+	gap: calc(12 * var(--svs-u));
+	justify-content: space-between;
 	width: 100%;
 }
 
 .svs__font-name {
 	display: block;
+	min-width: 0;
 	font-weight: var(--svs-weight-emphasis);
 }
 
-/* The body font as a line of text, at the body's size and line height (from the theme), up to two lines. */
-.svs__font-body {
-	-webkit-box-orient: vertical;
-	display: -webkit-box;
-	-webkit-line-clamp: 2;
-	margin-bottom: calc(4 * var(--svs-u));
-	overflow: hidden;
-	width: 100%;
-}
-
-.svs__font-faces,
-.svs__font-files,
+.svs__font-meta,
 .svs__font-uses {
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
+}
+
+.svs__font-uses {
+	text-align: end;
 }
 
 /* A scale: each size's name drawn at that size (up to 32px), its value on the same baseline. */
