@@ -124,7 +124,7 @@ final class Variations {
 	/**
 	 * The theme's style variation files, in the order WordPress reads them (WP_Theme_JSON_Resolver::
 	 * get_style_variations()): the child theme's and the parent's styles folders, a child's file replacing the
-	 * parent's of the same name, sorted by path, without block style partials and files that don't parse.
+	 * parent's of the same name, sorted by path, without block style partials.
 	 *
 	 * @return string[] Full paths.
 	 */
@@ -151,8 +151,9 @@ final class Variations {
 		ksort( $files );
 		$list = array();
 		foreach ( array_keys( $files ) as $path ) {
+			// A file that doesn't parse counts as empty, like in WordPress, which lists it as an empty style.
 			$decoded = wp_json_file_decode( $path, array( 'associative' => true ) );
-			if ( is_array( $decoded ) && ! isset( $decoded['blockTypes'] ) ) {
+			if ( ! is_array( $decoded ) || ! isset( $decoded['blockTypes'] ) ) {
 				$list[] = $path;
 			}
 		}

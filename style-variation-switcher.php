@@ -23,6 +23,7 @@ const FILE    = __FILE__;
 require_once __DIR__ . '/includes/class-variations.php';
 require_once __DIR__ . '/includes/class-selection.php';
 require_once __DIR__ . '/includes/class-switcher.php';
+require_once __DIR__ . '/includes/class-checks.php';
 require_once __DIR__ . '/includes/class-settings.php';
 require_once __DIR__ . '/includes/functions.php';
 

@@ -474,6 +474,7 @@
 	color: var(--svs-text);
 	cursor: pointer;
 	display: flex;
+	gap: calc(16 * var(--svs-u));
 	height: auto;
 	min-height: calc(36 * var(--svs-u));
 	padding: 0 calc(12 * var(--svs-u));
@@ -524,6 +525,21 @@
 	position: absolute;
 	white-space: nowrap;
 	width: 1px;
+}
+
+/* The number of issues next to Check presets. */
+.svs__menu .svs__menu-count {
+	background: var(--svs-line);
+	border-radius: calc(9 * var(--svs-u));
+	display: block;
+	font-size: var(--svs-font-xs);
+	font-weight: var(--svs-weight-emphasis);
+	line-height: calc(18 * var(--svs-u));
+	margin-inline-start: auto;
+	min-width: calc(18 * var(--svs-u));
+	padding: 0 calc(5 * var(--svs-u));
+	text-align: center;
+	box-sizing: border-box;
 }
 
 .svs__menu-separator {
@@ -1010,6 +1026,121 @@ html.svs-scroll-locked body {
 .svs__viewer-switch:focus-visible .svs__viewer-switch-track {
 	outline: var(--svs-focus-width) solid var(--svs-focus);
 	outline-offset: 2px;
+}
+
+/* The back button, from a file to the checks' report. Mirrored on right-to-left sites. */
+.svs__viewer-back {
+	align-items: center;
+	border-radius: var(--svs-radius-sm);
+	cursor: pointer;
+	display: flex;
+	flex-shrink: 0;
+	height: calc(32 * var(--svs-u));
+	justify-content: center;
+	margin-inline: calc(-12 * var(--svs-u)) calc(-8 * var(--svs-u));
+	width: calc(32 * var(--svs-u));
+}
+
+.svs__viewer-back[hidden] {
+	display: none;
+}
+
+.svs__viewer-back svg {
+	height: calc(24 * var(--svs-u));
+	width: calc(24 * var(--svs-u));
+}
+
+[dir="rtl"] .svs__viewer-back svg {
+	transform: scaleX(-1);
+}
+
+.svs__viewer-back:hover {
+	background: var(--svs-neutral-hover);
+}
+
+/* The checks' report: findings by file, in the panel's font rather than code's, wrapping. */
+.svs .svs__viewer-code code.is-report {
+	min-width: 0;
+	white-space: normal;
+}
+
+.svs__report {
+	display: flex;
+	flex-direction: column;
+	font-family: var(--svs-font-family);
+	font-size: var(--svs-font-md);
+	gap: calc(20 * var(--svs-u));
+	line-height: 1.4;
+	padding: calc(4 * var(--svs-u)) calc(24 * var(--svs-u));
+	white-space: normal;
+}
+
+.svs__report-empty {
+	display: block;
+}
+
+.svs__report-file {
+	display: flex;
+	flex-direction: column;
+	gap: calc(4 * var(--svs-u));
+}
+
+.svs__report-path {
+	display: block;
+	font-family: Menlo, Consolas, monaco, monospace;
+	font-size: var(--svs-font-sm);
+	font-weight: var(--svs-weight-emphasis);
+	margin-block-end: calc(4 * var(--svs-u));
+}
+
+.svs__finding {
+	align-items: baseline;
+	background: #fff;
+	border-radius: var(--svs-radius-sm);
+	box-shadow: inset 0 0 0 1px var(--svs-border);
+	cursor: pointer;
+	display: flex;
+	gap: calc(12 * var(--svs-u));
+	padding: calc(10 * var(--svs-u)) calc(12 * var(--svs-u));
+	text-align: start;
+}
+
+.svs__finding:hover {
+	box-shadow: inset 0 0 0 1px var(--svs-border-hover);
+}
+
+.svs__finding-severity {
+	border-radius: var(--svs-radius-sm);
+	display: block;
+	flex-shrink: 0;
+	font-size: var(--svs-font-xs);
+	font-weight: var(--svs-weight-emphasis);
+	padding: calc(2 * var(--svs-u)) calc(6 * var(--svs-u));
+	text-transform: uppercase;
+}
+
+/* Error and warning colors from core's notices, with text at 4.5:1 or more. */
+.svs__finding.is-error .svs__finding-severity {
+	background: #fcf0f1;
+	color: #b32d2e;
+}
+
+.svs__finding.is-warning .svs__finding-severity {
+	background: #fcf9e8;
+	color: #8a5d00;
+}
+
+.svs__finding-message {
+	display: block;
+	flex: 1;
+}
+
+.svs__finding-line {
+	color: var(--svs-text-weak);
+	display: block;
+	flex-shrink: 0;
+	font-size: var(--svs-font-sm);
+	white-space: nowrap;
 }
 
 /* Copy at the end, also when it's the only button. */

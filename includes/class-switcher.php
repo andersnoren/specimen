@@ -87,7 +87,39 @@ final class Switcher {
 			'editor_url'   => '',
 			'editor_line'  => '',
 		);
+		$checks  = Checks::get();
+		$count   = count( $checks['findings'] );
+		$items[] = array(
+			'kind'         => 'checks',
+			/* translators: Checks for problems in the theme's style variation files. */
+			'label'        => __( 'Check presets', 'style-variation-switcher' ),
+			'url'          => self::get_json_url( 'checks' ),
+			'title'        => __( 'Preset checks', 'style-variation-switcher' ),
+			'path'         => self::get_checks_summary( $checks ),
+			'editor_label' => '',
+			'editor_url'   => '',
+			'editor_line'  => '',
+			'count'        => $count,
+		);
 		return $items;
+	}
+
+	/**
+	 * A summary of the preset checks, like "17 files checked · 2 issues".
+	 *
+	 * @param array $checks The checks' result.
+	 * @return string
+	 */
+	private static function get_checks_summary( $checks ) {
+		$count = count( $checks['findings'] );
+		return sprintf(
+			/* translators: 1: Like "17 files checked". 2: Like "2 issues". */
+			__( '%1$s · %2$s', 'style-variation-switcher' ),
+			/* translators: %s: Number of files. */
+			sprintf( _n( '%s file checked', '%s files checked', $checks['checked'], 'style-variation-switcher' ), number_format_i18n( $checks['checked'] ) ),
+			/* translators: %s: Number of issues. */
+			$count ? sprintf( _n( '%s issue', '%s issues', $count, 'style-variation-switcher' ), number_format_i18n( $count ) ) : __( 'no issues', 'style-variation-switcher' )
+		);
 	}
 
 	/**
@@ -205,6 +237,9 @@ final class Switcher {
 		?>
 		<dialog class="svs__viewer" aria-labelledby="svs-viewer-title" aria-describedby="svs-viewer-path">
 			<span class="svs__viewer-header">
+				<button type="button" class="svs__viewer-back" aria-label="<?php esc_attr_e( 'Back to the checks', 'style-variation-switcher' ); ?>" hidden>
+					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+				</button>
 				<span class="svs__viewer-heading">
 					<span id="svs-viewer-title" class="svs__viewer-title"></span>
 					<span id="svs-viewer-path" class="svs__viewer-path"></span>
@@ -252,6 +287,16 @@ final class Switcher {
 			$data = clone \WP_Theme_JSON_Resolver::get_theme_data();
 			$data->merge( \WP_Theme_JSON_Resolver::get_user_data() );
 			$json = wp_json_encode( $data->get_raw_data(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		} elseif ( 'checks' === $kind ) {
+			$json = wp_json_encode( self::get_checks_report(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		} elseif ( 'file' === $kind ) {
+			// Any of the files the checks read, by their path in the themes folder.
+			$key   = isset( $_GET['svs-json-file'] ) ? sanitize_text_field( wp_unslash( $_GET['svs-json-file'] ) ) : '';
+			$paths = array_combine( array_map( array( Checks::class, 'get_key' ), Checks::get_paths() ), Checks::get_paths() );
+			if ( ! isset( $paths[ $key ] ) ) {
+				wp_die( esc_html__( 'There’s no such file for the current choice.', 'style-variation-switcher' ), '', 404 );
+			}
+			$json = file_get_contents( $paths[ $key ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 		} elseif ( isset( $files[ $kind ] ) && is_readable( $files[ $kind ] ) ) {
 			$json = file_get_contents( $files[ $kind ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 		} else {
@@ -262,6 +307,40 @@ final class Switcher {
 		header( 'X-Robots-Tag: noindex' );
 		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON, sent as application/json.
 		exit;
+	}
+
+	/**
+	 * The preset checks, for the JSON viewer's report: the summary, and each finding with what the viewer needs to
+	 * open its file at its line.
+	 *
+	 * @return array
+	 */
+	private static function get_checks_report() {
+		$checks   = Checks::get();
+		$findings = array();
+		foreach ( $checks['findings'] as $finding ) {
+			$file       = wp_normalize_path( get_theme_root() ) . '/' . $finding['file'];
+			$editor     = self::get_editor( $file );
+			$findings[] = array_merge(
+				$finding,
+				array(
+					'url'          => add_query_arg( 'svs-json-file', rawurlencode( $finding['file'] ), self::get_json_url( 'file' ) ),
+					/* translators: %s: A code editor's name, like "Visual Studio Code". */
+					'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'style-variation-switcher' ), $editor['name'] ) : '',
+					'editor_url'   => $editor['url'],
+					'editor_line'  => $editor['line'],
+				)
+			);
+		}
+		return array(
+			'summary'  => self::get_checks_summary( $checks ),
+			'empty'    => __( 'No issues found.', 'style-variation-switcher' ),
+			'error'    => __( 'Error', 'style-variation-switcher' ),
+			'warning'  => __( 'Warning', 'style-variation-switcher' ),
+			/* translators: %d: A line number. */
+			'line'     => __( 'Line %d', 'style-variation-switcher' ),
+			'findings' => $findings,
+		);
 	}
 
 	/**
@@ -540,7 +619,7 @@ final class Switcher {
 					<div class="svs__menu-group" role="group" aria-labelledby="svs-menu-developer">
 						<span id="svs-menu-developer" class="svs__menu-label"><?php esc_html_e( 'Developer', 'style-variation-switcher' ); ?></span>
 						<?php foreach ( $developer_items as $item ) : ?>
-							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-svs-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>" data-editor-line="<?php echo esc_attr( $item['editor_line'] ); ?>"><?php echo esc_html( $item['label'] ); ?></a>
+							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-svs-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>" data-editor-line="<?php echo esc_attr( $item['editor_line'] ); ?>"<?php echo empty( $item['count'] ) ? '' : ' aria-label="' . esc_attr( $item['label'] . ' (' . $item['path'] . ')' ) . '"'; ?>><?php echo esc_html( $item['label'] ); ?><?php echo empty( $item['count'] ) ? '' : '<span class="svs__menu-count" aria-hidden="true">' . esc_html( number_format_i18n( $item['count'] ) ) . '</span>'; ?></a>
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>

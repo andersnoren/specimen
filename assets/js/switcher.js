@@ -605,7 +605,11 @@
 		const codeFrame = viewer.querySelector( '.svs__viewer-code' );
 		const pathLine = viewer.querySelector( '.svs__viewer-path' );
 		const toggle = viewer.querySelector( '.svs__viewer-switch' );
+		// What's on show: kind, href, title, path, editorLabel, editorUrl, editorLine, and a line to mark.
 		let shown = null;
+		// The checks' report, when a file was opened from it, for the back button.
+		let previous = null;
+		const backButton = viewer.querySelector( '.svs__viewer-back' );
 
 		// "Hide WordPress defaults", for the merged JSON, remembered between openings.
 		const hidesDefaults = () => {
@@ -618,8 +622,8 @@
 
 		// The editor's link, at the marked line when there is one and the editor takes a line.
 		const setEditorLink = () => {
-			const base = shown ? shown.dataset.editorUrl : '';
-			const line = marked && shown.dataset.editorLine ? shown.dataset.editorLine.replace( '%d', marked.dataset.line ) : '';
+			const base = shown ? shown.editorUrl : '';
+			const line = marked && shown.editorLine ? shown.editorLine.replace( '%d', marked.dataset.line ) : '';
 			editorButton.setAttribute( 'href', base ? base + line : '#' );
 		};
 
@@ -637,6 +641,7 @@
 		// One row per line: its number (left out of selections and copies) and the highlighted code.
 		const show = ( text ) => {
 			json = text;
+			code.classList.remove( 'is-report' );
 			marked = null;
 			setEditorLink();
 			const rows = document.createDocumentFragment();
@@ -656,6 +661,72 @@
 			} );
 			code.style.setProperty( '--svs-digits', String( all.length ).length );
 			code.replaceChildren( rows );
+		};
+
+		/*
+		 * The preset checks' report: findings by file, each a button that opens its file at its line. Copy gets it
+		 * as plain text.
+		 */
+		const showReport = ( report ) => {
+			marked = null;
+			const container = document.createElement( 'span' );
+			container.className = 'svs__report';
+			const lines = [];
+			if ( ! report.findings.length ) {
+				const empty = document.createElement( 'span' );
+				empty.className = 'svs__report-empty';
+				empty.textContent = report.empty;
+				container.append( empty );
+				lines.push( report.empty );
+			}
+			let group = null;
+			report.findings.forEach( ( finding ) => {
+				if ( ! group || group.dataset.file !== finding.file ) {
+					group = document.createElement( 'span' );
+					group.className = 'svs__report-file';
+					group.dataset.file = finding.file;
+					const heading = document.createElement( 'span' );
+					heading.className = 'svs__report-path';
+					heading.textContent = finding.path;
+					group.append( heading );
+					container.append( group );
+				}
+				const button = document.createElement( 'button' );
+				button.type = 'button';
+				button.className = 'svs__finding is-' + finding.severity;
+				const severity = document.createElement( 'span' );
+				severity.className = 'svs__finding-severity';
+				severity.textContent = report[ finding.severity ];
+				const message = document.createElement( 'span' );
+				message.className = 'svs__finding-message';
+				message.textContent = finding.message;
+				button.append( severity, message );
+				if ( finding.line ) {
+					const line = document.createElement( 'span' );
+					line.className = 'svs__finding-line';
+					line.textContent = report.line.replace( '%d', finding.line );
+					button.append( line );
+				}
+				button.addEventListener( 'click', () => {
+					previous = shown;
+					openViewer( {
+						kind: 'file',
+						href: finding.url,
+						title: finding.path.split( '/' ).pop(),
+						path: finding.path,
+						editorLabel: finding.editor_label,
+						editorUrl: finding.editor_url,
+						editorLine: finding.editor_line,
+						line: finding.line,
+					} );
+				} );
+				group.append( button );
+				lines.push( finding.path + ( finding.line ? ':' + finding.line : '' ) + ' ' + report[ finding.severity ] + ': ' + finding.message );
+			} );
+			json = lines.join( '\n' ) + '\n';
+			code.style.removeProperty( '--svs-digits' );
+			code.classList.add( 'is-report' );
+			code.replaceChildren( container );
 		};
 
 		const showMessage = ( message ) => {
@@ -709,7 +780,7 @@
 
 		const load = () => {
 			const current = ++request;
-			const merged = 'merged' === shown.dataset.svsJson;
+			const merged = 'merged' === shown.kind;
 			const hide = merged && hidesDefaults();
 			const url = new URL( shown.href );
 			if ( hide ) {
@@ -717,14 +788,29 @@
 			}
 			toggle.hidden = ! merged;
 			toggle.setAttribute( 'aria-checked', hide ? 'true' : 'false' );
-			pathLine.textContent = hide ? config.i18n.themePath : shown.dataset.path;
+			pathLine.textContent = hide ? config.i18n.themePath : shown.path;
+			backButton.hidden = ! previous;
 			setCopied( false );
 
 			const showText = ( text ) => {
-				show( text );
+				if ( 'checks' === shown.kind ) {
+					showReport( JSON.parse( text ) );
+				} else {
+					show( text );
+				}
 				codeFrame.scrollTop = 0;
 				codeFrame.scrollLeft = 0;
 				done();
+				// A file opened from the checks: its line, marked and in view.
+				const row = shown.line ? code.querySelector( '.svs__row[data-line="' + shown.line + '"]' ) : null;
+				if ( row ) {
+					mark( row );
+					row.scrollIntoView( { block: 'center' } );
+				}
+				// The finding that was clicked is gone, so keep the focus in the viewer.
+				if ( viewer.open && ( ! viewer.contains( document.activeElement ) || document.activeElement === viewer ) ) {
+					codeFrame.focus( { preventScroll: true } );
+				}
 			};
 			if ( cache.has( url.href ) ) {
 				showText( cache.get( url.href ) );
@@ -767,9 +853,9 @@
 			json = '';
 			marked = null;
 			setEditorLink();
-			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
-			editorButton.hidden = ! item.dataset.editorUrl;
-			editorButton.textContent = item.dataset.editorLabel;
+			viewer.querySelector( '.svs__viewer-title' ).textContent = item.title;
+			editorButton.hidden = ! item.editorUrl;
+			editorButton.textContent = item.editorLabel;
 			load();
 		};
 
@@ -792,7 +878,16 @@
 			const item = event.target.closest( '[data-svs-json]' );
 			if ( item ) {
 				event.preventDefault();
-				openViewer( item );
+				previous = null;
+				openViewer( {
+					kind: item.dataset.svsJson,
+					href: item.href,
+					title: item.dataset.title,
+					path: item.dataset.path,
+					editorLabel: item.dataset.editorLabel,
+					editorUrl: item.dataset.editorUrl,
+					editorLine: item.dataset.editorLine,
+				} );
 			}
 		} );
 
@@ -801,6 +896,15 @@
 			if ( event.target.closest( '[data-svs-viewer-close]' ) || event.target === viewer ) {
 				viewer.close();
 			}
+		} );
+
+		// Back from a file to the checks' report, which is cached, so it shows at once.
+		backButton.addEventListener( 'click', () => {
+			const report = previous;
+			previous = null;
+			openViewer( report );
+			backButton.hidden = true;
+			viewer.querySelector( '.svs__viewer-x' ).focus();
 		} );
 
 		// Cmd+A or Ctrl+A in the code selects the JSON, not the whole page.
@@ -821,6 +925,7 @@
 		// Back to the menu's button, since the menu item that opened the viewer is hidden.
 		viewer.addEventListener( 'close', () => {
 			request++;
+			previous = null;
 			lockScroll( false );
 			moreToggle.focus();
 		} );
