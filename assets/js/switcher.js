@@ -636,7 +636,6 @@
 			body.hidden = true;
 			opening.hidden = false;
 			opening.style.minHeight = height + 'px';
-			opening.classList.remove( 'is-scrolled' );
 			if ( 'color' === group ) {
 				fillColors( opening );
 			}
@@ -662,13 +661,6 @@
 			root.querySelector( '.svs__tooltip' ).hidden = true;
 			setDetails( button.dataset.svsDetails );
 		} )
-	);
-
-	// The line under the tiles, once the view scrolls beneath them.
-	panel.querySelectorAll( '.svs__details' ).forEach( ( view ) =>
-		view.querySelector( '.svs__details-body' ).addEventListener( 'scroll', ( event ) =>
-			view.classList.toggle( 'is-scrolled', event.target.scrollTop > 0 )
-		)
 	);
 
 	panel.querySelectorAll( '.svs__details-back' ).forEach( ( back ) =>
