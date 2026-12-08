@@ -611,6 +611,34 @@
 			code.replaceChildren( span );
 		};
 
+		/*
+		 * The page doesn't scroll behind the open viewer. Where scrollbars take up room, the page keeps that room
+		 * as padding, so it doesn't shift sideways.
+		 */
+		const lockScroll = ( lock ) => {
+			const html = document.documentElement;
+			if ( lock ) {
+				const scrollbar = window.innerWidth - html.clientWidth;
+				html.classList.add( 'svs-scroll-locked' );
+				if ( scrollbar > 0 ) {
+					document.body.style.paddingInlineEnd = scrollbar + 'px';
+				}
+			} else {
+				html.classList.remove( 'svs-scroll-locked' );
+				document.body.style.paddingInlineEnd = '';
+			}
+		};
+
+		// Locked only once the viewer is open, so a failed opening never leaves the page locked.
+		const showViewer = () => {
+			try {
+				viewer.showModal();
+			} catch ( e ) {
+				return;
+			}
+			lockScroll( true );
+		};
+
 		// Loaded JSON, by address, so opening one again shows it at once.
 		const cache = new Map();
 		let waiting = null;
@@ -621,7 +649,7 @@
 			codeFrame.removeAttribute( 'aria-busy' );
 			// Opened only now, with its content, so it appears at its final size.
 			if ( ! viewer.open ) {
-				viewer.showModal();
+				showViewer();
 			}
 		};
 
@@ -659,7 +687,7 @@
 				waiting = setTimeout( () => {
 					if ( current === request ) {
 						showMessage( config.i18n.jsonLoading );
-						viewer.showModal();
+						showViewer();
 					}
 				}, 400 );
 			}
@@ -739,6 +767,7 @@
 		// Back to the menu's button, since the menu item that opened the viewer is hidden.
 		viewer.addEventListener( 'close', () => {
 			request++;
+			lockScroll( false );
 			moreToggle.focus();
 		} );
 

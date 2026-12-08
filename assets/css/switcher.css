@@ -757,6 +757,12 @@
 	pointer-events: none;
 }
 
+/* The page behind the open JSON viewer doesn't scroll. */
+html.svs-scroll-locked,
+html.svs-scroll-locked body {
+	overflow: hidden;
+}
+
 /*
  * The developer tools' JSON viewer: a dialog over the page, with the JSON scrolling between a header and a footer.
  * Set in full, since a theme can style dialog, pre and code elements.

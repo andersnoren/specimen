@@ -463,7 +463,12 @@ final class Settings {
 					),
 					__( 'What’s in the Developer section of the switcher’s menu?', 'style-variation-switcher' ) => array(
 						__( 'On local and development sites (by `wp_get_environment_type()`), users who can edit theme options can view the theme’s `theme.json`, the file of each picked preset, and the merged JSON: the theme.json data WordPress uses for the current choice (its defaults, the theme with the picked presets, and changes from the Site Editor). They open in a viewer with line numbers and a button to copy the JSON; files also get one that opens them in Visual Studio Code (at a line, when you click its number first), and the merged JSON a switch that hides WordPress’s defaults.', 'style-variation-switcher' ),
-						__( '`style_variation_switcher_editor` changes the editor: return its `name` and `url`, like `array( \'name\' => \'Cursor\', \'url\' => \'cursor://file/\' . $path )`, or change the path when the site runs in a container. Add a `line` format for opening a file at a line, like `&line=%d` for PhpStorm (`:%d` for Visual Studio Code and Cursor). It gets the editor and the file’s full path. An empty `url` hides the button. `style_variation_switcher_show_developer_tools` turns the section on or off.', 'style-variation-switcher' ),
+						sprintf(
+							/* translators: 1: A line format for PhpStorm, like "&line=%d". 2: The line format for Visual Studio Code and Cursor. */
+							__( '`style_variation_switcher_editor` changes the editor: return its `name` and `url`, like `array( \'name\' => \'Cursor\', \'url\' => \'cursor://file/\' . $path )`, or change the path when the site runs in a container. Add a `line` format for opening a file at a line, like %1$s for PhpStorm (%2$s for Visual Studio Code and Cursor). It gets the editor and the file’s full path. An empty `url` hides the button. `style_variation_switcher_show_developer_tools` turns the section on or off.', 'style-variation-switcher' ),
+							'`&line=%d`',
+							'`:%d`'
+						),
 					),
 					__( 'How do I add my own content to the switcher?', 'style-variation-switcher' ) => array(
 						__( 'Use the actions `style_variation_switcher_panel_start` and `style_variation_switcher_panel_end` (above and below the groups), or `style_variation_switcher_before_group` and `style_variation_switcher_after_group` (around one group, which they get as their first argument, followed by its variations), like for a documentation link or “More color presets in the Pro version”. Echo the HTML in your callback.', 'style-variation-switcher' ),
