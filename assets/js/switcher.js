@@ -101,6 +101,58 @@
 		applySelection();
 	};
 
+	const resetSelection = () => {
+		selection.style = '';
+		selection.color = '';
+		selection.typography = '';
+		announce( null, '' );
+		applySelection();
+	};
+
+	/*
+	 * Pick buttons, anywhere on the page: data-svs-pick="color:dark" picks the "dark" color preset, "color:" the
+	 * theme's own colors, and "reset" resets all three. Buttons are marked with aria-pressed for the current
+	 * selection. On a link to style_variation_switcher_get_url(), people without the switcher's script still get
+	 * the styles, through the address.
+	 */
+	const parsePick = ( value ) => {
+		if ( 'reset' === value ) {
+			return { group: null, slug: '' };
+		}
+		const [ group, slug = '' ] = String( value ).split( ':' );
+		if ( ! config.variations[ group ] || ( slug && ! config.variations[ group ].includes( slug ) ) ) {
+			return null;
+		}
+		return { group, slug };
+	};
+
+	document.querySelectorAll( 'button[data-svs-pick]' ).forEach( ( button ) => {
+		const target = parsePick( button.dataset.svsPick );
+		if ( target ) {
+			const pressed = target.group
+				? selection[ target.group ] === target.slug
+				: ! Object.values( selection ).some( Boolean );
+			button.setAttribute( 'aria-pressed', pressed ? 'true' : 'false' );
+		}
+	} );
+
+	document.addEventListener( 'click', ( event ) => {
+		const element = event.target.closest( '[data-svs-pick]' );
+		if ( ! element ) {
+			return;
+		}
+		const target = parsePick( element.dataset.svsPick );
+		if ( ! target ) {
+			return;
+		}
+		event.preventDefault();
+		if ( target.group ) {
+			pick( target.group, target.slug );
+		} else if ( ! root.classList.contains( 'is-busy' ) ) {
+			resetSelection();
+		}
+	} );
+
 	/*
 	 * Opening and closing the panel. Any element with data-svs-toggle opens and closes it: the floating button, the
 	 * admin bar item, and toggles printed with style_variation_switcher_toggle() anywhere on the page.
@@ -137,6 +189,7 @@
 	let closing = null;
 
 	const setOpen = ( open, moveFocus ) => {
+		const wasOpen = isOpen();
 		// Animate only when the button is pressed (moveFocus), not when a page loads with the panel open.
 		const animate = moveFocus && ! reduceMotion.matches;
 		clearTimeout( closing );
@@ -176,6 +229,11 @@
 		try {
 			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
 		} catch ( e ) {}
+		// "style-variation-switcher:open" and ":close" on the document, for scripts that follow the panel, like a
+		// demo bar's own toggle. Also when a page loads with the panel open.
+		if ( open !== wasOpen ) {
+			document.dispatchEvent( new CustomEvent( 'style-variation-switcher:' + ( open ? 'open' : 'close' ) ) );
+		}
 		if ( open && moveFocus ) {
 			const target = panel.querySelector( '.svs__tile[aria-pressed="true"]' ) || panel.querySelector( '.svs__tile' );
 			if ( target ) {
@@ -307,11 +365,7 @@
 			if ( 'true' === reset.getAttribute( 'aria-disabled' ) ) {
 				return;
 			}
-			selection.style = '';
-			selection.color = '';
-			selection.typography = '';
-			announce( null, '' );
-			applySelection();
+			resetSelection();
 		} );
 	}
 

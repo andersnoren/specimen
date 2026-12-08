@@ -24,6 +24,7 @@ final class Selection {
 		add_filter( 'pre_transient_wp_styles_for_blocks', array( __CLASS__, 'get_blocks_cache' ) );
 		add_filter( 'pre_update_option__transient_wp_styles_for_blocks', array( __CLASS__, 'set_blocks_cache' ), 10, 2 );
 		add_filter( 'wp_robots', array( __CLASS__, 'robots' ) );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 	}
 
 	/**
@@ -121,6 +122,54 @@ final class Selection {
 		}
 
 		return Variations::validate( array() );
+	}
+
+	/**
+	 * An address with a selection in it, which opens the page in those styles for anyone who gets the switcher. For
+	 * saving switchers it applies to that page view only; visitors keep it as their choice.
+	 *
+	 * @param array  $selection Slugs keyed by group (style, color, typography). Groups left out or empty use the
+	 *                          theme's own styles; slugs the theme doesn't have are dropped.
+	 * @param string $url       Optional. The address to add it to. Default the home page.
+	 * @return string The address, with the parameter removed when nothing is picked.
+	 */
+	public static function get_url( $selection, $url = '' ) {
+		$url       = $url ? $url : home_url( '/' );
+		$selection = Variations::validate( $selection );
+		if ( ! array_filter( $selection ) ) {
+			return remove_query_arg( self::get_query_var(), $url );
+		}
+		return add_query_arg( self::get_query_var(), implode( '.', $selection ), $url );
+	}
+
+	/**
+	 * Classes on the body for the selection, so a theme can adjust things that theme.json can't reach: "has-style-
+	 * variation" when anything is picked, and "is-style-variation-{slug}", "is-color-{slug}" and
+	 * "is-typography-{slug}" for each pick. The style's class is longer than the others, since "is-style-{name}" is
+	 * the class of a block style, and a theme's CSS for one would otherwise apply to the body.
+	 *
+	 * @param string[] $classes The body's classes.
+	 * @return string[]
+	 */
+	public static function body_class( $classes ) {
+		if ( ! self::is_active_request() ) {
+			return $classes;
+		}
+		$selection = self::get();
+		if ( array_filter( $selection ) ) {
+			$classes[] = 'has-style-variation';
+		}
+		$prefixes = array(
+			'style'      => 'is-style-variation-',
+			'color'      => 'is-color-',
+			'typography' => 'is-typography-',
+		);
+		foreach ( $selection as $group => $slug ) {
+			if ( $slug ) {
+				$classes[] = $prefixes[ $group ] . $slug;
+			}
+		}
+		return $classes;
 	}
 
 	/**

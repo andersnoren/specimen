@@ -472,6 +472,23 @@ final class Settings {
 						__( 'Call `style_variation_switcher_toggle()` where the button should be, like in a header or a demo bar. It prints a button that opens and closes the switcher, and nothing for people who can’t switch. `style_variation_switcher_get_toggle()` returns the button instead.', 'style-variation-switcher' ),
 						__( 'Both take an array of options: `label` for the text, `icon` to show the Styles icon, `show_label` to show the text, and `class` for the button’s classes. By default, the button has the `wp-element-button` class, so it looks like your theme’s buttons; your own classes replace it.', 'style-variation-switcher' ),
 						__( 'To hide the floating button at the same time: `add_filter( \'style_variation_switcher_show_floating_button\', \'__return_false\' );`', 'style-variation-switcher' ),
+						__( 'The switcher fires `style-variation-switcher:open` and `style-variation-switcher:close` events on the document when the panel opens and closes, also when a page loads with it open, for scripts that follow it.', 'style-variation-switcher' ),
+					),
+					__( 'How do I link to a page in a given style?', 'style-variation-switcher' ) => array(
+						__( '`style_variation_switcher_get_url()` returns an address that opens a page in the style variations you give it, like `style_variation_switcher_get_url( array( \'color\' => \'dark\' ), get_permalink() )` for a “See it in dark” link on a demo site. It takes the slugs by group (`style`, `color` and `typography`) and, optionally, the address to add them to (the home page by default).', 'style-variation-switcher' ),
+						__( 'It works for anyone who gets the switcher. For logged-in users whose choice is saved, the address applies to that page view only.', 'style-variation-switcher' ),
+					),
+					__( 'Can I add buttons that pick a style?', 'style-variation-switcher' ) => array(
+						__( 'Yes. Any element with a `data-svs-pick` attribute picks when clicked, just like the switcher’s own tiles: `data-svs-pick="color:dark"` picks the “dark” color preset, `data-svs-pick="color:"` goes back to the theme’s own colors, and `data-svs-pick="reset"` resets all three groups. Buttons get `aria-pressed="true"` when they match the current choice, which you can style.', 'style-variation-switcher' ),
+						__( 'They need the switcher’s script, so they only work for people who get the switcher. On a link to `style_variation_switcher_get_url()`, the address works even without it.', 'style-variation-switcher' ),
+					),
+					__( 'How can my theme react to the current choice?', 'style-variation-switcher' ) => array(
+						__( 'In CSS, with the classes on the body: `has-style-variation` when anything is picked, and `is-style-variation-{slug}`, `is-color-{slug}` and `is-typography-{slug}` for each pick, like `is-color-dark`. Use them for what theme.json can’t reach.', 'style-variation-switcher' ),
+						__( 'In PHP, with `style_variation_switcher_get_selection()`. It returns the slugs picked for the page view, keyed by group (`style`, `color` and `typography`). An empty slug means the theme’s own styles, and all three are empty for people who don’t get the switcher.', 'style-variation-switcher' ),
+					),
+					__( 'Can I set the switcher’s settings in code?', 'style-variation-switcher' ) => array(
+						__( 'Yes, with WordPress’s own option filters, like on a demo site set up from a script. The settings are saved in the `style_variation_switcher_settings` option, with `roles` (role slugs), `visitors` (true or false) and `placement` (`floating` or `admin-bar`).', 'style-variation-switcher' ),
+						__( 'To set all three, whatever is saved: `add_filter( \'pre_option_style_variation_switcher_settings\', fn() => array( \'roles\' => array( \'administrator\' ), \'visitors\' => true, \'placement\' => \'floating\' ) );`. Give all three: a setting left out counts as empty, so without `roles`, no logged-in user can switch. This page then shows those settings, and saving it doesn’t change them.', 'style-variation-switcher' ),
 					),
 				),
 			),

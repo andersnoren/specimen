@@ -112,6 +112,7 @@ final class Switcher {
 					'queryVar'   => Selection::get_query_var(),
 					'storageKey' => $storage_key,
 					'selection'  => Selection::get(),
+					'variations' => array_map( 'array_keys', Variations::get() ),
 					'i18n'       => array(
 						'loading' => __( 'Loading the styles…', 'style-variation-switcher' ),
 					),
