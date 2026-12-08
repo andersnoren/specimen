@@ -435,25 +435,52 @@ final class Details {
 	}
 
 	/**
-	 * The fonts: each family with a sample, the weights and styles it loads and what it's used for, then the font
-	 * sizes, with the range of fluid ones (as text: a fluid size has no one value to copy).
+	 * The fonts: each family with a sample set as the theme uses it (headings in their weight, case and spacing; the
+	 * body as a line of text at its size and line height), the weights and styles it loads, the files that takes,
+	 * and what it's used for. Then the font sizes, each drawn at its size (up to 32px) with its value or range.
 	 */
 	private static function the_typography() {
-		$styles = wp_json_encode( wp_get_global_styles() );
+		$styles = wp_get_global_styles();
 		$uses   = array(
-			__( 'Body', 'style-variation-switcher' )     => self::get( wp_get_global_styles(), array( 'typography', 'fontFamily' ) ),
-			__( 'Headings', 'style-variation-switcher' ) => self::get( wp_get_global_styles(), array( 'elements', 'heading', 'typography', 'fontFamily' ) ),
-			__( 'Buttons', 'style-variation-switcher' )  => self::get( wp_get_global_styles(), array( 'elements', 'button', 'typography', 'fontFamily' ) ),
+			__( 'Body', 'style-variation-switcher' )     => self::get( $styles, array( 'typography', 'fontFamily' ) ),
+			__( 'Headings', 'style-variation-switcher' ) => self::get( $styles, array( 'elements', 'heading', 'typography', 'fontFamily' ) ),
+			__( 'Buttons', 'style-variation-switcher' )  => self::get( $styles, array( 'elements', 'button', 'typography', 'fontFamily' ) ),
 		);
+		$set    = array(
+			__( 'Headings', 'style-variation-switcher' ) => self::get_type_style( $styles, array( 'elements', 'heading', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
+			__( 'Buttons', 'style-variation-switcher' )  => self::get_type_style( $styles, array( 'elements', 'button', 'typography' ), array( 'fontWeight', 'fontStyle', 'textTransform', 'letterSpacing' ) ),
+		);
+		$body   = self::get_type_style( $styles, array( 'typography' ), array( 'fontSize', 'lineHeight', 'fontWeight', 'fontStyle', 'letterSpacing' ) );
+		$cap    = 'calc(32 * var(--svs-u))';
 		?>
 		<p class="svs__details-heading"><?php esc_html_e( 'Fonts', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__fonts">
-			<?php foreach ( self::get_fonts( $uses, (string) $styles ) as $font ) : ?>
+			<?php
+			foreach ( self::get_fonts( $uses, (string) wp_json_encode( $styles ) ) as $font ) :
+				$family  = 'font-family: ' . $font['family'] . ';';
+				$used    = array_intersect( array_keys( $set ), $font['uses'] );
+				$is_body = in_array( __( 'Body', 'style-variation-switcher' ), $font['uses'], true );
+				?>
 				<li class="svs__font">
-					<span class="svs__font-sample" style="font-family: <?php echo esc_attr( $font['family'] ); ?>">Aa Bb Cc 123</span>
+					<?php if ( $used || ! $is_body ) : ?>
+						<span class="svs__font-sample" style="<?php echo esc_attr( $family . ( $used ? $set[ reset( $used ) ] : '' ) ); ?>">Aa Bb Cc 123</span>
+					<?php endif; ?>
+					<?php if ( $is_body ) : ?>
+						<?php /* translators: A sample line of text, set in the site's body font. A pangram in your language works well. */ ?>
+						<span class="svs__font-body" style="<?php echo esc_attr( $family . self::cap_size( $body, $cap ) ); ?>"><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'style-variation-switcher' ); ?></span>
+					<?php endif; ?>
 					<span class="svs__font-name"><?php echo esc_html( $font['name'] ); ?></span>
 					<?php if ( $font['faces'] ) : ?>
 						<span class="svs__font-faces"><?php echo esc_html( implode( ', ', $font['faces'] ) ); ?></span>
+					<?php endif; ?>
+					<?php if ( $font['files'] ) : ?>
+						<span class="svs__font-files">
+							<?php
+							/* translators: %d: The number of font files. */
+							$files = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
+							echo esc_html( null === $font['bytes'] ? $files : $files . ' · ' . size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) );
+							?>
+						</span>
 					<?php endif; ?>
 					<?php if ( $font['uses'] ) : ?>
 						<?php /* translators: %s: A list of uses, like "Body and Headings". */ ?>
@@ -466,19 +493,66 @@ final class Details {
 		<p class="svs__details-heading"><?php esc_html_e( 'Font sizes', 'style-variation-switcher' ); ?></p>
 		<ul class="svs__sizes">
 			<?php
+			$body_family = self::to_css( self::get( $styles, array( 'typography', 'fontFamily' ) ) );
 			foreach ( self::get_presets( array( 'typography', 'fontSizes' ) ) as $size ) :
-				if ( empty( $size['size'] ) ) {
+				if ( empty( $size['size'] ) || empty( $size['slug'] ) ) {
 					continue;
 				}
-				$value = self::get_size_range( $size );
+				// Drawn with the page's own value for the size, so fluid sizes show as they are at this width.
+				$draw = 'font-size: min(var(--wp--preset--font-size--' . _wp_to_kebab_case( $size['slug'] ) . '), ' . $cap . ');' . ( $body_family ? ' font-family: ' . $body_family . ';' : '' );
 				?>
 				<li class="svs__size">
-					<span class="svs__size-name"><?php echo esc_html( isset( $size['name'] ) ? $size['name'] : $size['slug'] ); ?></span>
-					<span class="svs__size-value"><?php echo esc_html( $value ); ?></span>
+					<span class="svs__size-name" style="<?php echo esc_attr( $draw ); ?>"><?php echo esc_html( isset( $size['name'] ) ? $size['name'] : $size['slug'] ); ?></span>
+					<span class="svs__size-value"><?php echo esc_html( self::get_size_range( $size ) ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 		<?php
+	}
+
+	/**
+	 * Typography from the styles as inline CSS, like "font-weight: 500; text-transform: uppercase;". Values that
+	 * aren't strings (like a "ref") are left out.
+	 *
+	 * @param array    $styles     The merged styles.
+	 * @param string[] $path       The path to a typography object.
+	 * @param string[] $properties The properties to include, in theme.json's names.
+	 * @return string
+	 */
+	private static function get_type_style( $styles, $path, $properties ) {
+		$css = '';
+		foreach ( $properties as $property ) {
+			$value = self::to_css( self::get( $styles, array_merge( $path, array( $property ) ) ) );
+			if ( '' !== $value && ! preg_match( '/[;{}<>]/', $value ) ) {
+				$css .= ' ' . _wp_to_kebab_case( $property ) . ': ' . $value . ';';
+			}
+		}
+		return $css;
+	}
+
+	/**
+	 * Inline CSS with its font size, if it has one, kept to a cap, so a large body size doesn't overflow the panel.
+	 *
+	 * @param string $css Inline CSS.
+	 * @param string $cap The largest size, as CSS.
+	 * @return string
+	 */
+	private static function cap_size( $css, $cap ) {
+		return preg_replace( '/font-size: ([^;]+);/', 'font-size: min($1, ' . $cap . ');', $css );
+	}
+
+	/**
+	 * A style value as CSS: "var:preset|font-size|small" becomes var(--wp--preset--font-size--small).
+	 *
+	 * @param string $value A style value.
+	 * @return string
+	 */
+	private static function to_css( $value ) {
+		if ( 0 !== strpos( $value, 'var:' ) ) {
+			return $value;
+		}
+		$parts = explode( '|', substr( $value, 4 ) );
+		return 'var(--wp--' . implode( '--', array_map( '_wp_to_kebab_case', $parts ) ) . ')';
 	}
 
 	/**
@@ -504,6 +578,7 @@ final class Details {
 					'faces'  => array(),
 					'uses'   => array(),
 					'slugs'  => array(),
+					'src'    => array(),
 				);
 			}
 			$fonts[ $key ]['slugs'][] = $slug;
@@ -517,6 +592,11 @@ final class Details {
 				$weight                                     = isset( $face['fontWeight'] ) ? str_replace( ' ', '–', trim( (string) $face['fontWeight'] ) ) : '400';
 				$style                                      = isset( $face['fontStyle'] ) && 'normal' !== $face['fontStyle'] ? ' ' . $face['fontStyle'] : '';
 				$fonts[ $key ]['faces'][ $weight . $style ] = array( (int) $weight, $style );
+				// The browser loads one source per face: the first it supports, usually the first listed.
+				$src = isset( $face['src'] ) ? ( is_array( $face['src'] ) ? reset( $face['src'] ) : $face['src'] ) : '';
+				if ( is_string( $src ) && '' !== $src ) {
+					$fonts[ $key ]['src'][ $src ] = $src;
+				}
 			}
 		}
 		foreach ( $fonts as $key => $font ) {
@@ -536,9 +616,38 @@ final class Details {
 				}
 			);
 			$fonts[ $key ]['faces'] = array_keys( $fonts[ $key ]['faces'] );
-			$fonts[ $key ]['uses']  = array_values( $fonts[ $key ]['uses'] );
+			// The files and their total size, when every file can be found on the server.
+			$fonts[ $key ]['files'] = count( $font['src'] );
+			$fonts[ $key ]['bytes'] = $font['src'] ? 0 : null;
+			foreach ( $font['src'] as $src ) {
+				$path = self::get_font_path( $src );
+				if ( ! $path ) {
+					$fonts[ $key ]['bytes'] = null;
+					break;
+				}
+				$fonts[ $key ]['bytes'] += filesize( $path );
+			}
+			$fonts[ $key ]['uses'] = array_values( $fonts[ $key ]['uses'] );
 		}
 		return array_values( $fonts );
+	}
+
+	/**
+	 * A font file's path on the server: "file:./" paths in the theme (the child theme's, then the parent's), and
+	 * addresses in the content folder, like the Font Library's uploads.
+	 *
+	 * @param string $src A font face's source.
+	 * @return string The path, or an empty string when it isn't found.
+	 */
+	private static function get_font_path( $src ) {
+		if ( 0 === strpos( $src, 'file:./' ) ) {
+			$path = get_theme_file_path( substr( $src, 7 ) );
+		} else {
+			$url  = set_url_scheme( $src, 'http' );
+			$base = set_url_scheme( content_url(), 'http' );
+			$path = 0 === strpos( $url, $base . '/' ) ? WP_CONTENT_DIR . substr( strtok( $url, '?#' ), strlen( $base ) ) : '';
+		}
+		return $path && false === strpos( $path, '..' ) && is_file( $path ) ? $path : '';
 	}
 
 	/**

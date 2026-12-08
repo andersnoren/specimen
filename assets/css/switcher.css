@@ -938,19 +938,33 @@
 	font-weight: var(--svs-weight-emphasis);
 }
 
+/* The body font as a line of text, at the body's size and line height (from the theme), up to two lines. */
+.svs__font-body {
+	-webkit-box-orient: vertical;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	margin-bottom: calc(4 * var(--svs-u));
+	overflow: hidden;
+	width: 100%;
+}
+
 .svs__font-faces,
+.svs__font-files,
 .svs__font-uses {
 	color: var(--svs-text-weak);
 	display: block;
 	font-size: var(--svs-font-sm);
 }
 
+/* A scale: each size's name drawn at that size (up to 32px), its value on the same baseline. */
 .svs .svs__sizes > li {
+	align-items: baseline;
 	justify-content: space-between;
 }
 
 .svs__size-name {
 	display: block;
+	line-height: 1.25;
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
