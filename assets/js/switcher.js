@@ -547,7 +547,7 @@
 			return fragment;
 		};
 
-		const lines = viewer.querySelector( '.svs__viewer-lines' );
+		let marked = null;
 		const codeFrame = viewer.querySelector( '.svs__viewer-code' );
 		const pathLine = viewer.querySelector( '.svs__viewer-path' );
 		const toggle = viewer.querySelector( '.svs__viewer-switch' );
@@ -562,12 +562,53 @@
 			}
 		};
 
+		// The editor's link, at the marked line when there is one and the editor takes a line.
+		const setEditorLink = () => {
+			const base = shown ? shown.dataset.editorUrl : '';
+			const line = marked && shown.dataset.editorLine ? shown.dataset.editorLine.replace( '%d', marked.dataset.line ) : '';
+			editorButton.setAttribute( 'href', base ? base + line : '#' );
+		};
+
+		const mark = ( row ) => {
+			if ( marked ) {
+				marked.classList.remove( 'is-marked' );
+			}
+			marked = row && row !== marked ? row : null;
+			if ( marked ) {
+				marked.classList.add( 'is-marked' );
+			}
+			setEditorLink();
+		};
+
+		// One row per line: its number (left out of selections and copies) and the highlighted code.
 		const show = ( text ) => {
 			json = text;
-			code.replaceChildren( highlight( text ) );
-			// Line numbers in a column of their own, left out of selections and copies.
-			const count = text.replace( /\n$/, '' ).split( '\n' ).length;
-			lines.textContent = Array.from( { length: count }, ( value, index ) => index + 1 ).join( '\n' );
+			marked = null;
+			setEditorLink();
+			const rows = document.createDocumentFragment();
+			const all = text.replace( /\n$/, '' ).split( '\n' );
+			all.forEach( ( line, index ) => {
+				const row = document.createElement( 'span' );
+				row.className = 'svs__row';
+				row.dataset.line = index + 1;
+				const number = document.createElement( 'span' );
+				number.className = 'svs__line-number';
+				number.textContent = index + 1;
+				const content = document.createElement( 'span' );
+				content.className = 'svs__line';
+				content.append( highlight( line ) );
+				row.append( number, content );
+				rows.append( row );
+			} );
+			code.style.setProperty( '--svs-digits', String( all.length ).length );
+			code.replaceChildren( rows );
+		};
+
+		const showMessage = ( message ) => {
+			const span = document.createElement( 'span' );
+			span.className = 'svs__viewer-message';
+			span.textContent = message;
+			code.replaceChildren( span );
 		};
 
 		const load = () => {
@@ -581,10 +622,14 @@
 			toggle.hidden = ! merged;
 			toggle.setAttribute( 'aria-checked', hide ? 'true' : 'false' );
 			pathLine.textContent = hide ? config.i18n.themePath : shown.dataset.path;
-			json = '';
-			lines.textContent = '';
-			code.textContent = config.i18n.jsonLoading;
 			setCopied( false );
+			// The JSON on show stays, dimmed, until the next one comes, so the viewer doesn't jump in size.
+			if ( json ) {
+				codeFrame.classList.add( 'is-loading' );
+				codeFrame.setAttribute( 'aria-busy', 'true' );
+			} else {
+				showMessage( config.i18n.jsonLoading );
+			}
 			fetch( url.href, { credentials: 'same-origin' } )
 				.then( ( response ) => ( response.ok ? response.text() : Promise.reject() ) )
 				.then( ( text ) => {
@@ -592,24 +637,39 @@
 						show( text );
 						codeFrame.scrollTop = 0;
 						codeFrame.scrollLeft = 0;
+						codeFrame.classList.remove( 'is-loading' );
+						codeFrame.removeAttribute( 'aria-busy' );
 					}
 				} )
 				.catch( () => {
 					if ( current === request ) {
-						code.textContent = config.i18n.jsonError;
+						json = '';
+						showMessage( config.i18n.jsonError );
+						codeFrame.classList.remove( 'is-loading' );
+						codeFrame.removeAttribute( 'aria-busy' );
 					}
 				} );
 		};
 
 		const openViewer = ( item ) => {
 			shown = item;
+			json = '';
+			marked = null;
+			setEditorLink();
 			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
 			editorButton.hidden = ! item.dataset.editorUrl;
 			editorButton.textContent = item.dataset.editorLabel;
-			editorButton.setAttribute( 'href', item.dataset.editorUrl || '#' );
 			viewer.showModal();
 			load();
 		};
+
+		// A click on a line number marks its row, and the editor button opens the file at that line.
+		code.addEventListener( 'click', ( event ) => {
+			const number = event.target.closest( '.svs__line-number' );
+			if ( number ) {
+				mark( number.parentElement );
+			}
+		} );
 
 		toggle.addEventListener( 'click', () => {
 			try {

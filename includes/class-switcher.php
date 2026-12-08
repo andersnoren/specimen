@@ -74,6 +74,7 @@ final class Switcher {
 				/* translators: %s: A code editor's name, like "Visual Studio Code". */
 				'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'style-variation-switcher' ), $editor['name'] ) : '',
 				'editor_url'   => $editor['url'],
+				'editor_line'  => $editor['line'],
 			);
 		}
 		$items[] = array(
@@ -84,6 +85,7 @@ final class Switcher {
 			'path'         => __( 'WordPress’s defaults, the theme with the current choice, and changes from the Site Editor', 'style-variation-switcher' ),
 			'editor_label' => '',
 			'editor_url'   => '',
+			'editor_line'  => '',
 		);
 		return $items;
 	}
@@ -144,7 +146,8 @@ final class Switcher {
 	 * The code editor the JSON viewer opens files in.
 	 *
 	 * @param string $file The file's full path.
-	 * @return array The editor's "name" and "url", empty when there's none.
+	 * @return array The editor's "name", "url" and "line" (the format of a line number added to the url), empty when
+	 *               there's none.
 	 */
 	private static function get_editor( $file ) {
 		$file = wp_normalize_path( $file );
@@ -154,14 +157,16 @@ final class Switcher {
 		/**
 		 * Filters the code editor that the switcher's JSON viewer opens theme files in (on local and development
 		 * sites). Return another editor's name and link, like array( 'name' => 'Cursor', 'url' =>
-		 * 'cursor://file/' . $path ) or 'phpstorm://open?file=' for PhpStorm, or change the path when the site runs
-		 * in a container. An empty "url" hides the button.
+		 * 'cursor://file/' . $path ) or 'phpstorm://open?file=' for PhpStorm (with "line" '&line=%d'), or change the
+		 * path when the site runs in a container. An empty "url" hides the button.
 		 *
 		 * @param array  $editor {
 		 *     The editor.
 		 *
 		 *     @type string $name The editor's name, for the button. Default "Visual Studio Code".
 		 *     @type string $url  The link that opens the file. Default "vscode://file/" followed by the path.
+		 *     @type string $line What's added to the link to open the file at a line, with %d for the line number,
+		 *                        when a line is marked in the viewer. Default ":%d". Empty for editors without it.
 		 * }
 		 * @param string $file   The file's full path on the server.
 		 */
@@ -170,15 +175,18 @@ final class Switcher {
 			array(
 				'name' => 'Visual Studio Code',
 				'url'  => 'vscode://file/' . $encoded,
+				'line' => ':%d',
 			),
 			$file
 		);
 		$name   = is_array( $editor ) && isset( $editor['name'] ) ? (string) $editor['name'] : '';
 		$url    = is_array( $editor ) && isset( $editor['url'] ) ? (string) $editor['url'] : '';
+		$line   = is_array( $editor ) && isset( $editor['line'] ) ? (string) $editor['line'] : '';
 		if ( '' === $name || '' === $url ) {
 			return array(
 				'name' => '',
 				'url'  => '',
+				'line' => '',
 			);
 		}
 		// The editor's own scheme is allowed, like vscode:.
@@ -186,6 +194,7 @@ final class Switcher {
 		return array(
 			'name' => $name,
 			'url'  => esc_url_raw( $url, $scheme ? array( $scheme ) : null ),
+			'line' => false !== strpos( $line, '%d' ) ? $line : '',
 		);
 	}
 
@@ -204,7 +213,7 @@ final class Switcher {
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 			</span>
-			<pre class="svs__viewer-code" tabindex="0"><span class="svs__viewer-lines" aria-hidden="true"></span><code></code></pre>
+			<pre class="svs__viewer-code" tabindex="0"><code></code></pre>
 			<span class="svs__viewer-footer">
 				<a class="svs__viewer-button svs__viewer-editor" href="#" hidden></a>
 				<button type="button" class="svs__viewer-switch" role="switch" aria-checked="false" hidden>
@@ -535,7 +544,7 @@ final class Switcher {
 					<div class="svs__menu-group" role="group" aria-labelledby="svs-menu-developer">
 						<span id="svs-menu-developer" class="svs__menu-label"><?php esc_html_e( 'Developer', 'style-variation-switcher' ); ?></span>
 						<?php foreach ( $developer_items as $item ) : ?>
-							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-svs-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>"><?php echo esc_html( $item['label'] ); ?></a>
+							<a class="svs__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-svs-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>" data-editor-line="<?php echo esc_attr( $item['editor_line'] ); ?>"><?php echo esc_html( $item['label'] ); ?></a>
 						<?php endforeach; ?>
 					</div>
 				<?php endif; ?>

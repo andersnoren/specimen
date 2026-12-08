@@ -843,18 +843,16 @@
 	border-radius: 0;
 	box-shadow: none;
 	color: var(--svs-text);
-	column-gap: calc(16 * var(--svs-u));
-	display: grid;
+	display: block;
 	flex: 1 1 auto;
 	font: calc(12 * var(--svs-u))/1.6 Menlo, Consolas, monaco, monospace;
-	grid-template-columns: auto 1fr;
-	align-content: start;
 	letter-spacing: 0;
 	margin: 0;
 	max-width: none;
 	min-height: 0;
 	overflow: auto;
-	padding: calc(16 * var(--svs-u)) calc(24 * var(--svs-u)) calc(16 * var(--svs-u)) 0;
+	padding: calc(16 * var(--svs-u)) 0;
+	transition: opacity 150ms;
 	tab-size: 4;
 	text-align: start;
 	-webkit-user-select: text;
@@ -862,29 +860,69 @@
 	white-space: pre;
 }
 
+
+/* While another JSON loads, the one on show stays, dimmed, so the viewer keeps its size. */
+.svs .svs__viewer-code.is-loading {
+	opacity: 0.5;
+}
+
 .svs .svs__viewer-code code {
 	all: unset;
+	display: block;
+	min-width: max-content;
 	white-space: pre;
 }
 
-/* Line numbers, staying put when the code scrolls sideways, and left out of selections. */
-.svs__viewer-lines {
+/* A row per line: its number, staying put when the code scrolls sideways and left out of selections, then the code. */
+.svs__row {
+	display: flex;
+}
+
+.svs__line-number {
 	background: #f6f7f7;
-	box-shadow: 1px 0 0 var(--svs-border);
+	box-shadow: inset -1px 0 0 var(--svs-border);
+	box-sizing: content-box;
 	color: var(--svs-disabled);
+	cursor: pointer;
 	display: block;
+	flex-shrink: 0;
 	left: 0;
+	margin-inline-end: calc(16 * var(--svs-u));
 	padding: 0 calc(12 * var(--svs-u)) 0 calc(16 * var(--svs-u));
 	position: sticky;
 	text-align: end;
 	-webkit-user-select: none;
 	user-select: none;
-	white-space: pre;
+	width: calc(var(--svs-digits, 2) * 1ch);
 }
 
-.svs__viewer-lines:empty {
-	box-shadow: none;
+.svs__line {
+	display: block;
+	flex: 1;
+	padding-inline-end: calc(24 * var(--svs-u));
 }
+
+.svs__viewer-message {
+	display: block;
+	padding: 0 calc(24 * var(--svs-u));
+}
+
+/* Hover and the marked row, with solid colors so the sticky numbers cover the code beneath them. */
+.svs__row:hover,
+.svs__row:hover .svs__line-number {
+	background: #ececec;
+}
+
+.svs__row.is-marked,
+.svs__row.is-marked .svs__line-number {
+	background: var(--svs-tint);
+}
+
+.svs__row:hover .svs__line-number,
+.svs__row.is-marked .svs__line-number {
+	color: var(--svs-text);
+}
+
 
 /* Colors with at least 4.5:1 contrast on the code's gray. */
 .svs__viewer-code .svs__json-key {
