@@ -587,8 +587,9 @@
 				if ( ratio < 4.5 ) {
 					const need = document.createElement( 'span' );
 					need.className = 'svs__pair-need';
-					need.textContent = ' · ' + config.i18n.needs;
-					pair.querySelector( '.svs__pair-colors' ).append( need );
+					// The dot goes with it, so a wrap leaves no dot at the end of the line.
+					need.textContent = '· ' + config.i18n.needs;
+					pair.querySelector( '.svs__pair-colors' ).append( ' ', need );
 				}
 			}
 		} );
