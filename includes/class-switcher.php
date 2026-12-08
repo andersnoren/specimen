@@ -95,7 +95,10 @@ final class Switcher {
 		// Visitors' selection lives in their browser, so pages on different sites of the same domain need keys of their own.
 		$storage_key = 'style-variation-switcher|' . home_url( '/' ) . '|' . get_stylesheet();
 
-		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), array(), self::asset_version( 'assets/css/switcher.css' ) );
+		// Core's design tokens (WordPress 7.2's --wpds-* variables), so the switcher follows the editor's colors and
+		// type. Older versions don't have the stylesheet, and the switcher's own values are used instead.
+		$deps = wp_style_is( 'wp-theme', 'registered' ) ? array( 'wp-theme' ) : array();
+		wp_enqueue_style( self::HANDLE, plugins_url( 'assets/css/switcher.css', FILE ), $deps, self::asset_version( 'assets/css/switcher.css' ) );
 		wp_enqueue_script( self::HANDLE, plugins_url( 'assets/js/switcher.js', FILE ), array(), self::asset_version( 'assets/js/switcher.js' ), array( 'in_footer' => true ) );
 		wp_add_inline_script(
 			self::HANDLE,

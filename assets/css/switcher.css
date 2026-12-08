@@ -15,14 +15,44 @@
 	--svs-u: calc(1px * var(--svs-scale));
 	--svs-inset: calc(16 * var(--svs-u));
 	--svs-button: calc(40 * var(--svs-u));
-	--svs-accent: var(--wp-admin-theme-color, #3858e9);
+
+	/*
+	 * Core's design tokens (WordPress 7.2's --wpds-* variables, from the wp-theme stylesheet, loaded with the
+	 * switcher's where WordPress has it), each with its current value as a fallback for older versions and in case
+	 * a name changes. They're fixed values, not the admin color scheme, so the switcher looks the same for everyone.
+	 * Where core has no token, or a value was chosen on purpose, it's the switcher's own.
+	 */
+	--svs-font-family: var(--wpds-typography-font-family-body, -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif);
+	--svs-font-xs: calc(var(--wpds-typography-font-size-xs, 11px) * var(--svs-scale));
+	--svs-font-sm: calc(var(--wpds-typography-font-size-sm, 12px) * var(--svs-scale));
+	--svs-font-md: calc(var(--wpds-typography-font-size-md, 13px) * var(--svs-scale));
+	--svs-font-lg: calc(var(--wpds-typography-font-size-lg, 15px) * var(--svs-scale));
+	--svs-weight-default: var(--wpds-typography-font-weight-default, 400);
+	--svs-weight-emphasis: var(--wpds-typography-font-weight-emphasis, 600);
+	--svs-text: var(--wpds-color-foreground-content-neutral, #1e1e1e);
+	--svs-text-weak: #5e5e5e; /* Darker than core's #707070, for contrast at 12px. */
+	--svs-accent: var(--wpds-color-foreground-interactive-brand, #3858e9);
+	--svs-tint: var(--wpds-color-background-interactive-brand-weak-active, #e5eaf7);
+	--svs-primary: var(--wpds-color-background-interactive-brand-strong, #3858e9);
+	--svs-primary-active: var(--wpds-color-background-interactive-brand-strong-active, #2e49d9);
+	--svs-primary-text: var(--wpds-color-foreground-interactive-brand-strong, #eff0f2);
+	--svs-neutral-hover: var(--wpds-color-background-interactive-neutral-weak-active, #ededed);
+	--svs-line: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
+	--svs-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
+	--svs-border-hover: var(--wpds-color-stroke-interactive-neutral, #8d8d8d);
+	--svs-disabled: var(--wpds-color-foreground-interactive-neutral-disabled, #8d8d8d);
+	--svs-focus: var(--wpds-color-stroke-focus, #3858e9);
+	--svs-focus-width: var(--wpds-border-width-focus, 2px);
+	--svs-radius-sm: var(--wpds-border-radius-sm, 2px);
+	--svs-radius-md: var(--wpds-border-radius-md, 4px);
+	--svs-radius-lg: var(--wpds-border-radius-lg, 8px);
 	align-items: end;
 	bottom: var(--svs-inset);
-	color: #1e1e1e;
+	color: var(--svs-text);
 	display: flex;
 	flex-direction: column;
 	/* The editor's font stack, as in WordPress 7.2's components. */
-	font: calc(13 * var(--svs-u))/1.4 -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	font: var(--svs-font-md)/1.4 var(--svs-font-family);
 	gap: calc(8 * var(--svs-u));
 	inset-inline-end: var(--svs-inset);
 	letter-spacing: normal;
@@ -69,7 +99,7 @@
  * content's own classes to win.
  */
 .svs__extra {
-	color: #1e1e1e;
+	color: var(--svs-text);
 	display: block;
 }
 
@@ -88,10 +118,10 @@
 
 .svs__extra :where(.svs-button) {
 	align-items: center;
-	background: var(--svs-accent);
+	background: var(--svs-primary);
 	border: 0;
-	border-radius: 2px;
-	color: #fff;
+	border-radius: var(--svs-radius-sm);
+	color: var(--svs-primary-text);
 	cursor: pointer;
 	display: inline-flex;
 	font: inherit;
@@ -102,7 +132,7 @@
 }
 
 .svs__extra :where(.svs-button:hover) {
-	background: color-mix(in srgb, var(--svs-accent) 85%, #000);
+	background: var(--svs-primary-active);
 }
 
 /* Below a group's tiles. */
@@ -120,15 +150,15 @@
 
 .svs a:focus-visible,
 .svs button:focus-visible {
-	outline: 2px solid var(--svs-accent);
+	outline: var(--svs-focus-width) solid var(--svs-focus);
 	outline-offset: 2px;
 }
 
 /* The button: the Styles icon and the label, dark or light depending on the page (see switcher.js). */
 .svs__toggle {
 	align-items: center;
-	background: #1e1e1e;
-	border-radius: 2px;
+	background: var(--svs-text);
+	border-radius: var(--svs-radius-sm);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
 	display: flex;
@@ -140,7 +170,7 @@
 .svs[data-tone="light"] .svs__toggle {
 	background: #fff;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
-	color: #1e1e1e;
+	color: var(--svs-text);
 }
 
 /* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
@@ -173,7 +203,7 @@
 .svs__dot {
 	background: #fff;
 	border-radius: 50%;
-	box-shadow: 0 0 0 2px #1e1e1e;
+	box-shadow: 0 0 0 2px var(--svs-text);
 	display: none;
 	height: calc(6 * var(--svs-u));
 	inset-block-start: 1px;
@@ -183,7 +213,7 @@
 }
 
 .svs[data-tone="light"] .svs__dot {
-	background: #1e1e1e;
+	background: var(--svs-text);
 	box-shadow: 0 0 0 2px #fff;
 }
 
@@ -210,7 +240,7 @@
  */
 .svs__panel {
 	background: #fff;
-	border-start-start-radius: 8px;
+	border-start-start-radius: var(--svs-radius-lg);
 	bottom: 0;
 	box-shadow: 0 0 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
 	box-sizing: border-box;
@@ -225,7 +255,7 @@
 
 /* A line between the groups and the bottom strip, like the header's. */
 .svs__panel::after {
-	background: #f0f0f0;
+	background: var(--svs-line);
 	bottom: calc(2 * var(--svs-inset) + var(--svs-button));
 	content: "";
 	height: 1px;
@@ -311,11 +341,11 @@
 .svs.is-open .svs__toggle {
 	background: #fff;
 	box-shadow: inset 0 0 0 1px #ccc;
-	color: #1e1e1e;
+	color: var(--svs-text);
 }
 
 .svs.is-open .svs__toggle:hover {
-	background: #f0f0f0;
+	background: var(--svs-neutral-hover);
 }
 
 /* Opening and closing: a short fade and rise, only when the button is pressed, not when a page loads open. */
@@ -357,7 +387,7 @@
 @media (max-width: 600px) {
 
 	.svs__panel {
-		border-start-end-radius: 8px;
+		border-start-end-radius: var(--svs-radius-lg);
 		width: 100vw;
 	}
 }
@@ -365,7 +395,7 @@
 /* A fixed height, so it's the same with or without Reset styles. */
 .svs__header {
 	align-items: center;
-	border-bottom: 1px solid #f0f0f0;
+	border-bottom: 1px solid var(--svs-line);
 	display: flex;
 	gap: calc(12 * var(--svs-u));
 	justify-content: space-between;
@@ -375,8 +405,8 @@
 
 /* A step up from the body text, like the Site Editor's sidebar title. */
 .svs__title {
-	font-size: calc(15 * var(--svs-u));
-	font-weight: 600;
+	font-size: var(--svs-font-lg);
+	font-weight: var(--svs-weight-emphasis);
 }
 
 /*
@@ -386,7 +416,7 @@
  */
 .svs__reset {
 	align-items: center;
-	border-radius: 2px;
+	border-radius: var(--svs-radius-sm);
 	color: var(--svs-accent);
 	display: inline-flex;
 	height: calc(32 * var(--svs-u));
@@ -394,7 +424,7 @@
 }
 
 .svs__reset:hover {
-	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
+	background: var(--svs-tint);
 }
 
 /* The ⋮ menu, like the Site Editor's: an icon button that opens a small popover with the actions. */
@@ -404,7 +434,7 @@
 
 .svs__more-toggle {
 	align-items: center;
-	border-radius: 2px;
+	border-radius: var(--svs-radius-sm);
 	display: flex;
 	height: calc(32 * var(--svs-u));
 	justify-content: center;
@@ -418,8 +448,8 @@
 
 .svs__menu {
 	background: #fff;
-	border-radius: 4px;
-	box-shadow: 0 0 0 1px #ccc, 0 2px 3px rgba(0, 0, 0, 0.05), 0 4px 5px rgba(0, 0, 0, 0.04), 0 12px 12px rgba(0, 0, 0, 0.03), 0 16px 16px rgba(0, 0, 0, 0.02);
+	border-radius: var(--svs-radius-md);
+	box-shadow: 0 0 0 1px var(--svs-border), 0 2px 3px rgba(0, 0, 0, 0.05), 0 4px 5px rgba(0, 0, 0, 0.04), 0 12px 12px rgba(0, 0, 0, 0.03), 0 16px 16px rgba(0, 0, 0, 0.02);
 	display: flex;
 	flex-direction: column;
 	inset-block-start: calc(100% + 4 * var(--svs-u));
@@ -432,8 +462,8 @@
 
 .svs__menu .svs__menu-item {
 	align-items: center;
-	border-radius: 2px;
-	color: #1e1e1e;
+	border-radius: var(--svs-radius-sm);
+	color: var(--svs-text);
 	cursor: pointer;
 	display: flex;
 	height: auto;
@@ -445,19 +475,19 @@
 /* The highlight follows the pointer, or keyboard focus only: opening with a mouse focuses the first item too. */
 .svs__menu .svs__menu-item:hover,
 .svs__menu .svs__menu-item:focus-visible {
-	background: color-mix(in srgb, var(--svs-accent) 8%, transparent);
+	background: var(--svs-tint);
 	color: var(--svs-accent);
 }
 
 /* Reset styles stays in the menu while nothing is picked, grayed out, like in the Site Editor. */
 .svs__menu .svs__menu-item[aria-disabled="true"] {
 	background: none;
-	color: #949494;
+	color: var(--svs-disabled);
 	cursor: default;
 }
 
 .svs__menu-separator {
-	background: #e0e0e0;
+	background: var(--svs-border);
 	display: block;
 	height: 1px;
 	margin: calc(8 * var(--svs-u)) calc(-8 * var(--svs-u));
@@ -477,7 +507,7 @@
 .svs__group-title {
 	align-items: baseline;
 	display: flex;
-	font-size: calc(11 * var(--svs-u));
+	font-size: var(--svs-font-xs);
 	gap: calc(8 * var(--svs-u));
 	height: calc(16 * var(--svs-u));
 	line-height: calc(16 * var(--svs-u));
@@ -486,14 +516,14 @@
 
 .svs__group-name {
 	flex-shrink: 0;
-	font-weight: 600;
+	font-weight: var(--svs-weight-emphasis);
 	text-transform: uppercase;
 }
 
 /* The current pick, so its name shows without hovering; long names are cut short. */
 .svs__group-current {
-	color: #5e5e5e;
-	font-size: calc(12 * var(--svs-u));
+	color: var(--svs-text-weak);
+	font-size: var(--svs-font-sm);
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -512,7 +542,7 @@
 
 /* A tile. The selected one gets a dark ring with a little space around the preview, like in the Site Editor. */
 .svs__tile {
-	border-radius: 4px;
+	border-radius: var(--svs-radius-md);
 	display: block;
 	padding: 2px;
 	position: relative;
@@ -521,16 +551,16 @@
 /* On hover, the preview's own edge darkens, like in the Site Editor, rather than a ring around the tile. */
 .svs__tile:hover .svs__stripes::after,
 .svs__tile:hover .svs__card {
-	box-shadow: inset 0 0 0 1px #949494;
+	box-shadow: inset 0 0 0 1px var(--svs-border-hover);
 }
 
 .svs__tile[aria-pressed="true"] {
-	box-shadow: 0 0 0 2px #1e1e1e;
+	box-shadow: 0 0 0 2px var(--svs-text);
 }
 
 /* Color presets: a bar of their first colors. */
 .svs__stripes {
-	border-radius: 2px;
+	border-radius: var(--svs-radius-sm);
 	display: flex;
 	height: calc(32 * var(--svs-u));
 	overflow: hidden;
@@ -554,24 +584,24 @@
 /* Typography presets: "Aa" in their heading and body fonts. */
 .svs__tile--typography {
 	aspect-ratio: 5 / 3;
-	box-shadow: inset 0 0 0 1px #e0e0e0;
+	box-shadow: inset 0 0 0 1px var(--svs-border);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 
 .svs__tile--typography:hover {
-	box-shadow: inset 0 0 0 1px #949494;
+	box-shadow: inset 0 0 0 1px var(--svs-border-hover);
 }
 
 .svs__tile--typography[aria-pressed="true"] {
-	box-shadow: inset 0 0 0 2px #1e1e1e;
+	box-shadow: inset 0 0 0 2px var(--svs-text);
 }
 
 .svs .svs__aa {
 	display: inline;
 	font-size: calc(26 * var(--svs-u));
-	font-weight: 400;
+	font-weight: var(--svs-weight-default);
 	line-height: 1;
 }
 
@@ -584,7 +614,7 @@
 	align-items: center;
 	aspect-ratio: 5 / 3;
 	background: #fff;
-	border-radius: 2px;
+	border-radius: var(--svs-radius-sm);
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: flex;
 	gap: calc(10 * var(--svs-u));
@@ -607,10 +637,10 @@
 
 /* The name of a tile, on hover and keyboard focus. */
 .svs__tooltip {
-	background: #1e1e1e;
-	border-radius: 2px;
+	background: var(--svs-text);
+	border-radius: var(--svs-radius-sm);
 	color: #fff;
-	font-size: calc(12 * var(--svs-u));
+	font-size: var(--svs-font-sm);
 	line-height: 1.4;
 	max-width: calc(240 * var(--svs-u));
 	padding: calc(4 * var(--svs-u)) calc(8 * var(--svs-u));
@@ -632,7 +662,7 @@
 .svs__status {
 	align-items: center;
 	bottom: var(--svs-inset);
-	color: #5e5e5e;
+	color: var(--svs-text-weak);
 	display: flex;
 	gap: calc(12 * var(--svs-u));
 	height: var(--svs-button);
@@ -642,7 +672,7 @@
 }
 
 .svs__theme-screenshot {
-	border-radius: 2px;
+	border-radius: var(--svs-radius-sm);
 	flex-shrink: 0;
 	height: calc(36 * var(--svs-u));
 	object-fit: cover;
@@ -654,7 +684,7 @@
 /* Up to two lines, so most theme names fit beside a longer translation of "Close". */
 .svs__theme-name {
 	-webkit-box-orient: vertical;
-	color: #1e1e1e;
+	color: var(--svs-text);
 	display: -webkit-box;
 	font-weight: 500;
 	-webkit-line-clamp: 2;
