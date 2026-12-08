@@ -1724,7 +1724,7 @@ html.svs-scroll-locked body {
 
 /*
  * On phones, each group is one row of tiles, scrolling sideways, with each tile's name under it (there's no hover to
- * show it), so the panel covers less than half the screen. Previews and buttons are at least 44px tall, to tap.
+ * show it), so the panel covers less than half the screen. Previews are 44px tall, to tap.
  */
 @media (max-width: 600px) {
 
@@ -1772,14 +1772,15 @@ html.svs-scroll-locked body {
 		width: calc(80 * var(--svs-u));
 	}
 
+	/* Centered as one line, so the heading font's "A" and the body font's "a" share a baseline. */
 	.svs__body .svs__tile--typography .svs__aa {
-		align-items: center;
 		border-radius: var(--svs-radius-sm);
 		box-shadow: inset 0 0 0 1px var(--svs-border);
-		display: flex;
+		display: block;
 		font-size: calc(24 * var(--svs-u));
 		height: 44px;
-		justify-content: center;
+		line-height: 44px;
+		text-align: center;
 	}
 
 	.svs__body .svs__tile[aria-pressed="true"] .svs__stripes,
@@ -1886,31 +1887,5 @@ html.svs-scroll-locked body {
 	.svs__grid--row .svs__tile .svs__stripes,
 	.svs__grid--row .svs__tile--typography {
 		height: 44px;
-	}
-
-	/* 44px to tap, with negative margins so the rows keep their height. */
-	.svs__details-button {
-		height: 44px;
-		margin-block: -10px;
-	}
-
-	.svs__more-toggle,
-	.svs__details-back,
-	.svs .svs__details-edit {
-		height: 44px;
-		margin-block: -8px;
-		width: 44px;
-	}
-
-	.svs__details-back {
-		margin-inline-start: -8px;
-	}
-
-	.svs .svs__details-edit {
-		margin-inline-end: -14px;
-	}
-
-	.svs__more-toggle {
-		margin-inline-end: -6px;
 	}
 }

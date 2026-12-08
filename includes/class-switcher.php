@@ -570,13 +570,13 @@ final class Switcher {
 	 * Run one of the panel's actions and print what it outputs, in a wrapper with the panel's text styles. Nothing
 	 * is printed when no callback outputs anything.
 	 *
-	 * @param string $hook     The action.
+	 * @param string $hook     The action, without the plugin's prefix, like "panel_end".
 	 * @param string $modifier A class modifier for the wrapper, like "end".
 	 * @param mixed  ...$args  Arguments for the action.
 	 */
 	private static function the_extra( $hook, $modifier, ...$args ) {
 		ob_start();
-		do_action( $hook, ...$args );
+		do_action( 'style_variation_switcher_' . $hook, ...$args );
 		$output = ob_get_clean();
 		if ( '' !== trim( $output ) ) {
 			printf(
@@ -750,7 +750,7 @@ final class Switcher {
 					 * @param string $type       "saving" for users whose choice is saved, "visitor" for visitors.
 					 * @param string $stylesheet The active theme's stylesheet.
 					 */
-					self::the_extra( 'style_variation_switcher_panel_start', 'start', Selection::get_switcher_type(), $stylesheet );
+					self::the_extra( 'panel_start', 'start', Selection::get_switcher_type(), $stylesheet );
 
 					foreach ( Variations::GROUPS as $group ) :
 						if ( empty( $variations[ $group ] ) ) {
@@ -764,7 +764,7 @@ final class Switcher {
 						 * @param array  $variations The group's variations, keyed by slug.
 						 * @param string $stylesheet The active theme's stylesheet.
 						 */
-						self::the_extra( 'style_variation_switcher_before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
+						self::the_extra( 'before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
 						$options            = array(
 							'' => array(
 								'title' => __( 'Default', 'style-variation-switcher' ),
@@ -800,7 +800,7 @@ final class Switcher {
 							 * @param array  $variations The group's variations, keyed by slug.
 							 * @param string $stylesheet The active theme's stylesheet.
 							 */
-							self::the_extra( 'style_variation_switcher_after_group', 'after-group', $group, $variations[ $group ], $stylesheet );
+							self::the_extra( 'after_group', 'after-group', $group, $variations[ $group ], $stylesheet );
 							?>
 						</div>
 					<?php endforeach; ?>
@@ -812,7 +812,7 @@ final class Switcher {
 					 * @param string $type       "saving" for users whose choice is saved, "visitor" for visitors.
 					 * @param string $stylesheet The active theme's stylesheet.
 					 */
-					self::the_extra( 'style_variation_switcher_panel_end', 'end', Selection::get_switcher_type(), $stylesheet );
+					self::the_extra( 'panel_end', 'end', Selection::get_switcher_type(), $stylesheet );
 					?>
 				</div>
 
