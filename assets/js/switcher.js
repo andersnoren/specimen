@@ -611,6 +611,20 @@
 			code.replaceChildren( span );
 		};
 
+		// Loaded JSON, by address, so opening one again shows it at once.
+		const cache = new Map();
+		let waiting = null;
+
+		const done = () => {
+			clearTimeout( waiting );
+			codeFrame.classList.remove( 'is-loading' );
+			codeFrame.removeAttribute( 'aria-busy' );
+			// Opened only now, with its content, so it appears at its final size.
+			if ( ! viewer.open ) {
+				viewer.showModal();
+			}
+		};
+
 		const load = () => {
 			const current = ++request;
 			const merged = 'merged' === shown.dataset.svsJson;
@@ -623,30 +637,45 @@
 			toggle.setAttribute( 'aria-checked', hide ? 'true' : 'false' );
 			pathLine.textContent = hide ? config.i18n.themePath : shown.dataset.path;
 			setCopied( false );
-			// The JSON on show stays, dimmed, until the next one comes, so the viewer doesn't jump in size.
-			if ( json ) {
+
+			const showText = ( text ) => {
+				show( text );
+				codeFrame.scrollTop = 0;
+				codeFrame.scrollLeft = 0;
+				done();
+			};
+			if ( cache.has( url.href ) ) {
+				showText( cache.get( url.href ) );
+				return;
+			}
+
+			if ( viewer.open ) {
+				// The JSON on show stays, dimmed, until the next one comes, so the viewer doesn't jump in size.
 				codeFrame.classList.add( 'is-loading' );
 				codeFrame.setAttribute( 'aria-busy', 'true' );
 			} else {
-				showMessage( config.i18n.jsonLoading );
+				// Not open yet: it opens with the JSON, or with a loading message if that takes a while.
+				clearTimeout( waiting );
+				waiting = setTimeout( () => {
+					if ( current === request ) {
+						showMessage( config.i18n.jsonLoading );
+						viewer.showModal();
+					}
+				}, 400 );
 			}
 			fetch( url.href, { credentials: 'same-origin' } )
 				.then( ( response ) => ( response.ok ? response.text() : Promise.reject() ) )
 				.then( ( text ) => {
+					cache.set( url.href, text );
 					if ( current === request ) {
-						show( text );
-						codeFrame.scrollTop = 0;
-						codeFrame.scrollLeft = 0;
-						codeFrame.classList.remove( 'is-loading' );
-						codeFrame.removeAttribute( 'aria-busy' );
+						showText( text );
 					}
 				} )
 				.catch( () => {
 					if ( current === request ) {
 						json = '';
 						showMessage( config.i18n.jsonError );
-						codeFrame.classList.remove( 'is-loading' );
-						codeFrame.removeAttribute( 'aria-busy' );
+						done();
 					}
 				} );
 		};
@@ -659,7 +688,6 @@
 			viewer.querySelector( '.svs__viewer-title' ).textContent = item.dataset.title;
 			editorButton.hidden = ! item.dataset.editorUrl;
 			editorButton.textContent = item.dataset.editorLabel;
-			viewer.showModal();
 			load();
 		};
 
