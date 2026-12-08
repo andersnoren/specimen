@@ -276,6 +276,16 @@
 	width: calc(calc(296 * var(--svs-u)) + 2 * var(--svs-inset));
 }
 
+/*
+ * The docking again, with a second class, so a theme or plugin rule on the panel's role (like Spiekermann's
+ * "[role=region] { position: relative }" on WordPress.com) can't pull it out of the corner.
+ */
+.svs .svs__panel {
+	bottom: 0;
+	inset-inline-end: 0;
+	position: fixed;
+}
+
 /* A line between the groups and the bottom strip, like the header's. */
 .svs__panel::after {
 	background: var(--svs-line);
