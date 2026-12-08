@@ -746,6 +746,8 @@
 	panel.querySelectorAll( '.svs__fold' ).forEach( ( fold ) => {
 		const key = fold.dataset.fold;
 		setFold( fold, 'boolean' === typeof folds[ key ] ? folds[ key ] : openAtFirst );
+		// The chevron turns only when the section is toggled, not as it's set up after the page loads.
+		requestAnimationFrame( () => requestAnimationFrame( () => fold.classList.add( 'is-ready' ) ) );
 		fold.querySelector( '.svs__fold-toggle' ).addEventListener( 'click', () => {
 			const open = ! fold.classList.contains( 'is-open' );
 			setFold( fold, open );

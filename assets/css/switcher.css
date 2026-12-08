@@ -895,6 +895,9 @@
 
 .svs__fold-chevron {
 	flex-shrink: 0;
+}
+
+.svs__fold.is-ready .svs__fold-chevron {
 	transition: transform 0.15s;
 }
 
