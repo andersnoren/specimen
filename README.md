@@ -14,6 +14,8 @@ A type specimen shows a typeface in all its styles. Specimen does the same for a
 
 See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersnoren.se/): open “Styles” in the bottom corner and try its color and typography presets.
 
+To try the developer tools as well, [try Specimen in your browser ↗](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/blueprint.json). It opens a temporary WordPress site in Playground with Hemingway Blocks and Specimen, and you’re logged in as an administrator. Nothing is saved when you close the tab.
+
 ## Try every combination
 
 ![Picking a style, a color preset and a typography preset on Hemingway Blocks](.wordpress-org/screenshot-1.jpg)
@@ -50,7 +52,7 @@ See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersn
 - View the theme’s `theme.json`, each picked preset’s file and the merged JSON WordPress uses for the current choice, and open the files in your code editor.
 - Check for issues WordPress doesn’t report, like files that aren’t valid JSON, presets that styles use but nothing defines, missing font files and presets with the same title.
 
-See [Developer tools for theme authors](#developer-tools-for-theme-authors).
+See [Developer tools for theme authors](#developer-tools-for-theme-authors), or [try them in Playground ↗](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/blueprint.json).
 
 ## For theme demo sites
 
