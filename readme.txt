@@ -151,8 +151,8 @@ Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/specimen
 
 == Screenshots ==
 
-1. Pick a style, a color preset and a typography preset, and see them combined on your site.
-2. Every page follows the choice, rendered by WordPress itself.
+1. Pick a style, a color preset and a typography preset, and see them combined on real pages.
+2. Every page follows the combination, built by WordPress itself, so templates, patterns and blocks all show it.
 3. See the contrast of the current colors and copy any color from the palette.
 4. See the fonts in use, what they cost to load, and the font sizes.
 5. On local and development sites, view the theme’s JSON and check presets for problems.
