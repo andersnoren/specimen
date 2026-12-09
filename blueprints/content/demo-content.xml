@@ -26,6 +26,7 @@
 	<!-- Images -->
 	<item>
 		<title>An old typewriter</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/an-old-typewriter.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>897</wp:post_id>
@@ -39,6 +40,7 @@
 	</item>
 	<item>
 		<title>Wood typewriter</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/wood-typewriter.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>907</wp:post_id>
@@ -52,6 +54,7 @@
 	</item>
 	<item>
 		<title>Window covering, Milan</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/window-covering-milan.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>906</wp:post_id>
@@ -65,6 +68,7 @@
 	</item>
 	<item>
 		<title>Books on display</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/books-on-display.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>912</wp:post_id>
@@ -78,6 +82,7 @@
 	</item>
 	<item>
 		<title>Train seats</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/train-seats.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>900</wp:post_id>
@@ -91,6 +96,7 @@
 	</item>
 	<item>
 		<title>Stack of books</title>
+		<guid isPermaLink="false">https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/images/stack-of-books.jpg</guid>
 		<dc:creator><![CDATA[admin]]></dc:creator>
 		<content:encoded><![CDATA[]]></content:encoded>
 		<wp:post_id>905</wp:post_id>
