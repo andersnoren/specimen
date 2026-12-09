@@ -311,6 +311,18 @@
 		root.dataset.tone = againstLight > againstDark ? 'light' : 'dark';
 	}
 
+	// The inline script after the markup may have shown the panel already, as it was left. Back to the markup as it
+	// was, in this same frame, so the panel opens the usual way below and "specimen:open" fires.
+	if ( root.classList.contains( 'is-restoring' ) ) {
+		root.classList.remove( 'is-open', 'is-restoring' );
+		panel.hidden = true;
+		panel.querySelectorAll( '.specimen__details:not([hidden])' ).forEach( ( view ) => {
+			view.hidden = true;
+			view.style.minHeight = '';
+		} );
+		panel.querySelector( '.specimen__body' ).hidden = false;
+	}
+
 	let startOpen = false;
 	try {
 		startOpen = '1' === localStorage.getItem( 'specimenOpen' );

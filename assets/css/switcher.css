@@ -381,6 +381,14 @@
 	background: var(--specimen-neutral-hover);
 }
 
+/*
+ * A details view shown before switcher.js has run (a page loading with it open): its tiles, ratios and swatches are
+ * the script's to fill in, so until then only its heading row shows, in a panel of its final size.
+ */
+.specimen.is-restoring .specimen__details > :not(.specimen__details-head) {
+	visibility: hidden;
+}
+
 /* Opening and closing: a short fade and rise, only when the button is pressed, not when a page loads open. */
 .specimen__panel.is-opening {
 	animation: specimen-panel-in 150ms ease-out;

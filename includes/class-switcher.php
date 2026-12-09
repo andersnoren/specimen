@@ -850,6 +850,12 @@ final class Switcher {
 			<?php endif; ?>
 		</div>
 		<?php
+		// A panel that was open on the last page shows as it was left as soon as its markup is in, without waiting
+		// for switcher.js to load. switcher.js puts the markup back and opens the panel the usual way, in the same
+		// frame. The view gets the groups' height as its minimum, as switcher.js gives it.
+		wp_print_inline_script_tag(
+			"( function () { try { if ( '1' !== localStorage.getItem( 'specimenOpen' ) ) { return; } var root = document.getElementById( 'specimen' ), panel = document.getElementById( 'specimen-panel' ), item = document.getElementById( 'wp-admin-bar-specimen' ), group = localStorage.getItem( 'specimenDetails' ), view = group && /^[a-z]+$/.test( group ) && document.getElementById( 'specimen-details-' + group ); root.classList.add( 'is-open', 'is-restoring' ); root.hidden = false; panel.hidden = false; document.getElementById( 'specimen-toggle' ).setAttribute( 'aria-expanded', 'true' ); if ( item ) { item.classList.add( 'hover' ); } if ( view ) { var body = panel.querySelector( '.specimen__body' ); view.style.minHeight = body.offsetHeight + 'px'; body.hidden = true; view.hidden = false; } } catch ( e ) {} } )();"
+		);
 	}
 
 	/**
