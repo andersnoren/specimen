@@ -18,7 +18,7 @@ To try the developer tools as well, [try Specimen in your browser ↗](https://p
 
 ## Try every combination
 
-![Picking a style, a color preset and a typography preset on Hemingway Blocks](.wordpress-org/screenshot-1.jpg)
+https://github.com/user-attachments/assets/fe764e9e-aa8f-4fa4-88e8-c2967283e96b
 
 - Styles, color presets and typography presets in a panel modeled on the Site Editor’s Styles screen, opened from the admin bar or a floating button.
 - Combine them freely. The page reloads with each pick, built by WordPress itself, so templates, patterns and blocks all follow, exactly as if the combination were chosen in the Site Editor.
