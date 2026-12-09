@@ -74,7 +74,18 @@
 		window.location.assign( url.href );
 	};
 
+	/*
+	 * The page's scroll position is kept across the reload of a pick, so someone comparing a heading or a quote in
+	 * several presets stays where they were. Kept in sessionStorage (specimenScroll) for the same path, for 30 seconds.
+	 */
+	const rememberScroll = () => {
+		try {
+			sessionStorage.setItem( 'specimenScroll', JSON.stringify( { path: window.location.pathname, y: window.scrollY, time: Date.now() } ) );
+		} catch ( e ) {}
+	};
+
 	const applySelection = () => {
+		rememberScroll();
 		root.classList.add( 'is-busy' );
 		panel.setAttribute( 'aria-busy', 'true' );
 		status.textContent = config.i18n.loading;
@@ -725,6 +736,23 @@
 			setDetails( remembered, false );
 		} else if ( remembered ) {
 			rememberDetails( null );
+		}
+	} catch ( e ) {}
+
+	// Back where the page was before the pick: once now, and again when images and fonts have loaded and moved
+	// things, unless the page has been scrolled since. Not when the address points to an anchor.
+	try {
+		const saved = JSON.parse( sessionStorage.getItem( 'specimenScroll' ) || 'null' );
+		sessionStorage.removeItem( 'specimenScroll' );
+		if ( saved && saved.y > 0 && saved.path === window.location.pathname && Date.now() - saved.time < 30000 && ! window.location.hash ) {
+			const restore = () => window.scrollTo( { top: saved.y, behavior: 'instant' } );
+			restore();
+			const restored = window.scrollY;
+			window.addEventListener( 'load', () => {
+				if ( Math.abs( window.scrollY - restored ) < 2 ) {
+					restore();
+				}
+			}, { once: true } );
 		}
 	} catch ( e ) {}
 
