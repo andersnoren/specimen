@@ -417,11 +417,15 @@ final class Settings {
 					__( 'What’s in the switcher’s menu?', 'style-variation-switcher' ) => array(
 						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens the plugin’s settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.', 'style-variation-switcher' ),
 					),
-					__( 'What’s behind “Details”?', 'style-variation-switcher' ) => array(
+					__( 'What do the details show?', 'style-variation-switcher' ) => array(
 						__( '“Details” next to Colors and Typography shows what the current choice uses, with the group’s choices at the top, so you can compare them without going back.', 'style-variation-switcher' ),
 						__( 'For colors: how many of the color pairs the theme sets pass AA under the accessibility guidelines (WCAG), and each pair’s contrast. The pairs are text, links, headings, buttons and captions, their hover colors, and blocks with a background of their own. Then the palette: click a color’s value to copy it, or its slug to copy its CSS variable, like `var(--wp--preset--color--base)`.', 'style-variation-switcher' ),
 						__( 'For typography: each font with a sample, the weights and styles it loads, how many files that takes and their size, and whether the styles use it at all, since WordPress loads it either way. Then the font sizes, with the range of fluid ones.', 'style-variation-switcher' ),
 						__( 'The palette and the font sizes are folded at first; open them to see the colors and sizes. Users who can edit the theme also get a pencil that opens the section in the Site Editor, and a red dot on color presets with pairs below AA. Visitors see the details only when “Show color and font details to visitors” is on.', 'style-variation-switcher' ),
+					),
+					__( 'What are the developer tools?', 'style-variation-switcher' ) => array(
+						__( 'On local and development sites, users who can edit the theme get a Developer section in the switcher’s ⋮ menu. It shows the theme’s `theme.json`, the file of each picked preset, and the merged JSON WordPress uses for the current choice, in a viewer with line numbers. The files open in your code editor, Visual Studio Code by default.', 'style-variation-switcher' ),
+						__( '“Check for issues” looks for problems WordPress doesn’t report: files that aren’t valid JSON, presets that styles use but nothing defines, missing font files, presets with the same title, and presets WordPress lists under Styles instead of Colors or Typography. Each issue opens its file at its line.', 'style-variation-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'style-variation-switcher' ) => array(
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'style-variation-switcher' ),
@@ -469,6 +473,7 @@ final class Settings {
 					),
 					__( 'What does the plugin store on my site?', 'style-variation-switcher' ) => array(
 						__( 'Its settings, and a copy of the block styles for each combination of variations that has been viewed, for up to 20 combinations at a time, kept for a day, so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the copies there instead.', 'style-variation-switcher' ),
+						__( 'Your theme’s styles and anything you’ve saved in the Site Editor are never changed.', 'style-variation-switcher' ),
 					),
 				),
 			),

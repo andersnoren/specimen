@@ -1,6 +1,6 @@
 === Style Variation Switcher ===
 Contributors: Anlino
-Tags: style variations, block themes, theme demo, global styles, site editor
+Tags: style variations, block themes, theme development, global styles, site editor
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
@@ -8,30 +8,42 @@ Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Try your block theme’s style variations on your site: pick a style, a color preset and a typography preset, and see them combined.
+Try a block theme’s style variations on the front end, in any combination. Built for theme developers and theme demo sites.
 
 == Description ==
 
-Style Variation Switcher adds a switcher to the front end of your site for the active block theme’s style variations. Pick a full style, a color preset and a typography preset separately and see them together on your real pages, rendered by WordPress’s own global styles engine, exactly as they would be if you chose them in the Site Editor.
+Style Variation Switcher is a tool for people who build block themes. It puts a theme’s styles, color presets and typography presets in a panel on the front end, so you can try every combination on real pages, without going through the Site Editor and without saving anything.
 
-Switching only changes what you see. Your site’s styles stay the same for everyone else, until you pick a combination in the Site Editor.
+For each combination, it shows what you’d otherwise check by hand: the contrast of text, links and buttons, the palette, and which fonts load and how large their files are. On local sites, it also finds problems in your presets that WordPress doesn’t report.
 
-= Features =
+On a theme’s demo site, visitor mode gives everyone the same switcher, so people can see the theme in all its styles before they install it.
 
-* A panel modeled on the Site Editor’s Styles screen, opened from the admin bar or a floating button.
-* Styles, color presets and typography presets, combined freely.
-* Details for the current choice: the contrast of its color pairs, checked against the accessibility guidelines, its palette to copy from, and its fonts with their files and sizes.
-* For users who can edit the theme: a dot on color presets with low contrast, and links to each section in the Site Editor.
-* A layout for phones, with each group in one row.
-* Your choice is remembered across pages and visits.
-* Visitor mode for theme demo sites: visitors can switch too, and it works behind page caches.
+Switching only affects the person who switches, and the site’s own styles stay exactly as they are. Pages are built by WordPress itself, so each combination looks exactly as it would if it were chosen in the Site Editor.
+
+= For building and testing a theme =
+
+* Switch between styles, color presets and typography presets in any combination, from the admin bar or a floating button. Your choice follows you across pages and visits.
+* See the contrast of text, links, buttons and other color pairs for each preset, checked against the accessibility guidelines (WCAG). Presets with low contrast are marked with a dot.
+* See the palette for each preset, and copy any color as a value or as a CSS variable.
+* See which fonts each preset loads and how large their files are, and the font sizes it sets.
+* On local and development sites, view the theme’s `theme.json`, each preset’s file and the merged JSON, and check for issues WordPress doesn’t report, such as invalid JSON, presets that styles use but nothing defines, missing font files and duplicate titles.
+* Go straight to the matching section of the Site Editor to edit a preset’s colors or typography.
+
+= For theme demo sites =
+
+* Visitor mode lets visitors switch styles. It works behind page caches, and pages with a choice in the address ask search engines not to index them.
+* Open the switcher from a button of your own, such as one in a demo bar, and add your own links to its menu, such as “Get this theme”.
+* Link to any page in a given style, for “See it in Dark” links.
 * Choose which user roles can switch.
-* Works with child themes, right-to-left languages and the keyboard.
-* For theme authors on local sites: view the theme’s JSON and check its presets for problems WordPress doesn’t report.
+
+= On any site =
+
+* Works with child themes, on phones, with a keyboard and in right-to-left languages.
+* Site owners can use it to try their theme’s styles before choosing one in the Site Editor.
 
 = For developers =
 
-Filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes and JavaScript events are documented in the readme on GitHub: https://github.com/andersnoren/style-variation-switcher#readme
+The plugin has filters, actions, template functions and JavaScript events for building your own buttons and links, changing which variations are offered, and fitting the switcher into a theme or a demo bar. They’re documented in the readme on GitHub: https://github.com/andersnoren/style-variation-switcher#readme
 
 == Installation ==
 
@@ -65,7 +77,7 @@ To keep a combination for everyone, pick it in the Site Editor, under Styles. �
 
 The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens the plugin’s settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.
 
-= What’s behind “Details”? =
+= What do the details show? =
 
 “Details” next to Colors and Typography shows what the current choice uses, with the group’s choices at the top, so you can compare them without going back.
 
@@ -74,6 +86,12 @@ For colors: how many of the color pairs the theme sets pass AA under the accessi
 For typography: each font with a sample, the weights and styles it loads, how many files that takes and their size, and whether the styles use it at all, since WordPress loads it either way. Then the font sizes, with the range of fluid ones.
 
 The palette and the font sizes are folded at first; open them to see the colors and sizes. Users who can edit the theme also get a pencil that opens the section in the Site Editor, and a red dot on color presets with pairs below AA. Visitors see the details only when “Show color and font details to visitors” is on.
+
+= What are the developer tools? =
+
+On local and development sites, users who can edit the theme get a Developer section in the switcher’s ⋮ menu. It shows the theme’s `theme.json`, the file of each picked preset, and the merged JSON WordPress uses for the current choice, in a viewer with line numbers. The files open in your code editor, Visual Studio Code by default.
+
+“Check for issues” looks for problems WordPress doesn’t report: files that aren’t valid JSON, presets that styles use but nothing defines, missing font files, presets with the same title, and presets WordPress lists under Styles instead of Colors or Typography. Each issue opens its file at its line.
 
 = Can I use the switcher with a keyboard? =
 
@@ -117,7 +135,7 @@ Nothing is sent anywhere, and nothing about visitors is stored on your site.
 
 = What does the plugin store on my site? =
 
-Its settings, and a copy of the block styles for each combination of variations that has been viewed, for up to 20 combinations at a time, kept for a day, so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the copies there instead.
+Its settings, and a copy of the block styles for each combination of variations that has been viewed, for up to 20 combinations at a time, kept for a day, so pages with a choice load as fast as other pages. On sites with a persistent object cache, WordPress keeps the copies there instead. Your theme’s styles and anything you’ve saved in the Site Editor are never changed.
 
 = Will it slow my site down? =
 
@@ -137,9 +155,9 @@ Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/style-va
 2. Every page follows the choice, rendered by WordPress itself.
 3. See the contrast of the current colors and copy any color from the palette.
 4. See the fonts in use, what they cost to load, and the font sizes.
-5. Let visitors switch styles on theme demo sites. A visitor’s choice is kept in the page address, so it works behind page caches.
-6. Choose who can switch, and where the switcher shows.
-7. On local sites, view the theme’s JSON and check presets for problems.
+5. On local and development sites, view the theme’s JSON and check presets for problems.
+6. Let visitors switch styles on theme demo sites. A visitor’s choice is kept in the page address, so it works behind page caches.
+7. Choose who can switch, and where the switcher shows.
 
 == Privacy ==
 

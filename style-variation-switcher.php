@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Style Variation Switcher
  * Plugin URI:        https://github.com/andersnoren/style-variation-switcher
- * Description:       Try your block theme’s style variations on your site: pick a style, a color preset and a typography preset, and see them combined.
+ * Description:       Try a block theme’s style variations on the front end, in any combination. Built for theme developers and theme demo sites.
  * Version:           1.0.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
