@@ -137,8 +137,3 @@
 .specimen-field__sub .specimen-field__option {
 	margin-top: 0;
 }
-
-.specimen-field__sub.is-disabled .specimen-field__option,
-.specimen-field__sub.is-disabled .description {
-	color: #a7aaad;
-}

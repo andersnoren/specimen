@@ -117,8 +117,7 @@ final class Settings {
 		return array(
 			'roles'           => array_values( array_intersect( $roles, array_keys( wp_roles()->roles ) ) ),
 			'visitors'        => ! empty( $input['visitors'] ),
-			// The details checkbox is disabled while visitor mode is off, so it isn't sent: keep what was saved.
-			'visitor_details' => empty( $input['visitors'] ) && ! isset( $input['visitor_details'] ) ? (bool) self::get( 'visitor_details' ) : ! empty( $input['visitor_details'] ),
+			'visitor_details' => ! empty( $input['visitor_details'] ),
 			'placement'       => in_array( $placement, self::PLACEMENTS, true ) ? $placement : 'admin-bar',
 		);
 	}
@@ -207,12 +206,13 @@ final class Settings {
 		}
 		wp_enqueue_style( self::PAGE . '-settings', plugins_url( 'assets/css/settings.css', FILE ), array(), VERSION );
 
-		// The details setting only applies with visitor mode on, so it's disabled while that's off.
+		// The details setting only applies with visitor mode on, so it's hidden while that's off, like core's
+		// avatar settings under Settings › Discussion.
 		wp_register_script( self::PAGE . '-settings', false, array(), VERSION, true );
 		wp_enqueue_script( self::PAGE . '-settings' );
 		wp_add_inline_script(
 			self::PAGE . '-settings',
-			"( () => { const visitors = document.getElementById( 'specimen-visitors' ), sub = document.getElementById( 'specimen-visitor-details' ); if ( ! visitors || ! sub ) { return; } const sync = () => { sub.classList.toggle( 'is-disabled', ! visitors.checked ); sub.querySelector( 'input' ).disabled = ! visitors.checked; }; visitors.addEventListener( 'change', sync ); sync(); } )();"
+			"( () => { const visitors = document.getElementById( 'specimen-visitors' ), sub = document.getElementById( 'specimen-visitor-details' ); if ( ! visitors || ! sub ) { return; } visitors.addEventListener( 'change', () => sub.classList.toggle( 'hide-if-js', ! visitors.checked ) ); } )();"
 		);
 	}
 
@@ -369,7 +369,7 @@ final class Settings {
 				?>
 			</p>
 			<p class="description"><?php esc_html_e( 'Logged-in users in roles that can’t switch count as visitors.', 'specimen' ); ?></p>
-			<div class="specimen-field__sub" id="specimen-visitor-details">
+			<div class="specimen-field__sub<?php echo self::get( 'visitors' ) ? '' : ' hide-if-js'; ?>" id="specimen-visitor-details">
 				<label class="specimen-field__option">
 					<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[visitor_details]" value="1" <?php checked( self::get( 'visitor_details' ) ); ?> />
 					<?php esc_html_e( 'Show color and font details to visitors', 'specimen' ); ?>
