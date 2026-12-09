@@ -31,6 +31,7 @@ See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersn
 - The contrast of text, links, headings, buttons, captions and other color pairs for the current choice, checked against the accessibility guidelines (WCAG).
 - A dot on color presets with low contrast, for users who can edit the theme.
 - The palette, with each color’s name and value. Click a value to copy it, or a slug to copy its CSS variable.
+- For users who can edit the theme, a pencil opens the colors in the Site Editor.
 
 ## Fonts and sizes
 
@@ -39,7 +40,7 @@ See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersn
 - Each font with a sample, the weights and styles it loads, how many files that takes and how large they are.
 - Fonts the styles don’t use, which WordPress loads anyway.
 - The font sizes, with the range of fluid ones.
-- A pencil opens the matching section of the Site Editor, to edit a preset’s colors or typography.
+- For users who can edit the theme, a pencil opens the typography in the Site Editor.
 
 ## Developer tools
 
