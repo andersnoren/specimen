@@ -41,6 +41,16 @@ See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersn
 - The font sizes, with the range of fluid ones.
 - A pencil opens the matching section of the Site Editor, to edit a preset’s colors or typography.
 
+## Developer tools
+
+![The JSON viewer, showing a color preset’s file](.wordpress-org/screenshot-5.png)
+
+- On local and development sites, users who can edit theme options get a Developer section in the switcher’s ⋮ menu.
+- View the theme’s `theme.json`, each picked preset’s file and the merged JSON WordPress uses for the current choice, and open the files in your code editor.
+- Check for issues WordPress doesn’t report, like files that aren’t valid JSON, presets that styles use but nothing defines, missing font files and presets with the same title.
+
+See [Developer tools for theme authors](#developer-tools-for-theme-authors).
+
 ## For theme demo sites
 
 ![Visitors switching styles on the Oaknut demo](.wordpress-org/screenshot-6.png)
@@ -233,8 +243,6 @@ add_filter( 'pre_option_specimen_settings', fn() => array(
 The settings page then shows those settings, and saving it doesn’t change them.
 
 ## Developer tools for theme authors
-
-![The JSON viewer, showing a color preset’s file](.wordpress-org/screenshot-5.png)
 
 On local and development sites (by `wp_get_environment_type()`), users who can edit theme options get a Developer section in the switcher’s ⋮ menu:
 
