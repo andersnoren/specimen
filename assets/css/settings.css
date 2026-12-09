@@ -128,7 +128,17 @@
 	}
 }
 
-/* A second option after a description, like "Show color and font details to visitors". */
-.specimen-field .description + .specimen-field__option {
-	margin-top: 16px;
+/* An option that depends on the one above it, like "Show color and font details to visitors". */
+.specimen-field__sub {
+	margin: 16px 0 0;
+	padding-inline-start: 24px;
+}
+
+.specimen-field__sub .specimen-field__option {
+	margin-top: 0;
+}
+
+.specimen-field__sub.is-disabled .specimen-field__option,
+.specimen-field__sub.is-disabled .description {
+	color: #a7aaad;
 }
