@@ -1,0 +1,73 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Specimen",
+		"description": "Hemingway Blocks with Specimen, logged in, with the developer tools on.",
+		"author": "andersnoren"
+	},
+	"landingPage": "/",
+	"preferredVersions": {
+		"php": "8.3",
+		"wp": "latest"
+	},
+	"steps": [
+		{
+			"step": "defineWpConfigConsts",
+			"consts": {
+				"WP_ENVIRONMENT_TYPE": "development"
+			}
+		},
+		{
+			"step": "installTheme",
+			"themeData": {
+				"resource": "git:directory",
+				"url": "https://github.com/andersnoren/hemingway-blocks",
+				"ref": "main",
+				"refType": "branch"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "hemingway-blocks"
+			}
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": {
+				"resource": "git:directory",
+				"url": "https://github.com/andersnoren/specimen",
+				"ref": "main",
+				"refType": "branch"
+			},
+			"options": {
+				"activate": true,
+				"targetFolderName": "specimen"
+			}
+		},
+		{
+			"step": "setSiteOptions",
+			"options": {
+				"blogname": "Hemingway Blocks",
+				"blogdescription": "Short sentences. Plain words.",
+				"permalink_structure": "/%year%/%monthnum%/%day%/%postname%/"
+			}
+		},
+		{
+			"step": "runPHP",
+			"code": "<?php require_once '/wordpress/wp-load.php'; foreach ( array( 'hello-world', 'sample-page' ) as $slug ) { $post = get_page_by_path( $slug, OBJECT, array( 'post', 'page' ) ); if ( $post ) { wp_delete_post( $post->ID, true ); } }"
+		},
+		{
+			"step": "importWxr",
+			"file": {
+				"resource": "url",
+				"url": "https://raw.githubusercontent.com/andersnoren/specimen/main/blueprints/content/demo-content.xml"
+			},
+			"fetchAttachments": true,
+			"importComments": true
+		},
+		{
+			"step": "login",
+			"username": "admin",
+			"password": "password"
+		}
+	]
+}
