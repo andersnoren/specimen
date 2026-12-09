@@ -12,6 +12,8 @@ Specimen puts a block theme’s styles, color presets and typography presets in 
 
 A type specimen shows a typeface in all its styles. Specimen does the same for a theme.
 
+See it in action on the [Hemingway Blocks demo](https://hemingway-blocks.andersnoren.se/): open “Styles” in the bottom corner and try its color and typography presets.
+
 ## Try every combination
 
 ![Picking a style, a color preset and a typography preset on Hemingway Blocks](.wordpress-org/screenshot-1.jpg)
