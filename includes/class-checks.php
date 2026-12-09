@@ -457,7 +457,7 @@ final class Checks {
 			}
 			$presets = $settings[ $path[0] ][ $path[1] ];
 			// A list as written in a file, or lists by origin.
-			$lists          = array_is_list( $presets ) ? array( $presets ) : $presets;
+			$lists          = Variations::is_list( $presets ) ? array( $presets ) : $presets;
 			$slugs[ $type ] = array();
 			foreach ( $lists as $list ) {
 				foreach ( is_array( $list ) ? $list : array() as $preset ) {

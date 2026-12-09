@@ -477,13 +477,23 @@ final class Variations {
 		if ( ! is_array( $data ) ) {
 			return $data;
 		}
-		if ( 1 === count( $data ) && isset( $data['theme'] ) && is_array( $data['theme'] ) && array_is_list( $data['theme'] ) ) {
+		if ( 1 === count( $data ) && isset( $data['theme'] ) && is_array( $data['theme'] ) && self::is_list( $data['theme'] ) ) {
 			return $data['theme'];
 		}
 		foreach ( $data as $key => $value ) {
 			$data[ $key ] = self::unwrap_origins( $value );
 		}
 		return $data;
+	}
+
+	/**
+	 * Whether an array is a list: keys 0, 1, 2… in order. Like array_is_list(), which needs PHP 8.1.
+	 *
+	 * @param array $data The array.
+	 * @return bool
+	 */
+	public static function is_list( $data ) {
+		return array() === $data || array_keys( $data ) === range( 0, count( $data ) - 1 );
 	}
 
 	/**
@@ -511,7 +521,7 @@ final class Variations {
 		foreach ( $data as $key => $value ) {
 			if ( in_array( $key, $properties, true ) ) {
 				$filtered[ $key ] = $value;
-			} elseif ( is_array( $value ) && ! array_is_list( $value ) ) {
+			} elseif ( is_array( $value ) && ! self::is_list( $value ) ) {
 				$child = self::filter_by_properties( $value, $properties );
 				if ( ! empty( $child ) ) {
 					$filtered[ $key ] = $child;
