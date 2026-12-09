@@ -3,10 +3,10 @@
  * Preset checks for the developer tools: problems in the theme's theme.json and style variation files that WordPress
  * doesn't report.
  *
- * @package Style_Variation_Switcher
+ * @package Specimen
  */
 
-namespace Anders_Noren\Style_Variation_Switcher;
+namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -65,7 +65,7 @@ final class Checks {
 		foreach ( self::get_paths() as $path ) {
 			$signature[] = $path . ':' . filemtime( $path );
 		}
-		$key    = 'style_variation_switcher_checks_' . md5( implode( '|', $signature ) );
+		$key    = 'specimen_checks_' . md5( implode( '|', $signature ) );
 		$cached = get_transient( $key );
 		if ( is_array( $cached ) ) {
 			return $cached;
@@ -144,7 +144,7 @@ final class Checks {
 					$path,
 					0,
 					/* translators: %s: The JSON parser's error message. */
-					sprintf( __( 'The file isn’t valid JSON (%s), so WordPress lists it as an empty style named after the file.', 'style-variation-switcher' ), json_last_error_msg() )
+					sprintf( __( 'The file isn’t valid JSON (%s), so WordPress lists it as an empty style named after the file.', 'specimen' ), json_last_error_msg() )
 				);
 				continue;
 			}
@@ -217,7 +217,7 @@ final class Checks {
 						self::find_line( $path, '"' . self::TYPES[ $reference['type'] ][1] . '"' ),
 						sprintf(
 							/* translators: 1: A preset type, like "color". 2: A preset slug. 3: A file name, like "theme.json". 4: A line number. 5: A preset type in plural, like "colors". */
-							__( 'Doesn’t define the %1$s “%2$s”, which %3$s uses on line %4$d. This preset’s %5$s replace the theme’s, so it’s missing while the preset is picked.', 'style-variation-switcher' ),
+							__( 'Doesn’t define the %1$s “%2$s”, which %3$s uses on line %4$d. This preset’s %5$s replace the theme’s, so it’s missing while the preset is picked.', 'specimen' ),
 							self::type_name( $reference['type'] ),
 							$reference['slug'],
 							$theme_file ? basename( $theme_file ) : 'theme.json',
@@ -278,7 +278,7 @@ final class Checks {
 						$path,
 						self::find_line( $path, $relative ),
 						/* translators: %s: A font file's path in the theme. */
-						sprintf( __( 'The font file %s doesn’t exist.', 'style-variation-switcher' ), $relative )
+						sprintf( __( 'The font file %s doesn’t exist.', 'specimen' ), $relative )
 					);
 				}
 			}
@@ -294,9 +294,9 @@ final class Checks {
 	private static function check_groups() {
 		$findings = array();
 		$names    = array(
-			'style'      => __( 'Styles', 'style-variation-switcher' ),
-			'color'      => __( 'Colors', 'style-variation-switcher' ),
-			'typography' => __( 'Typography', 'style-variation-switcher' ),
+			'style'      => __( 'Styles', 'specimen' ),
+			'color'      => __( 'Colors', 'specimen' ),
+			'typography' => __( 'Typography', 'specimen' ),
 		);
 		foreach ( Variations::get() as $group => $variations ) {
 			$titles = array();
@@ -323,17 +323,17 @@ final class Checks {
 						1,
 						$other ? sprintf(
 							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". 4: A list of properties, like "typography and spacing". */
-							__( 'Listed under %1$s instead of %2$s, because besides %3$s it also sets %4$s.', 'style-variation-switcher' ),
+							__( 'Listed under %1$s instead of %2$s, because besides %3$s it also sets %4$s.', 'specimen' ),
 							$names[ $group ],
 							$names[ $meant ],
-							'color' === $meant ? __( 'colors', 'style-variation-switcher' ) : __( 'typography', 'style-variation-switcher' ),
+							'color' === $meant ? __( 'colors', 'specimen' ) : __( 'typography', 'specimen' ),
 							wp_sprintf( '%l', $other )
 						) : sprintf(
 							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". */
-							__( 'Listed under %1$s instead of %2$s, because it sets more than %3$s.', 'style-variation-switcher' ),
+							__( 'Listed under %1$s instead of %2$s, because it sets more than %3$s.', 'specimen' ),
 							$names[ $group ],
 							$names[ $meant ],
-							'color' === $meant ? __( 'colors', 'style-variation-switcher' ) : __( 'typography', 'style-variation-switcher' )
+							'color' === $meant ? __( 'colors', 'specimen' ) : __( 'typography', 'specimen' )
 						)
 					);
 				}
@@ -350,7 +350,7 @@ final class Checks {
 						self::find_line( $path, '"title"' ),
 						sprintf(
 							/* translators: 1: A group name, like "Colors". 2: A list of files. */
-							__( 'Shares its title with %2$s, so %1$s shows two presets with the same name.', 'style-variation-switcher' ),
+							__( 'Shares its title with %2$s, so %1$s shows two presets with the same name.', 'specimen' ),
 							$names[ $group ],
 							wp_sprintf( '%l', $others )
 						)
@@ -579,25 +579,25 @@ final class Checks {
 	 */
 	private static function type_name( $type, $plural = false ) {
 		$plurals = array(
-			'color'       => __( 'colors', 'style-variation-switcher' ),
-			'gradient'    => __( 'gradients', 'style-variation-switcher' ),
-			'duotone'     => __( 'duotone filters', 'style-variation-switcher' ),
-			'font-family' => __( 'font families', 'style-variation-switcher' ),
-			'font-size'   => __( 'font sizes', 'style-variation-switcher' ),
-			'spacing'     => __( 'spacing sizes', 'style-variation-switcher' ),
-			'shadow'      => __( 'shadows', 'style-variation-switcher' ),
+			'color'       => __( 'colors', 'specimen' ),
+			'gradient'    => __( 'gradients', 'specimen' ),
+			'duotone'     => __( 'duotone filters', 'specimen' ),
+			'font-family' => __( 'font families', 'specimen' ),
+			'font-size'   => __( 'font sizes', 'specimen' ),
+			'spacing'     => __( 'spacing sizes', 'specimen' ),
+			'shadow'      => __( 'shadows', 'specimen' ),
 		);
 		if ( $plural ) {
 			return $plurals[ $type ];
 		}
 		$names = array(
-			'color'       => __( 'color', 'style-variation-switcher' ),
-			'gradient'    => __( 'gradient', 'style-variation-switcher' ),
-			'duotone'     => __( 'duotone filter', 'style-variation-switcher' ),
-			'font-family' => __( 'font family', 'style-variation-switcher' ),
-			'font-size'   => __( 'font size', 'style-variation-switcher' ),
-			'spacing'     => __( 'spacing size', 'style-variation-switcher' ),
-			'shadow'      => __( 'shadow', 'style-variation-switcher' ),
+			'color'       => __( 'color', 'specimen' ),
+			'gradient'    => __( 'gradient', 'specimen' ),
+			'duotone'     => __( 'duotone filter', 'specimen' ),
+			'font-family' => __( 'font family', 'specimen' ),
+			'font-size'   => __( 'font size', 'specimen' ),
+			'spacing'     => __( 'spacing size', 'specimen' ),
+			'shadow'      => __( 'shadow', 'specimen' ),
 		);
 		return $names[ $type ];
 	}
@@ -610,7 +610,7 @@ final class Checks {
 	 */
 	private static function undefined_message( $reference ) {
 		/* translators: 1: A preset type, like "color". 2: A preset slug. */
-		return sprintf( __( 'Uses the %1$s “%2$s”, which isn’t defined.', 'style-variation-switcher' ), self::type_name( $reference['type'] ), $reference['slug'] );
+		return sprintf( __( 'Uses the %1$s “%2$s”, which isn’t defined.', 'specimen' ), self::type_name( $reference['type'] ), $reference['slug'] );
 	}
 
 	/**

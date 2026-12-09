@@ -2,10 +2,10 @@
 /**
  * The active theme's style variations, grouped the way the Site Editor groups them.
  *
- * @package Style_Variation_Switcher
+ * @package Specimen
  */
 
-namespace Anders_Noren\Style_Variation_Switcher;
+namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -113,7 +113,7 @@ final class Variations {
 		 *                           "title", "data" (its theme.json data) and "file" (its full path, or empty).
 		 * @param string $stylesheet The active theme's stylesheet.
 		 */
-		$filtered         = apply_filters( 'style_variation_switcher_variations', self::$variations, get_stylesheet() );
+		$filtered         = apply_filters( 'specimen_variations', self::$variations, get_stylesheet() );
 		self::$variations = array_fill_keys( self::GROUPS, array() );
 		foreach ( self::GROUPS as $group ) {
 			if ( isset( $filtered[ $group ] ) && is_array( $filtered[ $group ] ) ) {

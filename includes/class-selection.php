@@ -2,10 +2,10 @@
 /**
  * The current selection, and merging it into the theme's data.
  *
- * @package Style_Variation_Switcher
+ * @package Specimen
  */
 
-namespace Anders_Noren\Style_Variation_Switcher;
+namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -14,18 +14,18 @@ defined( 'ABSPATH' ) || exit;
  */
 final class Selection {
 
-	const COOKIE = 'style_variation_switcher';
+	const COOKIE = 'specimen';
 
 	/**
 	 * The query parameters a pick loads the page with, for saving switchers: the selection to save and its nonce.
 	 */
-	const SAVE_VAR   = 'svs-save';
-	const SAVE_NONCE = 'svs-save-nonce';
+	const SAVE_VAR   = 'specimen-save';
+	const SAVE_NONCE = 'specimen-save-nonce';
 
 	/**
 	 * The option listing the saved block styles caches, with when each was saved.
 	 */
-	const BLOCKS_CACHES = 'style_variation_switcher_blocks_caches';
+	const BLOCKS_CACHES = 'specimen_blocks_caches';
 
 	/**
 	 * Hooks.
@@ -50,7 +50,7 @@ final class Selection {
 		 *
 		 * @param string $query_var The parameter's name.
 		 */
-		return (string) apply_filters( 'style_variation_switcher_query_var', 'style-variation' );
+		return (string) apply_filters( 'specimen_query_var', 'specimen' );
 	}
 
 	/**
@@ -86,7 +86,7 @@ final class Selection {
 		 * @param bool   $active Whether the switcher is on.
 		 * @param string $type   "saving" for users whose choice is saved in a cookie, "visitor" for visitors.
 		 */
-		if ( '' !== $type && ! apply_filters( 'style_variation_switcher_is_active', true, $type ) ) {
+		if ( '' !== $type && ! apply_filters( 'specimen_is_active', true, $type ) ) {
 			return '';
 		}
 		return $type;
@@ -195,8 +195,8 @@ final class Selection {
 
 	/**
 	 * Classes on the body for the selection, so a theme can adjust things that theme.json can't reach:
-	 * "svs-has-selection" when anything is picked, and "svs-style-{slug}", "svs-color-{slug}" and
-	 * "svs-typography-{slug}" for each pick. Prefixed, so they can't clash with classes WordPress adds.
+	 * "specimen-has-selection" when anything is picked, and "specimen-style-{slug}", "specimen-color-{slug}" and
+	 * "specimen-typography-{slug}" for each pick. Prefixed, so they can't clash with classes WordPress adds.
 	 *
 	 * @param string[] $classes The body's classes.
 	 * @return string[]
@@ -207,11 +207,11 @@ final class Selection {
 		}
 		$selection = self::get();
 		if ( array_filter( $selection ) ) {
-			$classes[] = 'svs-has-selection';
+			$classes[] = 'specimen-has-selection';
 		}
 		foreach ( $selection as $group => $slug ) {
 			if ( $slug ) {
-				$classes[] = 'svs-' . $group . '-' . $slug;
+				$classes[] = 'specimen-' . $group . '-' . $slug;
 			}
 		}
 		return $classes;
@@ -275,7 +275,7 @@ final class Selection {
 		if ( ! array_filter( $selection ) ) {
 			return '';
 		}
-		return 'style_variation_switcher_blocks_' . md5( get_stylesheet() . '|' . implode( '|', $selection ) );
+		return 'specimen_blocks_' . md5( get_stylesheet() . '|' . implode( '|', $selection ) );
 	}
 
 	/**
@@ -329,7 +329,7 @@ final class Selection {
 		 *
 		 * @param int $limit The number of combinations. Default 20.
 		 */
-		$limit = (int) apply_filters( 'style_variation_switcher_blocks_cache_limit', 20 );
+		$limit = (int) apply_filters( 'specimen_blocks_cache_limit', 20 );
 		if ( isset( $caches[ $key ] ) || count( $caches ) < $limit ) {
 			set_transient( $key, $value, DAY_IN_SECONDS );
 			$caches[ $key ] = time();

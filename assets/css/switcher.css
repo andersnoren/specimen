@@ -5,16 +5,16 @@
  */
 
 /*
- * Sizes: every size, gap and font size is a multiple of --svs-u, one pixel at the base scale, so the whole switcher
+ * Sizes: every size, gap and font size is a multiple of --specimen-u, one pixel at the base scale, so the whole switcher
  * scales together on large screens, where a small button in the corner is easy to miss. (Like em, without the
  * compounding when an element changes its font size.) Borders, rings, outlines, radii and shadows stay in pixels.
  * The scales keep most sizes on whole or half pixels.
  */
-.svs {
-	--svs-scale: 1;
-	--svs-u: calc(1px * var(--svs-scale));
-	--svs-inset: calc(16 * var(--svs-u));
-	--svs-button: calc(40 * var(--svs-u));
+.specimen {
+	--specimen-scale: 1;
+	--specimen-u: calc(1px * var(--specimen-scale));
+	--specimen-inset: calc(16 * var(--specimen-u));
+	--specimen-button: calc(40 * var(--specimen-u));
 
 	/*
 	 * Core's design tokens (WordPress 7.2's --wpds-* variables, from the wp-theme stylesheet, when something on the
@@ -22,43 +22,43 @@
 	 * a name changes. They're fixed values, not the admin color scheme, so the switcher looks the same for everyone.
 	 * Where core has no token, or a value was chosen on purpose, it's the switcher's own.
 	 */
-	--svs-font-family: var(--wpds-typography-font-family-body, -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif);
-	--svs-font-xs: calc(var(--wpds-typography-font-size-xs, 11px) * var(--svs-scale));
-	--svs-font-sm: calc(var(--wpds-typography-font-size-sm, 12px) * var(--svs-scale));
-	--svs-font-md: calc(var(--wpds-typography-font-size-md, 13px) * var(--svs-scale));
-	--svs-font-lg: calc(var(--wpds-typography-font-size-lg, 15px) * var(--svs-scale));
-	--svs-weight-default: var(--wpds-typography-font-weight-default, 400);
-	--svs-weight-emphasis: var(--wpds-typography-font-weight-emphasis, 600);
-	--svs-text: var(--wpds-color-foreground-content-neutral, #1e1e1e);
-	--svs-text-weak: #5e5e5e; /* Darker than core's #707070, for contrast at 12px. */
-	--svs-accent: var(--wpds-color-foreground-interactive-brand, #3858e9);
-	--svs-tint: var(--wpds-color-background-interactive-brand-weak-active, #e5eaf7);
-	--svs-primary: var(--wpds-color-background-interactive-brand-strong, #3858e9);
-	--svs-primary-active: var(--wpds-color-background-interactive-brand-strong-active, #2e49d9);
-	--svs-primary-text: var(--wpds-color-foreground-interactive-brand-strong, #eff0f2);
-	--svs-neutral-hover: var(--wpds-color-background-interactive-neutral-weak-active, #ededed);
-	--svs-strong: var(--wpds-color-background-interactive-neutral-strong, #2d2d2d);
-	--svs-strong-hover: var(--wpds-color-background-interactive-neutral-strong-active, #1e1e1e);
-	--svs-line: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
-	--svs-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
-	--svs-border-hover: var(--wpds-color-stroke-interactive-neutral, #8d8d8d);
-	--svs-disabled: var(--wpds-color-foreground-interactive-neutral-disabled, #8d8d8d);
-	--svs-focus: var(--wpds-color-stroke-focus, #3858e9);
-	--svs-focus-width: var(--wpds-border-width-focus, 2px);
-	--svs-radius-sm: var(--wpds-border-radius-sm, 2px);
-	--svs-radius-md: var(--wpds-border-radius-md, 4px);
-	--svs-radius-lg: var(--wpds-border-radius-lg, 8px);
+	--specimen-font-family: var(--wpds-typography-font-family-body, -apple-system, system-ui, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif);
+	--specimen-font-xs: calc(var(--wpds-typography-font-size-xs, 11px) * var(--specimen-scale));
+	--specimen-font-sm: calc(var(--wpds-typography-font-size-sm, 12px) * var(--specimen-scale));
+	--specimen-font-md: calc(var(--wpds-typography-font-size-md, 13px) * var(--specimen-scale));
+	--specimen-font-lg: calc(var(--wpds-typography-font-size-lg, 15px) * var(--specimen-scale));
+	--specimen-weight-default: var(--wpds-typography-font-weight-default, 400);
+	--specimen-weight-emphasis: var(--wpds-typography-font-weight-emphasis, 600);
+	--specimen-text: var(--wpds-color-foreground-content-neutral, #1e1e1e);
+	--specimen-text-weak: #5e5e5e; /* Darker than core's #707070, for contrast at 12px. */
+	--specimen-accent: var(--wpds-color-foreground-interactive-brand, #3858e9);
+	--specimen-tint: var(--wpds-color-background-interactive-brand-weak-active, #e5eaf7);
+	--specimen-primary: var(--wpds-color-background-interactive-brand-strong, #3858e9);
+	--specimen-primary-active: var(--wpds-color-background-interactive-brand-strong-active, #2e49d9);
+	--specimen-primary-text: var(--wpds-color-foreground-interactive-brand-strong, #eff0f2);
+	--specimen-neutral-hover: var(--wpds-color-background-interactive-neutral-weak-active, #ededed);
+	--specimen-strong: var(--wpds-color-background-interactive-neutral-strong, #2d2d2d);
+	--specimen-strong-hover: var(--wpds-color-background-interactive-neutral-strong-active, #1e1e1e);
+	--specimen-line: var(--wpds-color-stroke-surface-neutral-weak, #f0f0f0);
+	--specimen-border: var(--wpds-color-stroke-surface-neutral, #dbdbdb);
+	--specimen-border-hover: var(--wpds-color-stroke-interactive-neutral, #8d8d8d);
+	--specimen-disabled: var(--wpds-color-foreground-interactive-neutral-disabled, #8d8d8d);
+	--specimen-focus: var(--wpds-color-stroke-focus, #3858e9);
+	--specimen-focus-width: var(--wpds-border-width-focus, 2px);
+	--specimen-radius-sm: var(--wpds-border-radius-sm, 2px);
+	--specimen-radius-md: var(--wpds-border-radius-md, 4px);
+	--specimen-radius-lg: var(--wpds-border-radius-lg, 8px);
 	align-items: end;
-	bottom: var(--svs-inset);
-	color: var(--svs-text);
+	bottom: var(--specimen-inset);
+	color: var(--specimen-text);
 	display: flex;
 	flex-direction: column;
 	/* The editor's font stack, as in WordPress 7.2's components. */
-	font: var(--svs-font-md)/1.4 var(--svs-font-family);
-	gap: calc(8 * var(--svs-u));
-	inset-inline-end: var(--svs-inset);
+	font: var(--specimen-font-md)/1.4 var(--specimen-font-family);
+	gap: calc(8 * var(--specimen-u));
+	inset-inline-end: var(--specimen-inset);
 	letter-spacing: normal;
-	max-width: calc(100vw - 2 * var(--svs-inset));
+	max-width: calc(100vw - 2 * var(--specimen-inset));
 	position: fixed;
 	text-align: start;
 	text-transform: none;
@@ -88,170 +88,170 @@
 }
 
 /* Theme styles for links, buttons and paragraphs shouldn't reach the switcher. */
-.svs :where(a, button, p, span):where(:not(.svs__extra *)) {
+.specimen :where(a, button, p, span):where(:not(.specimen__extra *)) {
 	all: unset;
 	box-sizing: border-box;
 }
 
 /*
- * Content added with the panel's actions (style_variation_switcher_panel_start and _end, _before_group and
+ * Content added with the panel's actions (specimen_panel_start and _end, _before_group and
  * _after_group). It's left out of the reset above, so its own markup works, and gets the panel's text styles:
- * spaced paragraphs, links in the accent color, and an .svs-button class for a primary button. One class of
+ * spaced paragraphs, links in the accent color, and an .specimen-button class for a primary button. One class of
  * specificity: enough to beat the theme's styles for plain links and paragraphs, little enough for the added
  * content's own classes to win.
  */
-.svs__extra {
-	color: var(--svs-text);
+.specimen__extra {
+	color: var(--specimen-text);
 	display: block;
 }
 
-.svs__extra :where(p) {
-	margin: 0 0 calc(8 * var(--svs-u));
+.specimen__extra :where(p) {
+	margin: 0 0 calc(8 * var(--specimen-u));
 }
 
-.svs__extra :where(:last-child) {
+.specimen__extra :where(:last-child) {
 	margin-bottom: 0;
 }
 
-.svs__extra :where(a) {
-	color: var(--svs-accent);
+.specimen__extra :where(a) {
+	color: var(--specimen-accent);
 	text-decoration: underline;
 }
 
-.svs__extra :where(.svs-button) {
+.specimen__extra :where(.specimen-button) {
 	align-items: center;
-	background: var(--svs-primary);
+	background: var(--specimen-primary);
 	border: 0;
-	border-radius: var(--svs-radius-sm);
-	color: var(--svs-primary-text);
+	border-radius: var(--specimen-radius-sm);
+	color: var(--specimen-primary-text);
 	cursor: pointer;
 	display: inline-flex;
 	font: inherit;
 	font-weight: 500;
-	height: calc(36 * var(--svs-u));
-	padding: 0 calc(12 * var(--svs-u));
+	height: calc(36 * var(--specimen-u));
+	padding: 0 calc(12 * var(--specimen-u));
 	text-decoration: none;
 }
 
-.svs__extra :where(.svs-button:hover) {
-	background: var(--svs-primary-active);
+.specimen__extra :where(.specimen-button:hover) {
+	background: var(--specimen-primary-active);
 }
 
 /* Below a group's tiles. */
-.svs__extra--after-group {
-	margin-top: calc(12 * var(--svs-u));
+.specimen__extra--after-group {
+	margin-top: calc(12 * var(--specimen-u));
 }
 
-.svs [hidden] {
+.specimen [hidden] {
 	display: none !important;
 }
 
-.svs button {
+.specimen button {
 	cursor: pointer;
 }
 
-.svs a:focus-visible,
-.svs button:focus-visible {
-	outline: var(--svs-focus-width) solid var(--svs-focus);
+.specimen a:focus-visible,
+.specimen button:focus-visible {
+	outline: var(--specimen-focus-width) solid var(--specimen-focus);
 	outline-offset: 2px;
 }
 
 /* The button: the Styles icon and the label, dark or light depending on the page (see switcher.js). */
-.svs__toggle {
-	--svs-toggle-bg: var(--svs-strong);
+.specimen__toggle {
+	--specimen-toggle-bg: var(--specimen-strong);
 	align-items: center;
-	background: var(--svs-toggle-bg);
-	border-radius: var(--svs-radius-sm);
+	background: var(--specimen-toggle-bg);
+	border-radius: var(--specimen-radius-sm);
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 	color: #fff;
 	display: flex;
-	gap: calc(4 * var(--svs-u));
-	height: var(--svs-button);
-	padding-inline: calc(8 * var(--svs-u)) calc(12 * var(--svs-u));
+	gap: calc(4 * var(--specimen-u));
+	height: var(--specimen-button);
+	padding-inline: calc(8 * var(--specimen-u)) calc(12 * var(--specimen-u));
 	transition: background-color 150ms;
 }
 
 /* Darker on hover, like core's strong neutral buttons. */
-.svs__toggle:hover {
-	--svs-toggle-bg: var(--svs-strong-hover);
+.specimen__toggle:hover {
+	--specimen-toggle-bg: var(--specimen-strong-hover);
 }
 
-.svs[data-tone="light"] .svs__toggle {
-	--svs-toggle-bg: #fff;
+.specimen[data-tone="light"] .specimen__toggle {
+	--specimen-toggle-bg: #fff;
 	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.1);
-	color: var(--svs-text);
+	color: var(--specimen-text);
 }
 
-.svs[data-tone="light"] .svs__toggle:hover {
-	--svs-toggle-bg: var(--svs-neutral-hover);
+.specimen[data-tone="light"] .specimen__toggle:hover {
+	--specimen-toggle-bg: var(--specimen-neutral-hover);
 }
 
 /* 20px icons, like the admin menu's: lighter next to 13px text than the editor's 24px. */
-.svs__icon {
+.specimen__icon {
 	display: block;
-	height: calc(20 * var(--svs-u));
+	height: calc(20 * var(--specimen-u));
 	position: relative;
-	width: calc(20 * var(--svs-u));
+	width: calc(20 * var(--specimen-u));
 }
 
 /*
  * Core's icon library (wp_get_icon) prints SVGs without a fill, so they'd be black wherever the theme doesn't set one,
  * like on a dark button. Our own copies say fill="none" and set their colors on the paths, so they're left alone.
  */
-.svs svg:not([fill]),
-:where(.svs-toggle) svg:not([fill]) {
+.specimen svg:not([fill]),
+:where(.specimen-toggle) svg:not([fill]) {
 	fill: currentColor;
 }
 
 /* One icon at a time: the Styles icon while closed, the × while open. */
-.svs__icon svg {
+.specimen__icon svg {
 	display: block;
-	height: calc(20 * var(--svs-u));
-	width: calc(20 * var(--svs-u));
+	height: calc(20 * var(--specimen-u));
+	width: calc(20 * var(--specimen-u));
 }
 
-.svs__toggle[aria-expanded="false"] .svs__icon-close,
-.svs__toggle[aria-expanded="true"] .svs__icon-styles {
+.specimen__toggle[aria-expanded="false"] .specimen__icon-close,
+.specimen__toggle[aria-expanded="true"] .specimen__icon-styles {
 	display: none;
 }
 
 /* "Close" while the panel is open; the button only closes it then. */
-.svs__toggle[aria-expanded="false"] .svs__label-close,
-.svs__toggle[aria-expanded="true"] .svs__label-open {
+.specimen__toggle[aria-expanded="false"] .specimen__label-close,
+.specimen__toggle[aria-expanded="true"] .specimen__label-open {
 	display: none;
 }
 
 /* A dot on the icon when something other than the theme's own styles is picked. */
-.svs__dot {
+.specimen__dot {
 	background: #fff;
 	border-radius: 50%;
-	box-shadow: 0 0 0 2px var(--svs-toggle-bg); /* The ring cuts the dot out of the icon. */
+	box-shadow: 0 0 0 2px var(--specimen-toggle-bg); /* The ring cuts the dot out of the icon. */
 	display: none;
-	height: calc(6 * var(--svs-u));
+	height: calc(6 * var(--specimen-u));
 	inset-block-start: 1px;
 	inset-inline-end: 1px;
 	position: absolute;
 	transition: box-shadow 150ms;
-	width: calc(6 * var(--svs-u));
+	width: calc(6 * var(--specimen-u));
 }
 
-.svs[data-tone="light"] .svs__dot {
-	background: var(--svs-text);
+.specimen[data-tone="light"] .specimen__dot {
+	background: var(--specimen-text);
 }
 
-.svs.has-selection .svs__toggle[aria-expanded="false"] .svs__dot {
+.specimen.has-selection .specimen__toggle[aria-expanded="false"] .specimen__dot {
 	display: block;
 }
 
-.svs__label {
+.specimen__label {
 	display: block;
 }
 
 /* On large screens, everything a step larger, so the button is easier to notice. */
 @media (min-width: 1921px) {
 
-	.svs {
-		--svs-scale: 1.125;
+	.specimen {
+		--specimen-scale: 1.125;
 	}
 }
 
@@ -260,9 +260,9 @@
  * The panel is docked to the corner, and the button stays where it was, inside the panel's bottom strip, so the two
  * read as one piece and closing is a click on the same spot.
  */
-.svs__panel {
+.specimen__panel {
 	background: #fff;
-	border-start-start-radius: var(--svs-radius-lg);
+	border-start-start-radius: var(--specimen-radius-lg);
 	bottom: 0;
 	box-shadow: 0 0 24px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.04);
 	box-sizing: border-box;
@@ -270,26 +270,26 @@
 	flex-direction: column;
 	inset-inline-end: 0;
 	max-width: 100vw;
-	padding-block-end: calc(2 * var(--svs-inset) + var(--svs-button));
+	padding-block-end: calc(2 * var(--specimen-inset) + var(--specimen-button));
 	position: fixed;
 	/* Room for a contrast pair's two color names on one line, for most themes. */
-	width: calc(calc(296 * var(--svs-u)) + 2 * var(--svs-inset));
+	width: calc(calc(296 * var(--specimen-u)) + 2 * var(--specimen-inset));
 }
 
 /*
  * The docking again, with a second class, so a theme or plugin rule on the panel's role (like Spiekermann's
  * "[role=region] { position: relative }" on WordPress.com) can't pull it out of the corner.
  */
-.svs .svs__panel {
+.specimen .specimen__panel {
 	bottom: 0;
 	inset-inline-end: 0;
 	position: fixed;
 }
 
 /* A line between the groups and the bottom strip, like the header's. */
-.svs__panel::after {
-	background: var(--svs-line);
-	bottom: calc(2 * var(--svs-inset) + var(--svs-button));
+.specimen__panel::after {
+	background: var(--specimen-line);
+	bottom: calc(2 * var(--specimen-inset) + var(--specimen-button));
 	content: "";
 	height: 1px;
 	inset-inline: 0;
@@ -297,24 +297,24 @@
 }
 
 /* Above the panel, which comes first in the markup. */
-.svs__toggle {
+.specimen__toggle {
 	position: relative;
 	z-index: 1;
 }
 
 /*
- * Toggles printed with style_variation_switcher_toggle(), outside the switcher. They take their look from where
+ * Toggles printed with specimen_toggle(), outside the switcher. They take their look from where
  * they're placed: the theme's button style with the default wp-element-button class, else the surrounding text.
  * Zero specificity, so the caller's styles win.
  */
-:where(.svs-toggle) {
+:where(.specimen-toggle) {
 	align-items: center;
 	cursor: pointer;
 	display: inline-flex;
 	gap: 0.25em;
 }
 
-:where(.svs-toggle:not(.wp-element-button)) {
+:where(.specimen-toggle:not(.wp-element-button)) {
 	background: none;
 	border: 0;
 	color: inherit;
@@ -322,33 +322,33 @@
 	padding: 0;
 }
 
-:where(.svs-toggle__icon) {
+:where(.specimen-toggle__icon) {
 	display: block;
 	flex-shrink: 0;
 	height: 1.25em;
 	width: 1.25em;
 }
 
-:where(.svs-toggle__icon svg) {
+:where(.specimen-toggle__icon svg) {
 	display: block;
 	height: 100%;
 	width: 100%;
 }
 
 /* The admin bar item. Before WordPress 7.2, the Appearance Dashicon; 7.2 draws core's Styles icon itself. */
-#wpadminbar #wp-admin-bar-style-variation-switcher .svs-ab-icon::before {
+#wpadminbar #wp-admin-bar-specimen .specimen-ab-icon::before {
 	content: "\f100";
 	top: 2px;
 }
 
-#wpadminbar #wp-admin-bar-style-variation-switcher > .ab-item {
+#wpadminbar #wp-admin-bar-specimen > .ab-item {
 	cursor: pointer;
 }
 
 /* On small screens the admin bar hides items it doesn't know; keep this one, as an icon like Comments. */
 @media screen and (max-width: 782px) {
 
-	#wpadminbar li#wp-admin-bar-style-variation-switcher {
+	#wpadminbar li#wp-admin-bar-specimen {
 		display: block;
 	}
 }
@@ -357,40 +357,40 @@
  * Without the floating button (another toggle opens the panel), the button only shows while the panel is open, as
  * the Close button in its bottom strip.
  */
-.svs.is-floating-off:not(.is-open):not(.is-closing) .svs__toggle {
+.specimen.is-floating-off:not(.is-open):not(.is-closing) .specimen__toggle {
 	display: none;
 }
 
 /* Then it fades and rises with the panel, as part of it. */
-.svs.is-floating-off .svs__panel.is-opening ~ .svs__toggle {
-	animation: svs-panel-in 150ms ease-out;
+.specimen.is-floating-off .specimen__panel.is-opening ~ .specimen__toggle {
+	animation: specimen-panel-in 150ms ease-out;
 }
 
-.svs.is-floating-off .svs__panel.is-closing ~ .svs__toggle {
-	animation: svs-panel-out 150ms ease-in forwards;
+.specimen.is-floating-off .specimen__panel.is-closing ~ .specimen__toggle {
+	animation: specimen-panel-out 150ms ease-in forwards;
 }
 
 /* On the panel, a light outlined button, so it doesn't outweigh the content. */
-.svs.is-open .svs__toggle {
+.specimen.is-open .specimen__toggle {
 	background: #fff;
 	box-shadow: inset 0 0 0 1px #ccc;
-	color: var(--svs-text);
+	color: var(--specimen-text);
 }
 
-.svs.is-open .svs__toggle:hover {
-	background: var(--svs-neutral-hover);
+.specimen.is-open .specimen__toggle:hover {
+	background: var(--specimen-neutral-hover);
 }
 
 /* Opening and closing: a short fade and rise, only when the button is pressed, not when a page loads open. */
-.svs__panel.is-opening {
-	animation: svs-panel-in 150ms ease-out;
+.specimen__panel.is-opening {
+	animation: specimen-panel-in 150ms ease-out;
 }
 
-.svs__panel.is-closing {
-	animation: svs-panel-out 150ms ease-in forwards;
+.specimen__panel.is-closing {
+	animation: specimen-panel-out 150ms ease-in forwards;
 }
 
-@keyframes svs-panel-in {
+@keyframes specimen-panel-in {
 
 	from {
 		opacity: 0;
@@ -399,7 +399,7 @@
 }
 
 /* Its own keyframes: the browser doesn't restart an animation whose name stays the same. */
-@keyframes svs-panel-out {
+@keyframes specimen-panel-out {
 
 	to {
 		opacity: 0;
@@ -409,18 +409,18 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-	.svs__fold-chevron {
+	.specimen__fold-chevron {
 		transition: none;
 	}
 
-	.svs__panel.is-opening,
-	.svs__panel.is-closing,
-	.svs.is-floating-off .svs__panel ~ .svs__toggle {
+	.specimen__panel.is-opening,
+	.specimen__panel.is-closing,
+	.specimen.is-floating-off .specimen__panel ~ .specimen__toggle {
 		animation: none;
 	}
 
-	.svs__toggle,
-	.svs__dot {
+	.specimen__toggle,
+	.specimen__dot {
 		transition: none;
 	}
 }
@@ -428,99 +428,99 @@
 /* On phones, a sheet across the bottom of the screen. */
 @media (max-width: 600px) {
 
-	.svs__panel {
-		border-start-end-radius: var(--svs-radius-lg);
+	.specimen__panel {
+		border-start-end-radius: var(--specimen-radius-lg);
 		width: 100vw;
 	}
 }
 
 /* A fixed height, so it's the same with or without Reset styles. */
-.svs__header {
+.specimen__header {
 	align-items: center;
-	border-bottom: 1px solid var(--svs-line);
+	border-bottom: 1px solid var(--specimen-line);
 	display: flex;
-	gap: calc(12 * var(--svs-u));
+	gap: calc(12 * var(--specimen-u));
 	justify-content: space-between;
-	height: calc(56 * var(--svs-u));
-	padding: 0 var(--svs-inset);
+	height: calc(56 * var(--specimen-u));
+	padding: 0 var(--specimen-inset);
 }
 
 /* A step up from the body text, like the Site Editor's sidebar title. */
-.svs__title {
-	font-size: var(--svs-font-lg);
-	font-weight: var(--svs-weight-emphasis);
+.specimen__title {
+	font-size: var(--specimen-font-lg);
+	font-weight: var(--specimen-weight-emphasis);
 }
 
 /* The ⋮ menu, like the Site Editor's: an icon button that opens a small popover with the actions. */
-.svs__more {
+.specimen__more {
 	position: relative;
 }
 
-.svs__more-toggle {
+.specimen__more-toggle {
 	align-items: center;
-	border-radius: var(--svs-radius-sm);
+	border-radius: var(--specimen-radius-sm);
 	display: flex;
-	height: calc(32 * var(--svs-u));
+	height: calc(32 * var(--specimen-u));
 	justify-content: center;
-	width: calc(32 * var(--svs-u));
+	width: calc(32 * var(--specimen-u));
 }
 
-.svs__more-toggle:hover,
-.svs__more-toggle[aria-expanded="true"] {
-	color: var(--svs-accent);
+.specimen__more-toggle:hover,
+.specimen__more-toggle[aria-expanded="true"] {
+	color: var(--specimen-accent);
 }
 
-.svs__menu {
+.specimen__menu {
 	background: #fff;
-	border-radius: var(--svs-radius-md);
-	box-shadow: 0 0 0 1px var(--svs-border), 0 2px 3px rgba(0, 0, 0, 0.05), 0 4px 5px rgba(0, 0, 0, 0.04), 0 12px 12px rgba(0, 0, 0, 0.03), 0 16px 16px rgba(0, 0, 0, 0.02);
+	border-radius: var(--specimen-radius-md);
+	box-shadow: 0 0 0 1px var(--specimen-border), 0 2px 3px rgba(0, 0, 0, 0.05), 0 4px 5px rgba(0, 0, 0, 0.04), 0 12px 12px rgba(0, 0, 0, 0.03), 0 16px 16px rgba(0, 0, 0, 0.02);
 	display: flex;
 	flex-direction: column;
-	inset-block-start: calc(100% + 4 * var(--svs-u));
+	inset-block-start: calc(100% + 4 * var(--specimen-u));
 	inset-inline-end: 0;
-	min-width: calc(200 * var(--svs-u));
+	min-width: calc(200 * var(--specimen-u));
 	overflow-y: auto; /* With the height the script gives it on short screens. */
 	overscroll-behavior: contain;
-	scroll-padding-block: calc(8 * var(--svs-u));
-	padding: calc(8 * var(--svs-u));
+	scroll-padding-block: calc(8 * var(--specimen-u));
+	padding: calc(8 * var(--specimen-u));
 	position: absolute;
 	z-index: 2;
 }
 
-.svs__menu .svs__menu-item {
+.specimen__menu .specimen__menu-item {
 	align-items: center;
-	border-radius: var(--svs-radius-sm);
-	color: var(--svs-text);
+	border-radius: var(--specimen-radius-sm);
+	color: var(--specimen-text);
 	cursor: pointer;
 	display: flex;
-	gap: calc(16 * var(--svs-u));
+	gap: calc(16 * var(--specimen-u));
 	height: auto;
-	min-height: calc(36 * var(--svs-u));
-	padding: 0 calc(12 * var(--svs-u));
+	min-height: calc(36 * var(--specimen-u));
+	padding: 0 calc(12 * var(--specimen-u));
 	white-space: nowrap;
 }
 
 /* The highlight follows the pointer, or keyboard focus only: opening with a mouse focuses the first item too. */
-.svs__menu .svs__menu-item:hover,
-.svs__menu .svs__menu-item:focus-visible {
-	background: var(--svs-tint);
-	color: var(--svs-accent);
+.specimen__menu .specimen__menu-item:hover,
+.specimen__menu .specimen__menu-item:focus-visible {
+	background: var(--specimen-tint);
+	color: var(--specimen-accent);
 }
 
 /* Reset styles stays in the menu while nothing is picked, grayed out, like in the Site Editor. */
-.svs__menu .svs__menu-item[aria-disabled="true"] {
+.specimen__menu .specimen__menu-item[aria-disabled="true"] {
 	background: none;
-	color: var(--svs-disabled);
+	color: var(--specimen-disabled);
 	cursor: default;
 }
 
 /* Scroll rather than squeeze the items when the menu is short. */
-.svs__menu > * {
+.specimen__menu > * {
 	flex-shrink: 0;
 }
 
 /* For screen readers: "Link copied". */
-.svs__menu .svs__menu-status {
+.specimen__menu .specimen__menu-status {
 	clip-path: inset(50%);
 	height: 1px;
 	overflow: hidden;
@@ -529,70 +529,70 @@
 	width: 1px;
 }
 
-.svs__menu-separator {
-	background: var(--svs-border);
+.specimen__menu-separator {
+	background: var(--specimen-border);
 	display: block;
 	height: 1px;
-	margin: calc(8 * var(--svs-u)) calc(-8 * var(--svs-u));
+	margin: calc(8 * var(--specimen-u)) calc(-8 * var(--specimen-u));
 }
 
 /* The groups scroll inside the panel, so the panel keeps its size however many variations there are. */
-.svs__body {
+.specimen__body {
 	display: flex;
 	flex-direction: column;
-	gap: calc(24 * var(--svs-u));
-	max-height: min(calc(480 * var(--svs-u)), calc(100vh - calc(160 * var(--svs-u))));
+	gap: calc(24 * var(--specimen-u));
+	max-height: min(calc(480 * var(--specimen-u)), calc(100vh - calc(160 * var(--specimen-u))));
 	overflow-y: auto;
-	padding: var(--svs-inset);
+	padding: var(--specimen-inset);
 }
 
 /* A fixed height, so the larger name of the current pick doesn't make the heading taller. */
-.svs__group-title {
+.specimen__group-title {
 	align-items: baseline;
 	display: flex;
-	font-size: var(--svs-font-xs);
-	gap: calc(8 * var(--svs-u));
-	height: calc(16 * var(--svs-u));
-	line-height: calc(16 * var(--svs-u));
+	font-size: var(--specimen-font-xs);
+	gap: calc(8 * var(--specimen-u));
+	height: calc(16 * var(--specimen-u));
+	line-height: calc(16 * var(--specimen-u));
 	min-width: 0;
 }
 
 /* The heading row: the group's name and current pick, and the Details button at the end. */
-.svs__group-head {
+.specimen__group-head {
 	align-items: center;
 	display: flex;
-	gap: calc(8 * var(--svs-u));
+	gap: calc(8 * var(--specimen-u));
 	justify-content: space-between;
-	margin-bottom: calc(12 * var(--svs-u));
+	margin-bottom: calc(12 * var(--specimen-u));
 }
 
-.svs__details-button {
+.specimen__details-button {
 	align-items: center;
-	border-radius: var(--svs-radius-sm);
-	color: var(--svs-accent);
+	border-radius: var(--specimen-radius-sm);
+	color: var(--specimen-accent);
 	cursor: pointer;
 	display: flex;
 	flex-shrink: 0;
-	font-size: var(--svs-font-sm);
-	height: calc(24 * var(--svs-u));
-	margin-block: calc(-4 * var(--svs-u));
-	margin-inline-end: calc(-6 * var(--svs-u));
-	padding-inline: calc(6 * var(--svs-u)) 0;
+	font-size: var(--specimen-font-sm);
+	height: calc(24 * var(--specimen-u));
+	margin-block: calc(-4 * var(--specimen-u));
+	margin-inline-end: calc(-6 * var(--specimen-u));
+	padding-inline: calc(6 * var(--specimen-u)) 0;
 }
 
-.svs__details-button:hover {
-	background: var(--svs-tint);
+.specimen__details-button:hover {
+	background: var(--specimen-tint);
 }
 
-.svs__details-button svg,
-.svs__details-back svg {
+.specimen__details-button svg,
+.specimen__details-back svg {
 	flex-shrink: 0;
-	height: calc(20 * var(--svs-u));
-	width: calc(20 * var(--svs-u));
+	height: calc(20 * var(--specimen-u));
+	width: calc(20 * var(--specimen-u));
 }
 
-[dir="rtl"] .svs__details-button svg,
-[dir="rtl"] .svs__details-back svg {
+[dir="rtl"] .specimen__details-button svg,
+[dir="rtl"] .specimen__details-back svg {
 	transform: scaleX(-1);
 }
 
@@ -601,154 +601,154 @@
  * height, since it's read rather than scanned. The heading and the row of tiles stay put while the rest scrolls, so
  * presets can be compared at any point in the view.
  */
-.svs__details {
+.specimen__details {
 	display: flex;
 	flex-direction: column;
 	/* Clear of the admin bar too, which core gives a height variable while it shows. */
-	max-height: calc(100vh - calc(160 * var(--svs-u)) - var(--wp-admin--admin-bar--height, 0px));
-	min-height: calc(200 * var(--svs-u));
+	max-height: calc(100vh - calc(160 * var(--specimen-u)) - var(--wp-admin--admin-bar--height, 0px));
+	min-height: calc(200 * var(--specimen-u));
 }
 
 /* On phones, the panel's usual height, so the page stays in view. */
 @media (max-width: 600px) {
 
-	.svs__details {
-		max-height: min(calc(480 * var(--svs-u)), calc(100vh - calc(160 * var(--svs-u))));
+	.specimen__details {
+		max-height: min(calc(480 * var(--specimen-u)), calc(100vh - calc(160 * var(--specimen-u))));
 	}
 }
 
 /* On short screens, the heading and tiles scroll with the rest, so there's room left to read. */
 @media (max-height: 560px) {
 
-	.svs__details {
+	.specimen__details {
 		overflow-y: auto;
 	}
 
-	.svs__details .svs__details-body {
+	.specimen__details .specimen__details-body {
 		flex: none;
 		overflow: visible;
 	}
 }
 
-.svs__details[hidden],
-.svs__body[hidden] {
+.specimen__details[hidden],
+.specimen__body[hidden] {
 	display: none;
 }
 
-.svs__details-head {
+.specimen__details-head {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	gap: calc(4 * var(--svs-u));
-	padding: calc(12 * var(--svs-u)) var(--svs-inset) 0 calc(var(--svs-inset) - 8 * var(--svs-u));
+	gap: calc(4 * var(--specimen-u));
+	padding: calc(12 * var(--specimen-u)) var(--specimen-inset) 0 calc(var(--specimen-inset) - 8 * var(--specimen-u));
 }
 
-.svs__details-back {
+.specimen__details-back {
 	align-items: center;
-	border-radius: var(--svs-radius-sm);
+	border-radius: var(--specimen-radius-sm);
 	cursor: pointer;
 	display: flex;
 	flex-shrink: 0;
-	height: calc(28 * var(--svs-u));
+	height: calc(28 * var(--specimen-u));
 	justify-content: center;
-	width: calc(28 * var(--svs-u));
+	width: calc(28 * var(--specimen-u));
 }
 
-.svs__details-back:hover {
-	background: var(--svs-neutral-hover);
+.specimen__details-back:hover {
+	background: var(--specimen-neutral-hover);
 }
 
-.svs__details-title {
+.specimen__details-title {
 	align-items: baseline;
 	display: flex;
-	font-size: var(--svs-font-xs);
-	gap: calc(8 * var(--svs-u));
+	font-size: var(--specimen-font-xs);
+	gap: calc(8 * var(--specimen-u));
 	min-width: 0;
 }
 
 /* The group's tiles in a details view: one row, scrolling sideways, with room for the picked tile's ring. */
-.svs__grid.svs__grid--row {
+.specimen__grid.specimen__grid--row {
 	display: flex;
 	flex-shrink: 0;
-	gap: calc(8 * var(--svs-u));
+	gap: calc(8 * var(--specimen-u));
 	overflow-x: auto;
 	/* Full width, like the header's, between the parts that stay put and the parts that scroll. */
-	border-bottom: 1px solid var(--svs-line);
-	padding: calc(10 * var(--svs-u)) var(--svs-inset) var(--svs-inset);
+	border-bottom: 1px solid var(--specimen-line);
+	padding: calc(10 * var(--specimen-u)) var(--specimen-inset) var(--specimen-inset);
 	scrollbar-width: thin;
 }
 
-.svs__grid--row .svs__tile {
+.specimen__grid--row .specimen__tile {
 	flex: 0 0 auto;
-	width: calc(96 * var(--svs-u));
+	width: calc(96 * var(--specimen-u));
 }
 
-.svs__grid--row .svs__tile .svs__stripes {
-	height: calc(24 * var(--svs-u));
+.specimen__grid--row .specimen__tile .specimen__stripes {
+	height: calc(24 * var(--specimen-u));
 }
 
-.svs__grid--row .svs__tile--typography {
+.specimen__grid--row .specimen__tile--typography {
 	aspect-ratio: auto;
-	height: calc(40 * var(--svs-u));
-	width: calc(56 * var(--svs-u));
+	height: calc(40 * var(--specimen-u));
+	width: calc(56 * var(--specimen-u));
 }
 
-.svs__grid--row .svs__aa {
-	font-size: calc(20 * var(--svs-u));
+.specimen__grid--row .specimen__aa {
+	font-size: calc(20 * var(--specimen-u));
 }
 
 /* A pencil at the end of the heading row, to the group's screen in the Site Editor; like the back button. */
-.svs .svs__details-edit {
+.specimen .specimen__details-edit {
 	align-items: center;
-	border-radius: var(--svs-radius-sm);
-	color: var(--svs-text);
+	border-radius: var(--specimen-radius-sm);
+	color: var(--specimen-text);
 	display: flex;
 	flex-shrink: 0;
-	height: calc(28 * var(--svs-u));
+	height: calc(28 * var(--specimen-u));
 	justify-content: center;
-	margin-inline: auto calc(-6 * var(--svs-u));
-	width: calc(28 * var(--svs-u));
+	margin-inline: auto calc(-6 * var(--specimen-u));
+	width: calc(28 * var(--specimen-u));
 }
 
-.svs .svs__details-edit:hover {
-	background: var(--svs-neutral-hover);
+.specimen .specimen__details-edit:hover {
+	background: var(--specimen-neutral-hover);
 }
 
-.svs .svs__details-edit:focus-visible {
-	outline: var(--svs-focus-width) solid var(--svs-focus);
-	outline-offset: calc(-1 * var(--svs-focus-width));
+.specimen .specimen__details-edit:focus-visible {
+	outline: var(--specimen-focus-width) solid var(--specimen-focus);
+	outline-offset: calc(-1 * var(--specimen-focus-width));
 }
 
-.svs__details-edit-icon {
-	height: calc(20 * var(--svs-u));
-	width: calc(20 * var(--svs-u));
+.specimen__details-edit-icon {
+	height: calc(20 * var(--specimen-u));
+	width: calc(20 * var(--specimen-u));
 }
 
-.svs__details-body {
+.specimen__details-body {
 	flex: 1;
 	min-height: 0;
 	overflow-y: auto;
-	padding: calc(4 * var(--svs-u)) var(--svs-inset) var(--svs-inset);
+	padding: calc(4 * var(--specimen-u)) var(--specimen-inset) var(--specimen-inset);
 }
 
-.svs__details-heading {
-	color: var(--svs-text-weak);
+.specimen__details-heading {
+	color: var(--specimen-text-weak);
 	display: block;
-	font-size: var(--svs-font-xs);
-	font-weight: var(--svs-weight-emphasis);
-	margin: calc(16 * var(--svs-u)) 0 calc(8 * var(--svs-u));
+	font-size: var(--specimen-font-xs);
+	font-weight: var(--specimen-weight-emphasis);
+	margin: calc(16 * var(--specimen-u)) 0 calc(8 * var(--specimen-u));
 	text-transform: uppercase;
 }
 
 /* Above the contrast pairs: how many pass AA. */
-.svs__details-intro {
-	color: var(--svs-text);
+.specimen__details-intro {
+	color: var(--specimen-text);
 	display: block;
-	font-size: var(--svs-font-sm);
-	margin: calc(-4 * var(--svs-u)) 0 calc(12 * var(--svs-u));
+	font-size: var(--specimen-font-sm);
+	margin: calc(-4 * var(--specimen-u)) 0 calc(12 * var(--specimen-u));
 }
 
-.svs__details-status {
+.specimen__details-status {
 	clip-path: inset(50%);
 	height: 1px;
 	overflow: hidden;
@@ -758,55 +758,55 @@
 }
 
 /* Lists, kept free of the theme's list styles. */
-.svs .svs__pairs,
-.svs .svs__colors,
-.svs .svs__fonts,
-.svs .svs__sizes {
+.specimen .specimen__pairs,
+.specimen .specimen__colors,
+.specimen .specimen__fonts,
+.specimen .specimen__sizes {
 	display: flex;
 	flex-direction: column;
-	gap: calc(8 * var(--svs-u));
+	gap: calc(8 * var(--specimen-u));
 	list-style: none;
 	margin: 0;
 	padding: 0;
 }
 
-.svs .svs__pairs > li,
-.svs .svs__colors > li,
-.svs .svs__fonts > li,
-.svs .svs__sizes > li {
+.specimen .specimen__pairs > li,
+.specimen .specimen__colors > li,
+.specimen .specimen__fonts > li,
+.specimen .specimen__sizes > li {
 	align-items: center;
 	display: flex;
-	gap: calc(10 * var(--svs-u));
+	gap: calc(10 * var(--specimen-u));
 	margin: 0;
 	padding: 0;
 }
 
-.svs__pair-sample,
-.svs__color-swatch {
-	border-radius: var(--svs-radius-sm);
+.specimen__pair-sample,
+.specimen__color-swatch {
+	border-radius: var(--specimen-radius-sm);
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: flex;
 	flex-shrink: 0;
-	height: calc(32 * var(--svs-u));
-	width: calc(32 * var(--svs-u));
+	height: calc(32 * var(--specimen-u));
+	width: calc(32 * var(--specimen-u));
 }
 
-.svs__pair-sample {
+.specimen__pair-sample {
 	align-items: center;
-	font-size: var(--svs-font-lg);
-	font-weight: var(--svs-weight-emphasis);
+	font-size: var(--specimen-font-lg);
+	font-weight: var(--specimen-weight-emphasis);
 	justify-content: center;
 }
 
-.svs__pair-name,
-.svs__color-text {
+.specimen__pair-name,
+.specimen__color-text {
 	display: flex;
 	flex: 1;
 	flex-direction: column;
 	min-width: 0;
 }
 
-.svs__color-name {
+.specimen__color-name {
 	display: block;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -817,98 +817,98 @@
  * Sections that fold behind a row with their name and a summary, between lines, opening in place: the palette, with
  * its first colors as dots, and the font sizes. Folded at first, so contrast and fonts come first.
  */
-.svs__fold:not(.is-open) > .svs__fold-content {
+.specimen__fold:not(.is-open) > .specimen__fold-content {
 	display: none;
 }
 
-.svs__fold-toggle {
+.specimen__fold-toggle {
 	align-items: center;
-	border-bottom: 1px solid var(--svs-line);
-	border-top: 1px solid var(--svs-line);
+	border-bottom: 1px solid var(--specimen-line);
+	border-top: 1px solid var(--specimen-line);
 	cursor: pointer;
 	display: flex;
-	gap: calc(8 * var(--svs-u));
+	gap: calc(8 * var(--specimen-u));
 	justify-content: space-between;
-	margin-top: calc(16 * var(--svs-u));
+	margin-top: calc(16 * var(--specimen-u));
 	min-height: 44px;
 	width: 100%;
 }
 
 /* Followed by another, the two share a line. */
-.svs__fold:not(.is-open) + .svs__fold .svs__fold-toggle {
+.specimen__fold:not(.is-open) + .specimen__fold .specimen__fold-toggle {
 	border-top: 0;
 	margin-top: 0;
 }
 
-.svs__fold.is-open .svs__fold-toggle {
+.specimen__fold.is-open .specimen__fold-toggle {
 	border-bottom: 0;
-	margin-bottom: calc(4 * var(--svs-u));
+	margin-bottom: calc(4 * var(--specimen-u));
 }
 
-.svs__fold-label {
-	color: var(--svs-text-weak);
-	font-size: var(--svs-font-xs);
-	font-weight: var(--svs-weight-emphasis);
+.specimen__fold-label {
+	color: var(--specimen-text-weak);
+	font-size: var(--specimen-font-xs);
+	font-weight: var(--specimen-weight-emphasis);
 	text-transform: uppercase;
 }
 
-.svs__fold-summary {
+.specimen__fold-summary {
 	align-items: center;
-	color: var(--svs-text-weak);
+	color: var(--specimen-text-weak);
 	display: flex;
-	font-size: var(--svs-font-sm);
-	gap: calc(8 * var(--svs-u));
+	font-size: var(--specimen-font-sm);
+	gap: calc(8 * var(--specimen-u));
 }
 
-.svs__fold-info {
+.specimen__fold-info {
 	align-items: center;
 	display: flex;
-	gap: calc(8 * var(--svs-u));
+	gap: calc(8 * var(--specimen-u));
 }
 
-.svs__fold.is-open .svs__fold-info {
+.specimen__fold.is-open .specimen__fold-info {
 	display: none;
 }
 
-.svs__fold-dots {
+.specimen__fold-dots {
 	display: flex;
-	padding-inline-start: calc(4 * var(--svs-u));
+	padding-inline-start: calc(4 * var(--specimen-u));
 }
 
 /* Overlapping, each ringed in white so neighbors stay apart. */
-.svs__fold-dots > span {
+.specimen__fold-dots > span {
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-	height: calc(14 * var(--svs-u));
-	margin-inline-start: calc(-4 * var(--svs-u));
-	width: calc(14 * var(--svs-u));
+	height: calc(14 * var(--specimen-u));
+	margin-inline-start: calc(-4 * var(--specimen-u));
+	width: calc(14 * var(--specimen-u));
 }
 
-.svs__fold-chevron {
+.specimen__fold-chevron {
 	flex-shrink: 0;
 }
 
-.svs__fold.is-ready .svs__fold-chevron {
+.specimen__fold.is-ready .specimen__fold-chevron {
 	transition: transform 0.15s;
 }
 
-.svs__fold.is-open .svs__fold-chevron {
+.specimen__fold.is-open .specimen__fold-chevron {
 	transform: rotate(90deg);
 }
 
-[dir="rtl"] .svs__fold:not(.is-open) .svs__fold-chevron {
+[dir="rtl"] .specimen__fold:not(.is-open) .specimen__fold-chevron {
 	transform: scaleX(-1);
 }
 
 /* A line before each family of colors in the palette. */
-.svs .svs__colors > li.has-divider {
-	border-top: 1px solid var(--svs-line);
-	margin-top: calc(4 * var(--svs-u));
-	padding-top: calc(12 * var(--svs-u));
+.specimen .specimen__colors > li.has-divider {
+	border-top: 1px solid var(--specimen-line);
+	margin-top: calc(4 * var(--specimen-u));
+	padding-top: calc(12 * var(--specimen-u));
 }
 
 /* The value on the right, in a column like the contrast ratios, sized to its content. */
-.svs__color-value {
+.specimen__color-value {
 	display: flex;
 	flex-shrink: 0;
 	justify-content: flex-end;
@@ -917,67 +917,67 @@
 }
 
 /* Values copy on click: monospace, with a copy icon and a hover like a link's. */
-.svs__copy-value {
+.specimen__copy-value {
 	align-items: center;
 	/* As wide as its text, so the icon sits right after it. */
 	align-self: flex-start;
-	color: var(--svs-text-weak);
+	color: var(--specimen-text-weak);
 	cursor: copy;
 	display: inline-flex;
 	font-family: Menlo, Consolas, monaco, monospace;
-	font-size: var(--svs-font-xs);
-	gap: calc(2 * var(--svs-u));
+	font-size: var(--specimen-font-xs);
+	gap: calc(2 * var(--specimen-u));
 	max-width: 100%;
 	min-width: 0;
 }
 
 /* Values and sizes are code, read left to right even in right-to-left languages ("#ffffff", not "ffffff#"). */
-.svs__copy-text,
-.svs__size-value {
+.specimen__copy-text,
+.specimen__size-value {
 	direction: ltr;
 	unicode-bidi: isolate;
 }
 
-.svs__copy-text {
+.specimen__copy-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.svs__copy-value:hover,
-.svs__copy-value:focus-visible {
-	color: var(--svs-accent);
+.specimen__copy-value:hover,
+.specimen__copy-value:focus-visible {
+	color: var(--specimen-accent);
 }
 
-.svs__copy-value:hover .svs__copy-text {
+.specimen__copy-value:hover .specimen__copy-text {
 	text-decoration: underline;
 }
 
 /* Shown on hover and focus beside the value, on the panel's background, so it takes no space and nothing moves. */
-.svs__copy-value {
+.specimen__copy-value {
 	overflow: visible;
 	position: relative;
 }
 
-.svs__copy-icon {
+.specimen__copy-icon {
 	background: #fff;
-	height: calc(14 * var(--svs-u));
-	inset-inline-start: calc(100% + 2 * var(--svs-u));
+	height: calc(14 * var(--specimen-u));
+	inset-inline-start: calc(100% + 2 * var(--specimen-u));
 	position: absolute;
 	top: 50%;
 	transform: translateY(-50%);
 	visibility: hidden;
-	width: calc(14 * var(--svs-u));
+	width: calc(14 * var(--specimen-u));
 }
 
 /* Before the value on the right, where there's room. */
-.svs__color-value .svs__copy-icon {
-	inset-inline-end: calc(100% + 2 * var(--svs-u));
+.specimen__color-value .specimen__copy-icon {
+	inset-inline-end: calc(100% + 2 * var(--specimen-u));
 	inset-inline-start: auto;
 }
 
-.svs__copy-value:hover .svs__copy-icon,
-.svs__copy-value:focus-visible .svs__copy-icon {
+.specimen__copy-value:hover .specimen__copy-icon,
+.specimen__copy-value:focus-visible .specimen__copy-icon {
 	visibility: visible;
 }
 
@@ -985,142 +985,142 @@
  * The pair's colors, like "Contrast 2 on Base", under its name, as the palette's values are under theirs. Long names
  * wrap rather than being cut off.
  */
-.svs__pair-colors {
-	color: var(--svs-text-weak);
+.specimen__pair-colors {
+	color: var(--specimen-text-weak);
 	display: block;
-	font-size: var(--svs-font-xs);
+	font-size: var(--specimen-font-xs);
 	overflow-wrap: anywhere;
 }
 
 /* After the colors of a pair that falls short of AA for text, kept in one piece. */
-.svs__pair-need {
+.specimen__pair-need {
 	color: #b32d2e;
 	white-space: nowrap;
 }
 
-.svs__ratio {
+.specimen__ratio {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
-	font-size: var(--svs-font-sm);
+	font-size: var(--specimen-font-sm);
 	font-variant-numeric: tabular-nums;
-	gap: calc(6 * var(--svs-u));
+	gap: calc(6 * var(--specimen-u));
 }
 
 /* WCAG levels, in core's notice colors, with text at 4.5:1 or more. */
-.svs__badge {
-	border-radius: var(--svs-radius-sm);
+.specimen__badge {
+	border-radius: var(--specimen-radius-sm);
 	display: block;
-	font-size: calc(10 * var(--svs-u));
-	font-weight: var(--svs-weight-emphasis);
-	min-width: calc(30 * var(--svs-u));
-	padding: calc(1 * var(--svs-u)) calc(4 * var(--svs-u));
+	font-size: calc(10 * var(--specimen-u));
+	font-weight: var(--specimen-weight-emphasis);
+	min-width: calc(30 * var(--specimen-u));
+	padding: calc(1 * var(--specimen-u)) calc(4 * var(--specimen-u));
 	text-align: center;
 }
 
-.svs__badge.is-aaa,
-.svs__badge.is-aa {
+.specimen__badge.is-aaa,
+.specimen__badge.is-aa {
 	background: #edfaef;
 	color: #00752d;
 }
 
-.svs__badge.is-large {
+.specimen__badge.is-large {
 	background: #fcf9e8;
 	color: #8a5d00;
 }
 
-.svs__badge.is-fail {
+.specimen__badge.is-fail {
 	background: #fcf0f1;
 	color: #b32d2e;
 }
 
 /* Fonts: a sample in the font, then its name, weights and uses. */
 /* A line between fonts; the last one's is the font sizes' row. */
-.svs .svs__fonts > li:not(:last-child) {
-	border-bottom: 1px solid var(--svs-line);
+.specimen .specimen__fonts > li:not(:last-child) {
+	border-bottom: 1px solid var(--specimen-line);
 }
 
-.svs .svs__fonts > li {
+.specimen .specimen__fonts > li {
 	align-items: flex-start;
 	flex-direction: column;
-	gap: calc(2 * var(--svs-u));
-	padding-bottom: calc(10 * var(--svs-u));
+	gap: calc(2 * var(--specimen-u));
+	padding-bottom: calc(10 * var(--specimen-u));
 }
 
-.svs__font-sample {
+.specimen__font-sample {
 	display: flex;
 	flex-direction: column;
-	font-size: calc(20 * var(--svs-u));
+	font-size: calc(20 * var(--specimen-u));
 	line-height: 1.4;
-	margin-bottom: calc(6 * var(--svs-u));
+	margin-bottom: calc(6 * var(--specimen-u));
 	width: 100%;
 }
 
 /* One line each, fading out at the end rather than wrapping. */
-.svs__font-sample > span {
-	-webkit-mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--svs-u)));
-	mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--svs-u)));
+.specimen__font-sample > span {
+	-webkit-mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--specimen-u)));
+	mask-image: linear-gradient(to left, transparent, #000 calc(48 * var(--specimen-u)));
 	overflow: hidden;
 	white-space: nowrap;
 }
 
-[dir="rtl"] .svs__font-sample > span {
-	-webkit-mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--svs-u)));
-	mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--svs-u)));
+[dir="rtl"] .specimen__font-sample > span {
+	-webkit-mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--specimen-u)));
+	mask-image: linear-gradient(to right, transparent, #000 calc(48 * var(--specimen-u)));
 }
 
 /* The name, with its files at the end of the line. */
-.svs__font-head {
+.specimen__font-head {
 	align-items: baseline;
 	display: flex;
-	gap: calc(12 * var(--svs-u));
+	gap: calc(12 * var(--specimen-u));
 	justify-content: space-between;
 	width: 100%;
 }
 
-.svs__font-name {
+.specimen__font-name {
 	display: block;
 	min-width: 0;
-	font-weight: var(--svs-weight-emphasis);
+	font-weight: var(--specimen-weight-emphasis);
 }
 
-.svs__font-meta {
-	color: var(--svs-text-weak);
+.specimen__font-meta {
+	color: var(--specimen-text-weak);
 	display: block;
-	font-size: var(--svs-font-sm);
+	font-size: var(--specimen-font-sm);
 }
 
-.svs__font-files {
-	color: var(--svs-text-weak);
+.specimen__font-files {
+	color: var(--specimen-text-weak);
 	flex-shrink: 0;
-	font-size: var(--svs-font-sm);
+	font-size: var(--specimen-font-sm);
 }
 
-.svs .svs__sizes > li {
+.specimen .specimen__sizes > li {
 	justify-content: space-between;
 }
 
 /* "Headings", after a line like the palette's families, when a theme has other sizes too. */
-.svs__sizes-label {
-	color: var(--svs-text-weak);
+.specimen__sizes-label {
+	color: var(--specimen-text-weak);
 	display: block;
-	font-size: var(--svs-font-xs);
-	margin: 0 0 calc(6 * var(--svs-u));
+	font-size: var(--specimen-font-xs);
+	margin: 0 0 calc(6 * var(--specimen-u));
 }
 
-.svs__sizes-label.has-divider {
-	border-top: 1px solid var(--svs-line);
-	margin-top: calc(12 * var(--svs-u));
-	padding-top: calc(12 * var(--svs-u));
+.specimen__sizes-label.has-divider {
+	border-top: 1px solid var(--specimen-line);
+	margin-top: calc(12 * var(--specimen-u));
+	padding-top: calc(12 * var(--specimen-u));
 }
 
 /* Only the line, for other sizes after heading sizes. */
-.svs__sizes-label:empty {
+.specimen__sizes-label:empty {
 	margin-bottom: 0;
-	padding-top: calc(8 * var(--svs-u));
+	padding-top: calc(8 * var(--specimen-u));
 }
 
-.svs__size-name {
+.specimen__size-name {
 	display: block;
 	min-width: 0;
 	overflow: hidden;
@@ -1128,82 +1128,82 @@
 	white-space: nowrap;
 }
 
-.svs__size-value {
-	color: var(--svs-text-weak);
+.specimen__size-value {
+	color: var(--specimen-text-weak);
 	display: block;
 	flex-shrink: 0;
 	font-family: Menlo, Consolas, monaco, monospace;
-	font-size: var(--svs-font-xs);
+	font-size: var(--specimen-font-xs);
 }
 
-.svs__group-name {
+.specimen__group-name {
 	flex-shrink: 0;
-	font-weight: var(--svs-weight-emphasis);
+	font-weight: var(--specimen-weight-emphasis);
 	text-transform: uppercase;
 }
 
 /* The current pick, so its name shows without hovering; long names are cut short. */
-.svs__group-current {
-	color: var(--svs-text-weak);
-	font-size: var(--svs-font-sm);
+.specimen__group-current {
+	color: var(--specimen-text-weak);
+	font-size: var(--specimen-font-sm);
 	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.svs__grid {
+.specimen__grid {
 	display: grid;
-	gap: calc(12 * var(--svs-u));
+	gap: calc(12 * var(--specimen-u));
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.svs__grid--typography {
+.specimen__grid--typography {
 	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 /* A tile. The selected one gets a dark ring with a little space around the preview, like in the Site Editor. */
-.svs__tile {
-	border-radius: var(--svs-radius-md);
+.specimen__tile {
+	border-radius: var(--specimen-radius-md);
 	display: block;
 	padding: 2px;
 	position: relative;
 }
 
 /* A preset whose color pairs fall short of AA: a dot in the corner, ringed in white so it shows on any color. */
-.svs__tile-dot {
+.specimen__tile-dot {
 	background: #d63638;
 	border-radius: 50%;
 	box-shadow: 0 0 0 2px #fff;
-	height: calc(8 * var(--svs-u));
-	inset-block-start: calc(-2 * var(--svs-u));
-	inset-inline-end: calc(-2 * var(--svs-u));
+	height: calc(8 * var(--specimen-u));
+	inset-block-start: calc(-2 * var(--specimen-u));
+	inset-inline-end: calc(-2 * var(--specimen-u));
 	pointer-events: none;
 	position: absolute;
-	width: calc(8 * var(--svs-u));
+	width: calc(8 * var(--specimen-u));
 }
 
 /* On hover, the preview's own edge darkens, like in the Site Editor, rather than a ring around the tile. */
-.svs__tile:hover .svs__stripes::after,
-.svs__tile:hover .svs__card {
-	box-shadow: inset 0 0 0 1px var(--svs-border-hover);
+.specimen__tile:hover .specimen__stripes::after,
+.specimen__tile:hover .specimen__card {
+	box-shadow: inset 0 0 0 1px var(--specimen-border-hover);
 }
 
-.svs__tile[aria-pressed="true"] {
-	box-shadow: 0 0 0 2px var(--svs-text);
+.specimen__tile[aria-pressed="true"] {
+	box-shadow: 0 0 0 2px var(--specimen-text);
 }
 
 /* Color presets: a bar of their first colors. */
-.svs__stripes {
-	border-radius: var(--svs-radius-sm);
+.specimen__stripes {
+	border-radius: var(--specimen-radius-sm);
 	display: flex;
-	height: calc(32 * var(--svs-u));
+	height: calc(32 * var(--specimen-u));
 	overflow: hidden;
 	position: relative;
 }
 
 /* A faint edge on top of the colors, so white and near-white swatches don't disappear into the panel. */
-.svs__stripes::after {
+.specimen__stripes::after {
 	border-radius: inherit;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	content: "";
@@ -1212,85 +1212,85 @@
 	position: absolute;
 }
 
-.svs__stripes span {
+.specimen__stripes span {
 	flex: 1;
 }
 
 /* Typography presets: "Aa" in their heading and body fonts. */
-.svs__tile--typography {
+.specimen__tile--typography {
 	aspect-ratio: 5 / 3;
-	box-shadow: inset 0 0 0 1px var(--svs-border);
+	box-shadow: inset 0 0 0 1px var(--specimen-border);
 	display: flex;
 	align-items: center;
 	justify-content: center;
 }
 
-.svs__tile--typography:hover {
-	box-shadow: inset 0 0 0 1px var(--svs-border-hover);
+.specimen__tile--typography:hover {
+	box-shadow: inset 0 0 0 1px var(--specimen-border-hover);
 }
 
-.svs__tile--typography[aria-pressed="true"] {
-	box-shadow: inset 0 0 0 2px var(--svs-text);
+.specimen__tile--typography[aria-pressed="true"] {
+	box-shadow: inset 0 0 0 2px var(--specimen-text);
 }
 
-.svs .svs__aa {
+.specimen .specimen__aa {
 	display: inline;
-	font-size: calc(26 * var(--svs-u));
-	font-weight: var(--svs-weight-default);
+	font-size: calc(26 * var(--specimen-u));
+	font-weight: var(--specimen-weight-default);
 	line-height: 1;
 }
 
-.svs .svs__aa span {
+.specimen .specimen__aa span {
 	display: inline;
 }
 
 /* Full styles: a small card in the style's colors and heading font. */
-.svs__card {
+.specimen__card {
 	align-items: center;
 	aspect-ratio: 5 / 3;
 	background: #fff;
-	border-radius: var(--svs-radius-sm);
+	border-radius: var(--specimen-radius-sm);
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: flex;
-	gap: calc(10 * var(--svs-u));
+	gap: calc(10 * var(--specimen-u));
 	justify-content: center;
 }
 
-.svs__dots {
+.specimen__dots {
 	display: flex;
 	flex-direction: column;
-	gap: calc(4 * var(--svs-u));
+	gap: calc(4 * var(--specimen-u));
 }
 
-.svs__dots span {
+.specimen__dots span {
 	border-radius: 50%;
 	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
 	display: block;
-	height: calc(12 * var(--svs-u));
-	width: calc(12 * var(--svs-u));
+	height: calc(12 * var(--specimen-u));
+	width: calc(12 * var(--specimen-u));
 }
 
 /* The name of a tile, on hover and keyboard focus. */
-.svs__tooltip {
-	background: var(--svs-text);
-	border-radius: var(--svs-radius-sm);
+.specimen__tooltip {
+	background: var(--specimen-text);
+	border-radius: var(--specimen-radius-sm);
 	color: #fff;
-	font-size: var(--svs-font-sm);
+	font-size: var(--specimen-font-sm);
 	line-height: 1.4;
-	max-width: calc(240 * var(--svs-u));
-	padding: calc(4 * var(--svs-u)) calc(8 * var(--svs-u));
+	max-width: calc(240 * var(--specimen-u));
+	padding: calc(4 * var(--specimen-u)) calc(8 * var(--specimen-u));
 	pointer-events: none;
 	position: fixed;
 	z-index: 100001;
 }
 
-.svs__tooltip-fonts {
+.specimen__tooltip-fonts {
 	color: #ddd;
 	display: block;
 }
 
 /* Light enough to read on the tooltip's dark background. */
-.svs__tooltip-issues {
+.specimen__tooltip-issues {
 	color: #f86368;
 	display: block;
 }
@@ -1299,52 +1299,52 @@
  * In the bottom strip, beside the button: the theme's screenshot and name, or the loading text while the page
  * reloads. They stop short of the button, which is about 90 units wide.
  */
-.svs__theme,
-.svs__status {
+.specimen__theme,
+.specimen__status {
 	align-items: center;
-	bottom: var(--svs-inset);
-	color: var(--svs-text-weak);
+	bottom: var(--specimen-inset);
+	color: var(--specimen-text-weak);
 	display: flex;
-	gap: calc(12 * var(--svs-u));
-	height: var(--svs-button);
-	inset-inline-end: calc(var(--svs-inset) + 104 * var(--svs-u));
-	inset-inline-start: var(--svs-inset);
+	gap: calc(12 * var(--specimen-u));
+	height: var(--specimen-button);
+	inset-inline-end: calc(var(--specimen-inset) + 104 * var(--specimen-u));
+	inset-inline-start: var(--specimen-inset);
 	position: absolute;
 }
 
-.svs__theme-screenshot {
-	border-radius: var(--svs-radius-sm);
+.specimen__theme-screenshot {
+	border-radius: var(--specimen-radius-sm);
 	flex-shrink: 0;
-	height: calc(36 * var(--svs-u));
+	height: calc(36 * var(--specimen-u));
 	object-fit: cover;
 	outline: 1px solid rgba(0, 0, 0, 0.1);
 	outline-offset: -1px;
-	width: calc(48 * var(--svs-u));
+	width: calc(48 * var(--specimen-u));
 }
 
 /* Up to two lines, so most theme names fit beside a longer translation of "Close". */
-.svs__theme-name {
+.specimen__theme-name {
 	-webkit-box-orient: vertical;
-	color: var(--svs-text);
+	color: var(--specimen-text);
 	display: -webkit-box;
 	font-weight: 500;
 	-webkit-line-clamp: 2;
-	line-height: calc(18 * var(--svs-u));
+	line-height: calc(18 * var(--specimen-u));
 	min-width: 0;
 	overflow: hidden;
 }
 
-.svs__status:empty {
+.specimen__status:empty {
 	display: none;
 }
 
 /* While the page reloads with the new styles: the loading text takes the theme's place. */
-.svs.is-busy .svs__theme {
+.specimen.is-busy .specimen__theme {
 	display: none;
 }
 
-.svs.is-busy .svs__body,
-.svs.is-busy .svs__more {
+.specimen.is-busy .specimen__body,
+.specimen.is-busy .specimen__more {
 	opacity: 0.5;
 	pointer-events: none;
 }
@@ -1355,76 +1355,76 @@
  */
 @media (max-width: 600px) {
 
-	.svs__body {
-		gap: calc(20 * var(--svs-u));
+	.specimen__body {
+		gap: calc(20 * var(--specimen-u));
 	}
 
-	.svs__group-head {
-		margin-bottom: calc(10 * var(--svs-u));
+	.specimen__group-head {
+		margin-bottom: calc(10 * var(--specimen-u));
 	}
 
-	.svs__body .svs__grid {
+	.specimen__body .specimen__grid {
 		display: flex;
-		gap: calc(8 * var(--svs-u));
-		margin-inline: calc(-1 * var(--svs-inset));
+		gap: calc(8 * var(--specimen-u));
+		margin-inline: calc(-1 * var(--specimen-inset));
 		overflow-x: auto;
-		padding: calc(4 * var(--svs-u)) var(--svs-inset);
-		scroll-padding-inline: var(--svs-inset);
+		padding: calc(4 * var(--specimen-u)) var(--specimen-inset);
+		scroll-padding-inline: var(--specimen-inset);
 		scrollbar-width: none;
 	}
 
-	.svs__body .svs__grid::-webkit-scrollbar {
+	.specimen__body .specimen__grid::-webkit-scrollbar {
 		display: none;
 	}
 
 	/* The ring goes around the preview, not the name under it. */
-	.svs__body .svs__tile,
-	.svs__body .svs__tile:hover,
-	.svs__body .svs__tile[aria-pressed="true"] {
+	.specimen__body .specimen__tile,
+	.specimen__body .specimen__tile:hover,
+	.specimen__body .specimen__tile[aria-pressed="true"] {
 		box-shadow: none;
 		display: block;
 		flex: 0 0 auto;
 		padding: 0;
-		width: calc(104 * var(--svs-u));
+		width: calc(104 * var(--specimen-u));
 	}
 
-	.svs__body .svs__tile .svs__stripes {
+	.specimen__body .specimen__tile .specimen__stripes {
 		height: 44px;
 	}
 
-	.svs__body .svs__tile--typography,
-	.svs__body .svs__tile--typography:hover,
-	.svs__body .svs__tile--typography[aria-pressed="true"] {
+	.specimen__body .specimen__tile--typography,
+	.specimen__body .specimen__tile--typography:hover,
+	.specimen__body .specimen__tile--typography[aria-pressed="true"] {
 		aspect-ratio: auto;
-		width: calc(80 * var(--svs-u));
+		width: calc(80 * var(--specimen-u));
 	}
 
 	/* Centered as one line, so the heading font's "A" and the body font's "a" share a baseline. */
-	.svs__body .svs__tile--typography .svs__aa {
-		border-radius: var(--svs-radius-sm);
-		box-shadow: inset 0 0 0 1px var(--svs-border);
+	.specimen__body .specimen__tile--typography .specimen__aa {
+		border-radius: var(--specimen-radius-sm);
+		box-shadow: inset 0 0 0 1px var(--specimen-border);
 		display: block;
-		font-size: calc(24 * var(--svs-u));
+		font-size: calc(24 * var(--specimen-u));
 		height: 44px;
 		line-height: 44px;
 		text-align: center;
 	}
 
-	.svs__body .svs__tile[aria-pressed="true"] .svs__stripes,
-	.svs__body .svs__tile[aria-pressed="true"] .svs__aa,
-	.svs__body .svs__tile[aria-pressed="true"] .svs__card {
-		outline: 2px solid var(--svs-text);
+	.specimen__body .specimen__tile[aria-pressed="true"] .specimen__stripes,
+	.specimen__body .specimen__tile[aria-pressed="true"] .specimen__aa,
+	.specimen__body .specimen__tile[aria-pressed="true"] .specimen__card {
+		outline: 2px solid var(--specimen-text);
 		outline-offset: 2px;
 	}
 
 	/* The name, from the tile's own label; the current one stronger. */
-	.svs__body .svs__tile::after {
-		color: var(--svs-text-weak);
+	.specimen__body .specimen__tile::after {
+		color: var(--specimen-text-weak);
 		content: attr(data-name);
 		display: block;
-		font-size: calc(11 * var(--svs-u));
+		font-size: calc(11 * var(--specimen-u));
 		line-height: 1.3;
-		margin-top: calc(6 * var(--svs-u));
+		margin-top: calc(6 * var(--specimen-u));
 		overflow: hidden;
 		text-align: start;
 		text-overflow: ellipsis;
@@ -1433,22 +1433,22 @@
 		white-space: nowrap;
 	}
 
-	.svs__body .svs__tile[aria-pressed="true"]::after {
-		color: var(--svs-text);
-		font-weight: var(--svs-weight-emphasis);
+	.specimen__body .specimen__tile[aria-pressed="true"]::after {
+		color: var(--specimen-text);
+		font-weight: var(--specimen-weight-emphasis);
 	}
 
 	/* The details view's row too, without a scrollbar, as touch scrolling needs none. */
-	.svs__grid.svs__grid--row {
+	.specimen__grid.specimen__grid--row {
 		scrollbar-width: none;
 	}
 
-	.svs__grid.svs__grid--row::-webkit-scrollbar {
+	.specimen__grid.specimen__grid--row::-webkit-scrollbar {
 		display: none;
 	}
 
-	.svs__grid--row .svs__tile .svs__stripes,
-	.svs__grid--row .svs__tile--typography {
+	.specimen__grid--row .specimen__tile .specimen__stripes,
+	.specimen__grid--row .specimen__tile--typography {
 		height: 44px;
 	}
 }

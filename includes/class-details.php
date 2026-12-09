@@ -3,10 +3,10 @@
  * The details view for the current choice: the colors with their values and contrast, and the fonts with their weights
  * and sizes.
  *
- * @package Style_Variation_Switcher
+ * @package Specimen
  */
 
-namespace Anders_Noren\Style_Variation_Switcher;
+namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -36,7 +36,7 @@ final class Details {
 		 * @param string $type "saving" for users whose choice is saved, "visitor" for visitors.
 		 */
 		$type = Selection::get_switcher_type();
-		return (bool) apply_filters( 'style_variation_switcher_show_details', 'visitor' === $type ? (bool) Settings::get( 'visitor_details' ) : true, $type );
+		return (bool) apply_filters( 'specimen_show_details', 'visitor' === $type ? (bool) Settings::get( 'visitor_details' ) : true, $type );
 	}
 
 	/**
@@ -49,12 +49,12 @@ final class Details {
 			return;
 		}
 		$labels = array(
-			'color'      => __( 'Color details', 'style-variation-switcher' ),
-			'typography' => __( 'Typography details', 'style-variation-switcher' ),
+			'color'      => __( 'Color details', 'specimen' ),
+			'typography' => __( 'Typography details', 'specimen' ),
 		);
 		?>
-		<button type="button" class="svs__details-button" aria-controls="svs-details-<?php echo esc_attr( $group ); ?>" aria-expanded="false" aria-label="<?php echo esc_attr( $labels[ $group ] ); ?>" data-svs-details="<?php echo esc_attr( $group ); ?>">
-			<span aria-hidden="true"><?php esc_html_e( 'Details', 'style-variation-switcher' ); ?></span>
+		<button type="button" class="specimen__details-button" aria-controls="specimen-details-<?php echo esc_attr( $group ); ?>" aria-expanded="false" aria-label="<?php echo esc_attr( $labels[ $group ] ); ?>" data-specimen-details="<?php echo esc_attr( $group ); ?>">
+			<span aria-hidden="true"><?php esc_html_e( 'Details', 'specimen' ); ?></span>
 			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 		</button>
 		<?php
@@ -72,20 +72,20 @@ final class Details {
 			return;
 		}
 		?>
-		<div id="svs-details-<?php echo esc_attr( $group ); ?>" class="svs__details" role="region" aria-labelledby="svs-details-title-<?php echo esc_attr( $group ); ?>" hidden>
-			<div class="svs__details-head">
-				<button type="button" class="svs__details-back" aria-label="<?php esc_attr_e( 'Back to the styles', 'style-variation-switcher' ); ?>">
+		<div id="specimen-details-<?php echo esc_attr( $group ); ?>" class="specimen__details" role="region" aria-labelledby="specimen-details-title-<?php echo esc_attr( $group ); ?>" hidden>
+			<div class="specimen__details-head">
+				<button type="button" class="specimen__details-back" aria-label="<?php esc_attr_e( 'Back to the styles', 'specimen' ); ?>">
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
-				<p class="svs__details-title" id="svs-details-title-<?php echo esc_attr( $group ); ?>">
-					<span class="svs__group-name"><?php echo esc_html( $title ); ?></span>
-					<span class="svs__group-current"><?php echo esc_html( $current ); ?></span>
+				<p class="specimen__details-title" id="specimen-details-title-<?php echo esc_attr( $group ); ?>">
+					<span class="specimen__group-name"><?php echo esc_html( $title ); ?></span>
+					<span class="specimen__group-current"><?php echo esc_html( $current ); ?></span>
 				</p>
 				<?php self::the_edit_link( $group ); ?>
 			</div>
 			<?php // The group's tiles, to pick another preset without leaving the details; filled by the script. ?>
-			<div class="svs__grid svs__grid--row" role="group" aria-label="<?php echo esc_attr( $title ); ?>" data-group="<?php echo esc_attr( $group ); ?>"></div>
-			<div class="svs__details-body">
+			<div class="specimen__grid specimen__grid--row" role="group" aria-label="<?php echo esc_attr( $title ); ?>" data-group="<?php echo esc_attr( $group ); ?>"></div>
+			<div class="specimen__details-body">
 				<?php
 				if ( 'color' === $group ) {
 					self::the_colors();
@@ -112,9 +112,9 @@ final class Details {
 		$section = 'color' === $group ? '%2Fcolors' : '%2Ftypography';
 		$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles&section=' . $section : 'site-editor.php?path=%2Fwp_global_styles';
 		?>
-		<?php $label = 'color' === $group ? __( 'Edit colors', 'style-variation-switcher' ) : __( 'Edit typography', 'style-variation-switcher' ); ?>
-		<a class="svs__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" data-name="<?php echo esc_attr( $label ); ?>">
-			<?php Switcher::the_icon( 'pencil', 'svs__details-edit-icon' ); ?>
+		<?php $label = 'color' === $group ? __( 'Edit colors', 'specimen' ) : __( 'Edit typography', 'specimen' ); ?>
+		<a class="specimen__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" data-name="<?php echo esc_attr( $label ); ?>">
+			<?php Switcher::the_icon( 'pencil', 'specimen__details-edit-icon' ); ?>
 		</a>
 		<?php
 	}
@@ -129,45 +129,45 @@ final class Details {
 		$background = self::get( $styles, array( 'color', 'background' ) );
 		$palette    = self::get_palette();
 		?>
-		<p class="svs__details-heading"><?php esc_html_e( 'Contrast', 'style-variation-switcher' ); ?></p>
+		<p class="specimen__details-heading"><?php esc_html_e( 'Contrast', 'specimen' ); ?></p>
 		<?php // The summary is filled in by the script, which works out the ratios. ?>
-		<p class="svs__details-intro"></p>
-		<ul class="svs__pairs" data-background="<?php echo esc_attr( $background ); ?>">
+		<p class="specimen__details-intro"></p>
+		<ul class="specimen__pairs" data-background="<?php echo esc_attr( $background ); ?>">
 			<?php foreach ( self::get_pairs( $styles, $background ) as $pair ) : ?>
-				<li class="svs__pair" data-fg="<?php echo esc_attr( $pair['fg'] ); ?>" data-bg="<?php echo esc_attr( $pair['bg'] ); ?>">
-					<span class="svs__pair-sample" aria-hidden="true">Aa</span>
-					<span class="svs__pair-name">
+				<li class="specimen__pair" data-fg="<?php echo esc_attr( $pair['fg'] ); ?>" data-bg="<?php echo esc_attr( $pair['bg'] ); ?>">
+					<span class="specimen__pair-sample" aria-hidden="true">Aa</span>
+					<span class="specimen__pair-name">
 						<span><?php echo esc_html( $pair['label'] ); ?></span>
 						<?php
 						/* translators: 1: The text color, like "Contrast 2". 2: The background color, like "Base". */
-						$colors = sprintf( __( '%1$s on %2$s', 'style-variation-switcher' ), self::get_color_label( $pair['fg'], $palette ), self::get_color_label( $pair['bg'], $palette ) );
+						$colors = sprintf( __( '%1$s on %2$s', 'specimen' ), self::get_color_label( $pair['fg'], $palette ), self::get_color_label( $pair['bg'], $palette ) );
 						?>
-						<span class="svs__pair-colors"><span><?php echo esc_html( $colors ); ?></span></span>
+						<span class="specimen__pair-colors"><span><?php echo esc_html( $colors ); ?></span></span>
 					</span>
-					<span class="svs__ratio"></span>
+					<span class="specimen__ratio"></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 
 		<?php
-		$dots = '<span class="svs__fold-dots" aria-hidden="true">';
+		$dots = '<span class="specimen__fold-dots" aria-hidden="true">';
 		foreach ( array_slice( $palette, 0, 6 ) as $color ) {
 			$dots .= '<span style="background: ' . esc_attr( $color['color'] ) . '"></span>';
 		}
 		$dots .= '</span>';
 		/* translators: %d: The number of colors in the palette. */
-		self::the_fold_start( 'palette', __( 'Palette', 'style-variation-switcher' ), sprintf( _n( '%d color', '%d colors', count( $palette ), 'style-variation-switcher' ), count( $palette ) ), $dots );
+		self::the_fold_start( 'palette', __( 'Palette', 'specimen' ), sprintf( _n( '%d color', '%d colors', count( $palette ), 'specimen' ), count( $palette ) ), $dots );
 		?>
-		<ul class="svs__colors svs__fold-content" id="svs-fold-palette">
+		<ul class="specimen__colors specimen__fold-content" id="specimen-fold-palette">
 			<?php
 			foreach ( $palette as $color ) :
 				$slug     = isset( $color['slug'] ) ? (string) $color['slug'] : '';
 				$variable = 'var(--wp--preset--color--' . _wp_to_kebab_case( $slug ) . ')';
 				?>
-				<li class="svs__color<?php echo $color['divider'] ? ' has-divider' : ''; ?>" data-color="<?php echo esc_attr( $color['color'] ); ?>">
-					<span class="svs__color-swatch" aria-hidden="true"></span>
-					<span class="svs__color-text">
-						<span class="svs__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $slug ); ?></span>
+				<li class="specimen__color<?php echo $color['divider'] ? ' has-divider' : ''; ?>" data-color="<?php echo esc_attr( $color['color'] ); ?>">
+					<span class="specimen__color-swatch" aria-hidden="true"></span>
+					<span class="specimen__color-text">
+						<span class="specimen__color-name"><?php echo esc_html( isset( $color['name'] ) ? $color['name'] : $slug ); ?></span>
 						<?php
 						// The slug under the name, as its machine form, copying the CSS variable.
 						if ( '' !== $slug ) {
@@ -176,12 +176,12 @@ final class Details {
 						?>
 					</span>
 					<?php // The value apart, on the right: what the name stands for in this preset. ?>
-					<span class="svs__color-value"><?php self::the_copy_button( $color['color'], $color['color'] ); ?></span>
+					<span class="specimen__color-value"><?php self::the_copy_button( $color['color'], $color['color'] ); ?></span>
 				</li>
 			<?php endforeach; ?>
 		</ul>
 		</div>
-		<span class="svs__details-status" role="status"></span>
+		<span class="specimen__details-status" role="status"></span>
 		<?php
 	}
 
@@ -194,9 +194,9 @@ final class Details {
 	private static function the_copy_button( $text, $value ) {
 		?>
 		<?php /* translators: %s: A value, like "#f7f2e8" or "var(--wp--preset--color--base)". */ ?>
-		<button type="button" class="svs__copy-value" data-value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy %s', 'style-variation-switcher' ), $value ) ); ?>" title="<?php echo esc_attr( $value ); ?>">
-			<span class="svs__copy-text"><?php echo esc_html( $text ); ?></span>
-			<?php Switcher::the_icon( 'copy', 'svs__copy-icon' ); ?>
+		<button type="button" class="specimen__copy-value" data-value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy %s', 'specimen' ), $value ) ); ?>" title="<?php echo esc_attr( $value ); ?>">
+			<span class="specimen__copy-text"><?php echo esc_html( $text ); ?></span>
+			<?php Switcher::the_icon( 'copy', 'specimen__copy-icon' ); ?>
 		</button>
 		<?php
 	}
@@ -220,13 +220,13 @@ final class Details {
 		};
 		$text     = $color( array( 'color', 'text' ) );
 		$nodes    = array(
-			array( __( 'Text', 'style-variation-switcher' ), array() ),
-			array( __( 'Links', 'style-variation-switcher' ), array( 'elements', 'link' ) ),
-			array( __( 'Link hover', 'style-variation-switcher' ), array( 'elements', 'link', ':hover' ) ),
-			array( __( 'Headings', 'style-variation-switcher' ), array( 'elements', 'heading' ) ),
-			array( __( 'Buttons', 'style-variation-switcher' ), array( 'elements', 'button' ) ),
-			array( __( 'Button hover', 'style-variation-switcher' ), array( 'elements', 'button', ':hover' ) ),
-			array( __( 'Captions', 'style-variation-switcher' ), array( 'elements', 'caption' ) ),
+			array( __( 'Text', 'specimen' ), array() ),
+			array( __( 'Links', 'specimen' ), array( 'elements', 'link' ) ),
+			array( __( 'Link hover', 'specimen' ), array( 'elements', 'link', ':hover' ) ),
+			array( __( 'Headings', 'specimen' ), array( 'elements', 'heading' ) ),
+			array( __( 'Buttons', 'specimen' ), array( 'elements', 'button' ) ),
+			array( __( 'Button hover', 'specimen' ), array( 'elements', 'button', ':hover' ) ),
+			array( __( 'Captions', 'specimen' ), array( 'elements', 'caption' ) ),
 		);
 		$registry = \WP_Block_Type_Registry::get_instance();
 		foreach ( isset( $styles['blocks'] ) && is_array( $styles['blocks'] ) ? $styles['blocks'] : array() as $name => $block ) {
@@ -238,11 +238,11 @@ final class Details {
 			$title   = $type && $type->title ? $type->title : $name;
 			$nodes[] = array( $title, array( 'blocks', $name ) );
 			/* translators: %s: A block's name, like "Code". */
-			$nodes[] = array( sprintf( __( '%s hover', 'style-variation-switcher' ), $title ), array( 'blocks', $name, ':hover' ) );
+			$nodes[] = array( sprintf( __( '%s hover', 'specimen' ), $title ), array( 'blocks', $name, ':hover' ) );
 		}
 		foreach ( range( 1, 6 ) as $level ) {
 			/* translators: %d: A heading level, 1 to 6. */
-			$nodes[] = array( sprintf( __( 'Heading %d', 'style-variation-switcher' ), $level ), array( 'elements', 'h' . $level ) );
+			$nodes[] = array( sprintf( __( 'Heading %d', 'specimen' ), $level ), array( 'elements', 'h' . $level ) );
 		}
 
 		$pairs = array();
@@ -275,7 +275,7 @@ final class Details {
 		 *
 		 * @param int $limit The most pairs. Default 8.
 		 */
-		$limit = max( 1, (int) apply_filters( 'style_variation_switcher_color_pairs_limit', 8 ) );
+		$limit = max( 1, (int) apply_filters( 'specimen_color_pairs_limit', 8 ) );
 		return array_slice( array_values( $pairs ), 0, $limit );
 	}
 
@@ -291,7 +291,7 @@ final class Details {
 		 *
 		 * @param bool $show Whether to show the dots. Default: whether the user can edit theme options.
 		 */
-		return (bool) apply_filters( 'style_variation_switcher_show_contrast_dots', current_user_can( 'edit_theme_options' ) );
+		return (bool) apply_filters( 'specimen_show_contrast_dots', current_user_can( 'edit_theme_options' ) );
 	}
 
 	/**
@@ -481,25 +481,25 @@ final class Details {
 			}
 		);
 		?>
-		<p class="svs__details-heading"><?php esc_html_e( 'Fonts', 'style-variation-switcher' ); ?></p>
-		<ul class="svs__fonts">
+		<p class="specimen__details-heading"><?php esc_html_e( 'Fonts', 'specimen' ); ?></p>
+		<ul class="specimen__fonts">
 			<?php foreach ( $fonts as $font ) : ?>
-				<li class="svs__font">
+				<li class="specimen__font">
 					<?php // The same sample for every font, at its regular weight, so they compare side by side. ?>
-					<span class="svs__font-sample" style="<?php echo esc_attr( 'font-family: ' . $font['family'] . ';' ); ?>">
+					<span class="specimen__font-sample" style="<?php echo esc_attr( 'font-family: ' . $font['family'] . ';' ); ?>">
 						<?php /* translators: A sample line of text, shown in each font. A pangram in your language works well. */ ?>
-						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'style-variation-switcher' ); ?></span>
+						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'specimen' ); ?></span>
 						<span>0123456789 &amp; ? ! @ # % ( ) “ ” ’ – —</span>
 					</span>
-					<span class="svs__font-head">
-						<span class="svs__font-name"><?php echo esc_html( $font['name'] ); ?></span>
+					<span class="specimen__font-head">
+						<span class="specimen__font-name"><?php echo esc_html( $font['name'] ); ?></span>
 						<?php if ( $font['files'] ) : ?>
-							<span class="svs__font-files">
+							<span class="specimen__font-files">
 								<?php
 								/* translators: %d: The number of font files. */
-								$files = sprintf( _n( '%d file', '%d files', $font['files'], 'style-variation-switcher' ), $font['files'] );
+								$files = sprintf( _n( '%d file', '%d files', $font['files'], 'specimen' ), $font['files'] );
 								/* translators: 1: A number of files, like "2 files". 2: Their total size, like "196 KB". */
-								echo esc_html( null === $font['bytes'] ? $files : sprintf( __( '%1$s (%2$s)', 'style-variation-switcher' ), $files, size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) ) );
+								echo esc_html( null === $font['bytes'] ? $files : sprintf( __( '%1$s (%2$s)', 'specimen' ), $files, size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) ) );
 								?>
 							</span>
 						<?php endif; ?>
@@ -511,11 +511,11 @@ final class Details {
 					}
 					if ( ! $font['uses'] ) {
 						// WordPress loads a theme's fonts whether or not anything uses them.
-						$meta[] = __( 'Not used in the styles', 'style-variation-switcher' );
+						$meta[] = __( 'Not used in the styles', 'specimen' );
 					}
 					?>
 					<?php if ( $meta ) : ?>
-						<span class="svs__font-meta"><?php echo esc_html( implode( ' · ', $meta ) ); ?></span>
+						<span class="specimen__font-meta"><?php echo esc_html( implode( ' · ', $meta ) ); ?></span>
 					<?php endif; ?>
 				</li>
 			<?php endforeach; ?>
@@ -558,24 +558,24 @@ final class Details {
 			}
 		}
 		/* translators: %d: The number of font sizes. */
-		$summary = sprintf( _n( '%d size', '%d sizes', $count, 'style-variation-switcher' ), $count );
+		$summary = sprintf( _n( '%d size', '%d sizes', $count, 'specimen' ), $count );
 		if ( $low && $high ) {
 			$summary .= ' · ' . ( $low === $high ? $low . 'px' : $low . '–' . $high . 'px' );
 		}
-		self::the_fold_start( 'sizes', __( 'Font sizes', 'style-variation-switcher' ), $summary );
-		echo '<div class="svs__fold-content" id="svs-fold-sizes">';
+		self::the_fold_start( 'sizes', __( 'Font sizes', 'specimen' ), $summary );
+		echo '<div class="specimen__fold-content" id="specimen-fold-sizes">';
 		foreach ( $runs as $index => $run ) :
 			?>
 			<?php if ( $run['heading'] && count( $runs ) > 1 ) : ?>
-				<p class="svs__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php esc_html_e( 'Headings', 'style-variation-switcher' ); ?></p>
+				<p class="specimen__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php esc_html_e( 'Headings', 'specimen' ); ?></p>
 			<?php elseif ( $index ) : ?>
-				<p class="svs__sizes-label has-divider"></p>
+				<p class="specimen__sizes-label has-divider"></p>
 			<?php endif; ?>
-			<ul class="svs__sizes">
+			<ul class="specimen__sizes">
 				<?php foreach ( $run['sizes'] as $size ) : ?>
-					<li class="svs__size">
-						<span class="svs__size-name"><?php echo esc_html( $size[0] ); ?></span>
-						<span class="svs__size-value"><?php echo esc_html( $size[1] ); ?></span>
+					<li class="specimen__size">
+						<span class="specimen__size-name"><?php echo esc_html( $size[0] ); ?></span>
+						<span class="specimen__size-value"><?php echo esc_html( $size[1] ); ?></span>
 					</li>
 				<?php endforeach; ?>
 			</ul>
@@ -588,23 +588,23 @@ final class Details {
 	 * The start of a section that folds behind a row with the section's name, a summary, optional dots and a chevron. The section opens and closes in place; the script
 	 * keeps it as it was last left. Close with the content's element and this one's: two closing tags.
 	 *
-	 * @param string $key     The section, like "palette": its content's id is "svs-fold-{$key}".
+	 * @param string $key     The section, like "palette": its content's id is "specimen-fold-{$key}".
 	 * @param string $label   Its name, like "Palette".
 	 * @param string $summary What's in it, like "9 colors".
 	 * @param string $extra   Optional markup after the summary, escaped, like the palette's dots.
 	 */
 	private static function the_fold_start( $key, $label, $summary, $extra = '' ) {
 		?>
-		<div class="svs__fold" data-fold="<?php echo esc_attr( $key ); ?>">
-		<button type="button" class="svs__fold-toggle" aria-expanded="false" aria-controls="svs-fold-<?php echo esc_attr( $key ); ?>">
-			<span class="svs__fold-label"><?php echo esc_html( $label ); ?></span>
-			<span class="svs__fold-summary">
+		<div class="specimen__fold" data-fold="<?php echo esc_attr( $key ); ?>">
+		<button type="button" class="specimen__fold-toggle" aria-expanded="false" aria-controls="specimen-fold-<?php echo esc_attr( $key ); ?>">
+			<span class="specimen__fold-label"><?php echo esc_html( $label ); ?></span>
+			<span class="specimen__fold-summary">
 				<?php // What's in the section, for while it's folded; hidden while it's open, where the list says it. ?>
-				<span class="svs__fold-info">
+				<span class="specimen__fold-info">
 					<?php echo esc_html( $summary ); ?>
 					<?php echo $extra; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped where it's built. ?>
 				</span>
-				<svg class="svs__fold-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
+				<svg class="specimen__fold-chevron" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M10 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 			</span>
 		</button>
 		<?php
@@ -629,7 +629,7 @@ final class Details {
 		}
 		if ( $upright && $italic === $upright ) {
 			/* translators: %s: Font weights, like "200–800" or "400, 700". */
-			return sprintf( __( '%s, with italics', 'style-variation-switcher' ), implode( ', ', $upright ) );
+			return sprintf( __( '%s, with italics', 'specimen' ), implode( ', ', $upright ) );
 		}
 		return implode( ', ', $faces );
 	}

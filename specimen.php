@@ -1,7 +1,7 @@
 <?php
 /**
- * Plugin Name:       Style Variation Switcher
- * Plugin URI:        https://github.com/andersnoren/style-variation-switcher
+ * Plugin Name:       Specimen – Style Variation Switcher for Block Themes
+ * Plugin URI:        https://github.com/andersnoren/specimen
  * Description:       Try a block theme’s style variations on the front end, in any combination. Built for theme developers and theme demo sites.
  * Version:           1.0.0
  * Requires at least: 6.6
@@ -10,12 +10,12 @@
  * Author URI:        https://andersnoren.se
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       style-variation-switcher
+ * Text Domain:       specimen
  *
- * @package Style_Variation_Switcher
+ * @package Specimen
  */
 
-namespace Anders_Noren\Style_Variation_Switcher;
+namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 

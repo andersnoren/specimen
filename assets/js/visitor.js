@@ -3,7 +3,7 @@
  * Runs in the head, before the page is drawn.
  */
 ( function () {
-	const config = window.styleVariationSwitcherVisitor;
+	const config = window.specimenVisitor;
 	let storage = null;
 	try {
 		storage = window.localStorage;

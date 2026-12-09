@@ -1,4 +1,4 @@
-=== Style Variation Switcher ===
+=== Specimen – Style Variation Switcher for Block Themes ===
 Contributors: Anlino
 Tags: style variations, block themes, theme development, global styles, site editor
 Requires at least: 6.6
@@ -12,7 +12,7 @@ Try a block theme’s style variations on the front end, in any combination. Bui
 
 == Description ==
 
-Style Variation Switcher is a tool for people who build block themes. It puts a theme’s styles, color presets and typography presets in a panel on the front end, so you can try every combination on real pages, without going through the Site Editor and without saving anything.
+Specimen is a tool for people who build block themes. It puts a theme’s styles, color presets and typography presets in a panel on the front end, so you can try every combination on real pages, without going through the Site Editor and without saving anything.
 
 For each combination, it shows what you’d otherwise check by hand: the contrast of text, links and buttons, the palette, and which fonts load and how large their files are. On local sites, it also finds problems in your presets that WordPress doesn’t report.
 
@@ -43,7 +43,7 @@ Switching only affects the person who switches, and the site’s own styles stay
 
 = For developers =
 
-The plugin has filters, actions, template functions and JavaScript events for building your own buttons and links, changing which variations are offered, and fitting the switcher into a theme or a demo bar. They’re documented in the readme on GitHub: https://github.com/andersnoren/style-variation-switcher#readme
+The plugin has filters, actions, template functions and JavaScript events for building your own buttons and links, changing which variations are offered, and fitting the switcher into a theme or a demo bar. They’re documented in the readme on GitHub: https://github.com/andersnoren/specimen#readme
 
 == Installation ==
 
@@ -51,7 +51,7 @@ The plugin has filters, actions, template functions and JavaScript events for bu
 2. Activate a block theme with style variations.
 3. Open your site and choose “Styles” in the admin bar.
 
-The settings are under Appearance › Style Switcher.
+The settings are under Appearance › Specimen.
 
 == Frequently Asked Questions ==
 
@@ -103,9 +103,9 @@ So that WordPress builds the page with the new styles, exactly as it would if th
 
 = How do visitors’ choices work with page caches? =
 
-A visitor’s choice is added to the page address, like `?style-variation=…`, and kept in their browser, so the links they follow on your site carry it along.
+A visitor’s choice is added to the page address, like `?specimen=…`, and kept in their browser, so the links they follow on your site carry it along.
 
-Page caches treat an address with a choice as a page of its own, or skip the cache for it. A cache or CDN that ignores query strings would show every visitor the default styles. If that happens, set it to take the `style-variation` parameter into account.
+Page caches treat an address with a choice as a page of its own, or skip the cache for it. A cache or CDN that ignores query strings would show every visitor the default styles. If that happens, set it to take the `specimen` parameter into account.
 
 = Will pages with a style choice show up in search results? =
 
@@ -117,7 +117,7 @@ The switcher needs JavaScript. Without it, visitors see your site’s own styles
 
 = Why don’t I see the switcher? =
 
-It only shows when all of these are true: the active theme is a block theme, the theme has style variations, and you are logged in with one of the roles chosen in its settings, or visitors are allowed to switch. The notice at the top of its settings page (Appearance › Style Switcher) says what the switcher offers for your theme.
+It only shows when all of these are true: the active theme is a block theme, the theme has style variations, and you are logged in with one of the roles chosen in its settings, or visitors are allowed to switch. The notice at the top of its settings page (Appearance › Specimen) says what the switcher offers for your theme.
 
 = Does it work with child themes? =
 
@@ -147,7 +147,7 @@ Its settings and saved block styles are removed. Cookies and browser storage are
 
 = Is there documentation for developers? =
 
-Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/style-variation-switcher#readme): its filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes, JavaScript events, and the developer tools for theme authors.
+Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/specimen#readme): its filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes, JavaScript events, and the developer tools for theme authors.
 
 == Screenshots ==
 

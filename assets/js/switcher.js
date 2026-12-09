@@ -1,18 +1,18 @@
 ( function () {
-	const root = document.getElementById( 'svs' );
-	const config = window.styleVariationSwitcher;
+	const root = document.getElementById( 'specimen' );
+	const config = window.specimen;
 	if ( ! root || ! config ) {
 		return;
 	}
-	const toggle = root.querySelector( '.svs__toggle' );
-	const panel = root.querySelector( '.svs__panel' );
+	const toggle = root.querySelector( '.specimen__toggle' );
+	const panel = root.querySelector( '.specimen__panel' );
 
 	/*
 	 * A row of tiles scrolled sideways so its current preset is in the middle, where the row scrolls (on phones, and
 	 * in the details view). Only the row moves, never the panel or the page.
 	 */
 	function centerPicked( row ) {
-		const picked = row.querySelector( '.svs__tile[aria-pressed="true"]' );
+		const picked = row.querySelector( '.specimen__tile[aria-pressed="true"]' );
 		if ( ! picked || row.scrollWidth <= row.clientWidth ) {
 			return;
 		}
@@ -26,16 +26,16 @@
 	 * Only the groups move, and only when the preset isn't already in view.
 	 */
 	function showPicked() {
-		const groups = panel.querySelector( '.svs__body' );
+		const groups = panel.querySelector( '.specimen__body' );
 		if ( ! groups || groups.hidden || groups.scrollHeight <= groups.clientHeight ) {
 			return;
 		}
 		let group = null;
 		try {
-			group = sessionStorage.getItem( 'svsPicked' );
-			sessionStorage.removeItem( 'svsPicked' );
+			group = sessionStorage.getItem( 'specimenPicked' );
+			sessionStorage.removeItem( 'specimenPicked' );
 		} catch ( e ) {}
-		const current = [ ...groups.querySelectorAll( '.svs__tile[aria-pressed="true"]' ) ];
+		const current = [ ...groups.querySelectorAll( '.specimen__tile[aria-pressed="true"]' ) ];
 		const picked = current.find( ( tile ) => tile.dataset.group === group ) || current.find( ( tile ) => '' !== tile.dataset.slug );
 		if ( ! picked ) {
 			return;
@@ -48,7 +48,7 @@
 		groups.scrollTop += tileRect.top + tileRect.height / 2 - ( groupsRect.top + groupsRect.height / 2 );
 	}
 
-	const status = root.querySelector( '.svs__status' );
+	const status = root.querySelector( '.specimen__status' );
 	const selection = Object.assign( {}, config.selection );
 
 	/* Saving and applying a selection. */
@@ -94,12 +94,12 @@
 
 	/*
 	 * Tell other scripts what was picked, before the page reloads, like for analytics: a
-	 * "style-variation-switcher:pick" event on the document, with the group and slug picked (null and "" for Reset
+	 * "specimen:pick" event on the document, with the group and slug picked (null and "" for Reset
 	 * styles) and the whole new selection. Use navigator.sendBeacon() to send it, since the page reloads right away.
 	 */
 	const announce = ( group, slug ) =>
 		document.dispatchEvent(
-			new CustomEvent( 'style-variation-switcher:pick', {
+			new CustomEvent( 'specimen:pick', {
 				detail: { group, slug, selection: Object.assign( {}, selection ) },
 			} )
 		);
@@ -127,9 +127,9 @@
 	};
 
 	/*
-	 * Pick buttons, anywhere on the page: data-svs-pick="color:dark" picks the "dark" color preset, "color:" the
+	 * Pick buttons, anywhere on the page: data-specimen-pick="color:dark" picks the "dark" color preset, "color:" the
 	 * theme's own colors, and "reset" resets all three. Buttons are marked with aria-pressed for the current
-	 * selection. On a link to style_variation_switcher_get_url(), people without the switcher's script still get
+	 * selection. On a link to specimen_get_url(), people without the switcher's script still get
 	 * the styles, through the address.
 	 */
 	const parsePick = ( value ) => {
@@ -143,8 +143,8 @@
 		return { group, slug };
 	};
 
-	document.querySelectorAll( 'button[data-svs-pick]' ).forEach( ( button ) => {
-		const target = parsePick( button.dataset.svsPick );
+	document.querySelectorAll( 'button[data-specimen-pick]' ).forEach( ( button ) => {
+		const target = parsePick( button.dataset.specimenPick );
 		if ( target ) {
 			const pressed = target.group
 				? selection[ target.group ] === target.slug
@@ -154,11 +154,11 @@
 	} );
 
 	document.addEventListener( 'click', ( event ) => {
-		const element = event.target.closest( '[data-svs-pick]' );
+		const element = event.target.closest( '[data-specimen-pick]' );
 		if ( ! element ) {
 			return;
 		}
-		const target = parsePick( element.dataset.svsPick );
+		const target = parsePick( element.dataset.specimenPick );
 		if ( ! target ) {
 			return;
 		}
@@ -171,18 +171,18 @@
 	} );
 
 	/*
-	 * Opening and closing the panel. Any element with data-svs-toggle opens and closes it: the floating button, the
-	 * admin bar item, and toggles printed with style_variation_switcher_toggle() anywhere on the page.
+	 * Opening and closing the panel. Any element with data-specimen-toggle opens and closes it: the floating button, the
+	 * admin bar item, and toggles printed with specimen_toggle() anywhere on the page.
 	 */
 
-	const toggles = () => document.querySelectorAll( '[data-svs-toggle]' );
+	const toggles = () => document.querySelectorAll( '[data-specimen-toggle]' );
 
 	// The admin bar item is a link (that's what the admin bar prints); make it a toggle button.
-	const adminBarItem = document.querySelector( '#wp-admin-bar-style-variation-switcher > .ab-item' );
+	const adminBarItem = document.querySelector( '#wp-admin-bar-specimen > .ab-item' );
 	if ( adminBarItem ) {
-		adminBarItem.setAttribute( 'data-svs-toggle', '' );
+		adminBarItem.setAttribute( 'data-specimen-toggle', '' );
 		adminBarItem.setAttribute( 'role', 'button' );
-		adminBarItem.setAttribute( 'aria-controls', 'svs-panel' );
+		adminBarItem.setAttribute( 'aria-controls', 'specimen-panel' );
 		adminBarItem.removeAttribute( 'href' );
 		adminBarItem.setAttribute( 'tabindex', '0' );
 		adminBarItem.addEventListener( 'keydown', ( event ) => {
@@ -219,11 +219,11 @@
 				panel.addEventListener( 'animationend', () => panel.classList.remove( 'is-opening' ), { once: true } );
 			}
 		} else {
-			root.querySelector( '.svs__tooltip' ).hidden = true;
-			const openMenu = panel.querySelector( '.svs__menu:not([hidden])' );
+			root.querySelector( '.specimen__tooltip' ).hidden = true;
+			const openMenu = panel.querySelector( '.specimen__menu:not([hidden])' );
 			if ( openMenu ) {
 				openMenu.hidden = true;
-				panel.querySelector( '.svs__more-toggle' ).setAttribute( 'aria-expanded', 'false' );
+				panel.querySelector( '.specimen__more-toggle' ).setAttribute( 'aria-expanded', 'false' );
 			}
 			if ( animate && ! panel.hidden ) {
 				panel.classList.add( 'is-closing' );
@@ -246,20 +246,20 @@
 		// The current presets in view in rows that scroll, once the panel is laid out.
 		if ( open ) {
 			requestAnimationFrame( () => {
-				panel.querySelectorAll( '.svs__body .svs__grid' ).forEach( centerPicked );
+				panel.querySelectorAll( '.specimen__body .specimen__grid' ).forEach( centerPicked );
 				showPicked();
 			} );
 		}
 		try {
-			localStorage.setItem( 'svsOpen', open ? '1' : '0' );
+			localStorage.setItem( 'specimenOpen', open ? '1' : '0' );
 		} catch ( e ) {}
-		// "style-variation-switcher:open" and ":close" on the document, for scripts that follow the panel, like a
+		// "specimen:open" and ":close" on the document, for scripts that follow the panel, like a
 		// demo bar's own toggle. Also when a page loads with the panel open.
 		if ( open !== wasOpen ) {
-			document.dispatchEvent( new CustomEvent( 'style-variation-switcher:' + ( open ? 'open' : 'close' ) ) );
+			document.dispatchEvent( new CustomEvent( 'specimen:' + ( open ? 'open' : 'close' ) ) );
 		}
 		if ( open && moveFocus ) {
-			const target = panel.querySelector( '.svs__tile[aria-pressed="true"]' ) || panel.querySelector( '.svs__tile' );
+			const target = panel.querySelector( '.specimen__tile[aria-pressed="true"]' ) || panel.querySelector( '.specimen__tile' );
 			if ( target ) {
 				target.focus();
 			}
@@ -302,7 +302,7 @@
 
 	let startOpen = false;
 	try {
-		startOpen = '1' === localStorage.getItem( 'svsOpen' );
+		startOpen = '1' === localStorage.getItem( 'specimenOpen' );
 	} catch ( e ) {}
 	setOpen( startOpen, false );
 	root.hidden = false;
@@ -317,7 +317,7 @@
 
 	// One listener for every toggle, wherever it is and whenever it was added.
 	document.addEventListener( 'click', ( event ) => {
-		const element = event.target.closest( '[data-svs-toggle]' );
+		const element = event.target.closest( '[data-specimen-toggle]' );
 		if ( ! element ) {
 			return;
 		}
@@ -342,28 +342,28 @@
 	 * The details views get their group's tiles as a row at the top, to pick another preset without leaving them.
 	 * They're copies, made before the tiles get their listeners, so they work like the originals.
 	 */
-	panel.querySelectorAll( '.svs__grid--row' ).forEach( ( row ) => {
-		const grid = panel.querySelector( '.svs__grid--' + row.dataset.group );
+	panel.querySelectorAll( '.specimen__grid--row' ).forEach( ( row ) => {
+		const grid = panel.querySelector( '.specimen__grid--' + row.dataset.group );
 		if ( grid ) {
-			grid.querySelectorAll( '.svs__tile' ).forEach( ( tile ) => row.append( tile.cloneNode( true ) ) );
+			grid.querySelectorAll( '.specimen__tile' ).forEach( ( tile ) => row.append( tile.cloneNode( true ) ) );
 		}
 	} );
 
 	/* The tiles. */
 
-	panel.querySelectorAll( '.svs__tile' ).forEach( ( tile ) =>
+	panel.querySelectorAll( '.specimen__tile' ).forEach( ( tile ) =>
 		tile.addEventListener( 'click', ( event ) => {
 			// Picked with the keyboard (Enter or Space give a click with no pointer), the focus goes back to the
 			// picked tile after the reload, in the same view, rather than starting over at the top of the page.
 			if ( 0 === event.detail ) {
 				try {
-					sessionStorage.setItem( 'svsFocus', JSON.stringify( { group: tile.dataset.group, details: !! tile.closest( '.svs__details' ) } ) );
+					sessionStorage.setItem( 'specimenFocus', JSON.stringify( { group: tile.dataset.group, details: !! tile.closest( '.specimen__details' ) } ) );
 				} catch ( e ) {}
 			}
 			// Picked among the groups, that group's current preset is scrolled into view after the reload.
-			if ( ! tile.closest( '.svs__details' ) ) {
+			if ( ! tile.closest( '.specimen__details' ) ) {
 				try {
-					sessionStorage.setItem( 'svsPicked', tile.dataset.group );
+					sessionStorage.setItem( 'specimenPicked', tile.dataset.group );
 				} catch ( e ) {}
 			}
 			pick( tile.dataset.group, tile.dataset.slug );
@@ -375,8 +375,8 @@
 	 * grid by its columns, Home and End to the ends. Moving doesn't pick, since every pick reloads the page; Enter
 	 * and Space do.
 	 */
-	panel.querySelectorAll( '.svs__grid' ).forEach( ( grid ) => {
-		const tiles = Array.from( grid.querySelectorAll( '.svs__tile' ) );
+	panel.querySelectorAll( '.specimen__grid' ).forEach( ( grid ) => {
+		const tiles = Array.from( grid.querySelectorAll( '.specimen__tile' ) );
 		const current = tiles.find( ( tile ) => 'true' === tile.getAttribute( 'aria-pressed' ) ) || tiles[ 0 ];
 		tiles.forEach( ( tile ) => ( tile.tabIndex = tile === current ? 0 : -1 ) );
 
@@ -412,10 +412,10 @@
 	 * Copy link: this page's address with the current choice in it, built here so it works on cached pages. It
 	 * reads "Link copied" for a moment (also for screen readers), then the menu closes.
 	 */
-	const copyLink = panel.querySelector( '.svs__copy-link' );
+	const copyLink = panel.querySelector( '.specimen__copy-link' );
 	if ( copyLink ) {
 		const copyLabel = copyLink.querySelector( 'span' );
-		const copyStatus = panel.querySelector( '.svs__menu-status' );
+		const copyStatus = panel.querySelector( '.specimen__menu-status' );
 		const label = copyLabel.textContent;
 		let closing = null;
 
@@ -460,7 +460,7 @@
 		} );
 	}
 
-	const reset = panel.querySelector( '.svs__reset' );
+	const reset = panel.querySelector( '.specimen__reset' );
 	if ( reset ) {
 		reset.addEventListener( 'click', () => {
 			// Reset styles is there but disabled while nothing is picked, like in the Site Editor.
@@ -476,8 +476,8 @@
 	 * Copy link and Reset styles. Like the Site Editor's menus: arrow keys, Home and End move between items, Escape and Tab close it,
 	 * and so does a click outside.
 	 */
-	const moreToggle = panel.querySelector( '.svs__more-toggle' );
-	const menu = panel.querySelector( '.svs__menu' );
+	const moreToggle = panel.querySelector( '.specimen__more-toggle' );
+	const menu = panel.querySelector( '.specimen__menu' );
 	const menuItems = () =>
 		Array.from( menu.querySelectorAll( '[role="menuitem"]' ) ).filter( ( item ) => 'true' !== item.getAttribute( 'aria-disabled' ) );
 
@@ -535,12 +535,12 @@
 		menu.addEventListener( 'click', ( event ) => {
 			const item = event.target.closest( '[role="menuitem"]' );
 			// Copy link closes the menu itself, after saying the link was copied.
-			if ( item && 'true' !== item.getAttribute( 'aria-disabled' ) && ! item.classList.contains( 'svs__copy-link' ) ) {
+			if ( item && 'true' !== item.getAttribute( 'aria-disabled' ) && ! item.classList.contains( 'specimen__copy-link' ) ) {
 				setMenu( false );
 			}
 		} );
 		document.addEventListener( 'click', ( event ) => {
-			if ( ! menu.hidden && ! event.target.closest( '.svs__more' ) ) {
+			if ( ! menu.hidden && ! event.target.closest( '.specimen__more' ) ) {
 				setMenu( false );
 			}
 		} );
@@ -556,7 +556,7 @@
 	 * scrolls. Colors are resolved here, so every CSS color format and custom property works, and contrast is
 	 * worked out from the colors as the page shows them.
 	 */
-	const body = panel.querySelector( '.svs__body' );
+	const body = panel.querySelector( '.specimen__body' );
 	let detailsOpen = null;
 
 	// A style value as CSS: "var:preset|color|base" becomes var(--wp--preset--color--base).
@@ -600,7 +600,7 @@
 		const text = ( Math.floor( ratio * 10 ) / 10 ).toFixed( 1 ) + ':1';
 		const level = ratio >= 7 ? 'aaa' : ratio >= 4.5 ? 'aa' : ratio >= 3 ? 'large' : 'fail';
 		const label = document.createElement( 'span' );
-		label.className = 'svs__badge is-' + level;
+		label.className = 'specimen__badge is-' + level;
 		label.textContent = config.i18n.levels[ level ];
 		// The large-text rule, where it makes the difference.
 		if ( 'large' === level ) {
@@ -614,36 +614,36 @@
 			return;
 		}
 		view.dataset.filled = '1';
-		const pairs = view.querySelector( '.svs__pairs' );
+		const pairs = view.querySelector( '.specimen__pairs' );
 		const background = toRgb( pairs && pairs.dataset.background ) || toRgb( getComputedStyle( document.body ).backgroundColor ) || [ 255, 255, 255 ];
 		let measured = 0;
 		let passing = 0;
-		view.querySelectorAll( '.svs__pair' ).forEach( ( pair ) => {
+		view.querySelectorAll( '.specimen__pair' ).forEach( ( pair ) => {
 			const fg = toRgb( pair.dataset.fg );
 			const bg = toRgb( pair.dataset.bg ) || background;
-			const sample = pair.querySelector( '.svs__pair-sample' );
+			const sample = pair.querySelector( '.specimen__pair-sample' );
 			sample.style.color = toCss( pair.dataset.fg );
 			sample.style.backgroundColor = 'rgb(' + bg.join( ',' ) + ')';
 			if ( fg ) {
 				const ratio = contrast( fg, bg );
-				showRatio( pair.querySelector( '.svs__ratio' ), ratio );
+				showRatio( pair.querySelector( '.specimen__ratio' ), ratio );
 				measured++;
 				passing += ratio >= 4.5 ? 1 : 0;
 				// What text needs, after the colors of pairs that fall short of it.
 				if ( ratio < 4.5 ) {
 					const need = document.createElement( 'span' );
-					need.className = 'svs__pair-need';
+					need.className = 'specimen__pair-need';
 					// The dot goes with it, so a wrap leaves no dot at the end of the line.
 					need.textContent = '· ' + config.i18n.needs;
-					pair.querySelector( '.svs__pair-colors' ).append( ' ', need );
+					pair.querySelector( '.specimen__pair-colors' ).append( ' ', need );
 				}
 			}
 		} );
-		view.querySelectorAll( '.svs__color' ).forEach( ( row ) => {
-			row.querySelector( '.svs__color-swatch' ).style.background = row.dataset.color;
+		view.querySelectorAll( '.specimen__color' ).forEach( ( row ) => {
+			row.querySelector( '.specimen__color-swatch' ).style.background = row.dataset.color;
 		} );
 		// "All 6 pass AA (4.5:1)." or "4 of 6 pass AA (4.5:1).", before the rows.
-		const summary = view.querySelector( '.svs__details-intro' );
+		const summary = view.querySelector( '.specimen__details-intro' );
 		if ( summary && measured ) {
 			summary.textContent = passing === measured ? config.i18n.allPass.replace( '%d', measured ) : config.i18n.somePass.replace( '%1$d', passing ).replace( '%2$d', measured );
 		}
@@ -653,21 +653,21 @@
 	const rememberDetails = ( group ) => {
 		try {
 			if ( group ) {
-				localStorage.setItem( 'svsDetails', group );
+				localStorage.setItem( 'specimenDetails', group );
 			} else {
-				localStorage.removeItem( 'svsDetails' );
+				localStorage.removeItem( 'specimenDetails' );
 			}
 		} catch ( e ) {}
 	};
 
 	const setDetails = ( group, moveFocus = true ) => {
-		const opening = group ? panel.querySelector( '#svs-details-' + group ) : null;
+		const opening = group ? panel.querySelector( '#specimen-details-' + group ) : null;
 		const current = detailsOpen;
 		if ( current ) {
 			current.hidden = true;
 			current.style.minHeight = '';
 		}
-		panel.querySelectorAll( '[data-svs-details]' ).forEach( ( button ) => button.setAttribute( 'aria-expanded', String( button.dataset.svsDetails === group ) ) );
+		panel.querySelectorAll( '[data-specimen-details]' ).forEach( ( button ) => button.setAttribute( 'aria-expanded', String( button.dataset.specimenDetails === group ) ) );
 		if ( opening ) {
 			// At least the groups' height, so the panel only grows; the stylesheet lets it grow to the screen's height.
 			const height = body.offsetHeight;
@@ -677,16 +677,16 @@
 			if ( 'color' === group ) {
 				fillColors( opening );
 			}
-			opening.querySelector( '.svs__details-body' ).scrollTop = 0;
+			opening.querySelector( '.specimen__details-body' ).scrollTop = 0;
 			// The current preset in view in the row of tiles.
-			centerPicked( opening.querySelector( '.svs__grid--row' ) );
+			centerPicked( opening.querySelector( '.specimen__grid--row' ) );
 			if ( moveFocus ) {
-				opening.querySelector( '.svs__details-back' ).focus();
+				opening.querySelector( '.specimen__details-back' ).focus();
 			}
 		} else {
 			body.hidden = false;
 			// Hidden behind a details view when the panel opened, the rows weren't scrolled yet.
-			body.querySelectorAll( '.svs__grid' ).forEach( centerPicked );
+			body.querySelectorAll( '.specimen__grid' ).forEach( centerPicked );
 			showPicked();
 		}
 		detailsOpen = opening;
@@ -694,17 +694,17 @@
 		return current;
 	};
 
-	panel.querySelectorAll( '[data-svs-details]' ).forEach( ( button ) =>
+	panel.querySelectorAll( '[data-specimen-details]' ).forEach( ( button ) =>
 		button.addEventListener( 'click', () => {
-			root.querySelector( '.svs__tooltip' ).hidden = true;
-			setDetails( button.dataset.svsDetails );
+			root.querySelector( '.specimen__tooltip' ).hidden = true;
+			setDetails( button.dataset.specimenDetails );
 		} )
 	);
 
-	panel.querySelectorAll( '.svs__details-back' ).forEach( ( back ) =>
+	panel.querySelectorAll( '.specimen__details-back' ).forEach( ( back ) =>
 		back.addEventListener( 'click', () => {
 			const closed = setDetails( null );
-			const button = closed && panel.querySelector( '[data-svs-details="' + closed.id.replace( 'svs-details-', '' ) + '"]' );
+			const button = closed && panel.querySelector( '[data-specimen-details="' + closed.id.replace( 'specimen-details-', '' ) + '"]' );
 			if ( button ) {
 				button.focus();
 			}
@@ -712,7 +712,7 @@
 	);
 
 	// Back to the groups when the panel closes.
-	document.addEventListener( 'style-variation-switcher:close', () => {
+	document.addEventListener( 'specimen:close', () => {
 		if ( detailsOpen ) {
 			setDetails( null );
 		}
@@ -720,8 +720,8 @@
 
 	// Back into the details view a preset was picked in, after the reload.
 	try {
-		const remembered = localStorage.getItem( 'svsDetails' );
-		if ( remembered && isOpen() && panel.querySelector( '#svs-details-' + remembered ) ) {
+		const remembered = localStorage.getItem( 'specimenDetails' );
+		if ( remembered && isOpen() && panel.querySelector( '#specimen-details-' + remembered ) ) {
 			setDetails( remembered, false );
 		} else if ( remembered ) {
 			rememberDetails( null );
@@ -730,11 +730,11 @@
 
 	// After a pick with the keyboard, the focus on the picked tile, where it was picked: in the details or the panel.
 	try {
-		const focus = JSON.parse( sessionStorage.getItem( 'svsFocus' ) || 'null' );
-		sessionStorage.removeItem( 'svsFocus' );
+		const focus = JSON.parse( sessionStorage.getItem( 'specimenFocus' ) || 'null' );
+		sessionStorage.removeItem( 'specimenFocus' );
 		if ( focus && isOpen() ) {
-			const where = focus.details && detailsOpen ? detailsOpen.querySelector( '.svs__grid--row' ) : body.querySelector( '.svs__grid--' + focus.group );
-			const picked = where && where.querySelector( '.svs__tile[aria-pressed="true"]' );
+			const where = focus.details && detailsOpen ? detailsOpen.querySelector( '.specimen__grid--row' ) : body.querySelector( '.specimen__grid--' + focus.group );
+			const picked = where && where.querySelector( '.specimen__tile[aria-pressed="true"]' );
 			if ( picked ) {
 				picked.focus( { preventScroll: true } );
 			}
@@ -743,43 +743,43 @@
 
 	/*
 	 * Folded sections (the palette, the font sizes) open and close in place. They start folded, on every screen;
-	 * after that, each stays as it was last left (localStorage svsFold, by section), across picks and reloads.
+	 * after that, each stays as it was last left (localStorage specimenFold, by section), across picks and reloads.
 	 */
 	let folds = {};
 	try {
-		folds = JSON.parse( localStorage.getItem( 'svsFold' ) || '{}' ) || {};
+		folds = JSON.parse( localStorage.getItem( 'specimenFold' ) || '{}' ) || {};
 	} catch ( e ) {}
 	const setFold = ( fold, open ) => {
 		fold.classList.toggle( 'is-open', open );
-		fold.querySelector( '.svs__fold-toggle' ).setAttribute( 'aria-expanded', String( open ) );
+		fold.querySelector( '.specimen__fold-toggle' ).setAttribute( 'aria-expanded', String( open ) );
 	};
-	panel.querySelectorAll( '.svs__fold' ).forEach( ( fold ) => {
+	panel.querySelectorAll( '.specimen__fold' ).forEach( ( fold ) => {
 		const key = fold.dataset.fold;
 		setFold( fold, true === folds[ key ] );
 		// The chevron turns only when the section is toggled, not as it's set up after the page loads.
 		requestAnimationFrame( () => requestAnimationFrame( () => fold.classList.add( 'is-ready' ) ) );
-		fold.querySelector( '.svs__fold-toggle' ).addEventListener( 'click', () => {
+		fold.querySelector( '.specimen__fold-toggle' ).addEventListener( 'click', () => {
 			const open = ! fold.classList.contains( 'is-open' );
 			setFold( fold, open );
 			folds[ key ] = open;
 			try {
-				localStorage.setItem( 'svsFold', JSON.stringify( folds ) );
+				localStorage.setItem( 'specimenFold', JSON.stringify( folds ) );
 			} catch ( e ) {}
 		} );
 	} );
 
 	// Values copy on click, and read "Copied" for a moment.
-	panel.querySelectorAll( '.svs__copy-value' ).forEach( ( button ) =>
+	panel.querySelectorAll( '.specimen__copy-value' ).forEach( ( button ) =>
 		button.addEventListener( 'click', () => {
 			if ( ! navigator.clipboard ) {
 				return;
 			}
 			navigator.clipboard.writeText( button.dataset.value ).then( () => {
-				const label = button.querySelector( '.svs__copy-text' );
+				const label = button.querySelector( '.specimen__copy-text' );
 				const text = button.dataset.label || label.textContent;
 				button.dataset.label = text;
 				label.textContent = config.i18n.copied;
-				const status = button.closest( '.svs__details' ).querySelector( '.svs__details-status' );
+				const status = button.closest( '.specimen__details' ).querySelector( '.specimen__details-status' );
 				status.textContent = config.i18n.copied;
 				setTimeout( () => {
 					label.textContent = text;
@@ -793,20 +793,20 @@
 	 * A tile's name shows in a tooltip on hover and keyboard focus, like in the Site Editor. It's positioned on the
 	 * page rather than in the panel, so the panel's scrolling doesn't clip it.
 	 */
-	const tooltip = root.querySelector( '.svs__tooltip' );
+	const tooltip = root.querySelector( '.specimen__tooltip' );
 
 	const showTooltip = ( tile ) => {
 		// The name, with a typography preset's fonts on a line of their own.
 		tooltip.textContent = tile.dataset.name;
 		if ( tile.dataset.fonts ) {
 			const fonts = document.createElement( 'span' );
-			fonts.className = 'svs__tooltip-fonts';
+			fonts.className = 'specimen__tooltip-fonts';
 			fonts.textContent = tile.dataset.fonts;
 			tooltip.append( fonts );
 		}
 		if ( tile.dataset.issues ) {
 			const issues = document.createElement( 'span' );
-			issues.className = 'svs__tooltip-issues';
+			issues.className = 'specimen__tooltip-issues';
 			issues.textContent = tile.dataset.issues;
 			tooltip.append( issues );
 		}
@@ -832,7 +832,7 @@
 	};
 
 	// The tiles, and the pencils that edit a group in the Site Editor.
-	panel.querySelectorAll( '.svs__tile, .svs__details-edit' ).forEach( ( tile ) => {
+	panel.querySelectorAll( '.specimen__tile, .specimen__details-edit' ).forEach( ( tile ) => {
 		tile.addEventListener( 'mouseenter', () => showTooltip( tile ) );
 		tile.addEventListener( 'mouseleave', hideTooltip );
 		tile.addEventListener( 'focus', () => {
@@ -842,5 +842,5 @@
 		} );
 		tile.addEventListener( 'blur', hideTooltip );
 	} );
-	panel.querySelector( '.svs__body' ).addEventListener( 'scroll', hideTooltip, { passive: true } );
+	panel.querySelector( '.specimen__body' ).addEventListener( 'scroll', hideTooltip, { passive: true } );
 } )();

@@ -3,46 +3,46 @@
  * and matches the settings page of the author's other plugins.
  */
 
-.svs-settings__intro {
+.specimen-settings__intro {
 	font-size: 14px;
 	max-width: 720px;
 }
 
-.svs-settings__column {
+.specimen-settings__column {
 	display: grid;
 	gap: 16px;
 	margin-top: 16px;
 	max-width: 720px;
 }
 
-.svs-settings > .notice.inline {
+.specimen-settings > .notice.inline {
 	box-sizing: border-box;
 	margin: 16px 0 0;
 	max-width: 720px;
 }
 
-.svs-card {
+.specimen-card {
 	background: #fff;
 	border: 1px solid #c3c4c7;
 	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
 	padding: 20px 24px;
 }
 
-.svs-card > :first-child {
+.specimen-card > :first-child {
 	margin-top: 0;
 }
 
-.svs-card > :last-child {
+.specimen-card > :last-child {
 	margin-bottom: 0;
 }
 
-.svs-card h2 {
+.specimen-card h2 {
 	font-size: 16px;
 	margin: 0 0 12px;
 }
 
 /* A heading for a group of questions. */
-.svs-card h3 {
+.specimen-card h3 {
 	color: #646970;
 	font-size: 11px;
 	font-weight: 600;
@@ -51,84 +51,84 @@
 	text-transform: uppercase;
 }
 
-.svs-card h2 + h3 {
+.specimen-card h2 + h3 {
 	margin-top: 16px;
 }
 
-.svs-card .submit {
+.specimen-card .submit {
 	margin: 20px 0 0;
 	padding: 0;
 }
 
 /* A setting: its name above its options, one option to a line. */
-.svs-field {
+.specimen-field {
 	border: 0;
 	margin: 20px 0 0;
 	padding: 0;
 }
 
-.svs-field__label {
+.specimen-field__label {
 	display: block;
 	font-weight: 600;
 	margin-bottom: 6px;
 	padding: 0;
 }
 
-.svs-field__option {
+.specimen-field__option {
 	display: block;
 	margin: 6px 0 0;
 }
 
-.svs-field .description {
+.specimen-field .description {
 	margin-top: 8px;
 }
 
 /* Questions whose answers open when they are clicked. */
-.svs-disclosure {
+.specimen-disclosure {
 	border-top: 1px solid #dcdcde;
 }
 
-.svs-disclosure:last-child {
+.specimen-disclosure:last-child {
 	margin-bottom: -8px;
 }
 
 /* The last question of a group closes the group with a line. */
-.svs-disclosure:has(+ h3) {
+.specimen-disclosure:has(+ h3) {
 	border-bottom: 1px solid #dcdcde;
 }
 
-.svs-disclosure > summary {
+.specimen-disclosure > summary {
 	cursor: pointer;
 	font-weight: 600;
 	padding: 12px 0;
 }
 
-.svs-disclosure > summary:focus-visible {
+.specimen-disclosure > summary:focus-visible {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
 
-.svs-disclosure > :nth-child(2) {
+.specimen-disclosure > :nth-child(2) {
 	margin-top: 4px;
 }
 
-.svs-disclosure > :last-child:not(summary) {
+.specimen-disclosure > :last-child:not(summary) {
 	margin-bottom: 16px;
 }
 
-.svs-disclosure code {
+.specimen-disclosure code {
 	font-size: 12px;
 	overflow-wrap: anywhere;
 }
 
 @media (max-width: 600px) {
 
-	.svs-card {
+	.specimen-card {
 		padding: 16px;
 	}
 }
 
 /* A second option after a description, like "Show color and font details to visitors". */
-.svs-field .description + .svs-field__option {
+.specimen-field .description + .specimen-field__option {
 	margin-top: 16px;
 }
