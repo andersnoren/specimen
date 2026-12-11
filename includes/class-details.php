@@ -472,14 +472,23 @@ final class Details {
 	private static function the_typography() {
 		$styles = wp_get_global_styles();
 		// No list of uses: fonts can be set on any element, block or heading level, so a list would look complete
-		// without being so. The body font comes first, as the one use that's certain.
-		$fonts = self::get_fonts( array( 'body' => self::get( $styles, array( 'typography', 'fontFamily' ) ) ), (string) wp_json_encode( $styles ) );
-		usort(
-			$fonts,
-			function ( $a, $b ) {
-				return (int) in_array( 'body', $b['uses'], true ) - (int) in_array( 'body', $a['uses'], true );
-			}
+		// without being so. In the order of the tiles' "Aa": the headings' font, then the body's, then the others the
+		// styles use, then the ones they don't, each group in the theme's order.
+		$body  = (string) self::get( $styles, array( 'typography', 'fontFamily' ) );
+		$fonts = self::get_fonts(
+			array(
+				'heading' => Variations::get_heading_font( array( 'styles' => $styles ), array(), $body ),
+				'body'    => $body,
+			),
+			(string) wp_json_encode( $styles )
 		);
+		$order = array();
+		foreach ( array_values( $fonts ) as $index => $font ) {
+			$rank    = in_array( 'heading', $font['uses'], true ) ? 0 : ( in_array( 'body', $font['uses'], true ) ? 1 : ( $font['uses'] ? 2 : 3 ) );
+			$order[] = $rank * 1000 + $index;
+		}
+		$fonts = array_values( $fonts );
+		array_multisort( $order, $fonts );
 		?>
 		<p class="specimen__details-heading"><?php esc_html_e( 'Fonts', 'specimen' ); ?></p>
 		<ul class="specimen__fonts">

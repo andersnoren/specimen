@@ -205,6 +205,7 @@ final class Variations {
 			array( 'settings', 'typography', 'fontFamilies' ),
 			array( 'styles', 'typography', 'fontFamily' ),
 			array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ),
+			array( 'styles', 'elements', 'h1', 'typography', 'fontFamily' ),
 			array( 'styles', 'color', 'background' ),
 			array( 'styles', 'color', 'text' ),
 			array( 'styles', 'elements', 'link', 'color', 'text' ),
@@ -399,7 +400,7 @@ final class Variations {
 		);
 
 		$body    = _wp_array_get( $data, array( 'styles', 'typography', 'fontFamily' ), _wp_array_get( $theme, array( 'styles', 'typography', 'fontFamily' ), '' ) );
-		$heading = _wp_array_get( $data, array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ), _wp_array_get( $theme, array( 'styles', 'elements', 'heading', 'typography', 'fontFamily' ), $body ) );
+		$heading = self::get_heading_font( $data, $theme, $body );
 
 		$body    = self::resolve_font_family( $body, $families );
 		$heading = self::resolve_font_family( $heading, $families );
@@ -421,6 +422,27 @@ final class Variations {
 			'body'    => $body['css'],
 			'names'   => $names ? $names : self::get_font_names( $data ),
 		);
+	}
+
+	/**
+	 * The font family of headings, as the styles set it (a reference or a CSS value): an h1's, since WordPress prints
+	 * the heading levels' styles after the "heading" element's, else the "heading" element's, else the body font. A
+	 * variation's setting comes before the theme's, as when WordPress merges them.
+	 *
+	 * @param array  $data  Theme.json data of a variation.
+	 * @param array  $theme Theme.json data of the theme.
+	 * @param string $body  The body font family, for when headings have none of their own.
+	 * @return string
+	 */
+	public static function get_heading_font( $data, $theme, $body ) {
+		foreach ( array( 'h1', 'heading' ) as $element ) {
+			$path  = array( 'styles', 'elements', $element, 'typography', 'fontFamily' );
+			$value = _wp_array_get( $data, $path, _wp_array_get( $theme, $path, '' ) );
+			if ( is_string( $value ) && '' !== $value ) {
+				return $value;
+			}
+		}
+		return $body;
 	}
 
 	/**
