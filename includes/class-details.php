@@ -49,12 +49,12 @@ final class Details {
 			return;
 		}
 		$labels = array(
-			'color'      => __( 'Color details', 'specimen' ),
-			'typography' => __( 'Typography details', 'specimen' ),
+			'color'      => __( 'Color details', 'specimen-style-switcher' ),
+			'typography' => __( 'Typography details', 'specimen-style-switcher' ),
 		);
 		?>
 		<button type="button" class="specimen__details-button" aria-controls="specimen-details-<?php echo esc_attr( $group ); ?>" aria-expanded="false" aria-label="<?php echo esc_attr( $labels[ $group ] ); ?>" data-specimen-details="<?php echo esc_attr( $group ); ?>">
-			<span aria-hidden="true"><?php esc_html_e( 'Details', 'specimen' ); ?></span>
+			<span aria-hidden="true"><?php esc_html_e( 'Details', 'specimen-style-switcher' ); ?></span>
 			<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M10 17l5-5-5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 		</button>
 		<?php
@@ -74,7 +74,7 @@ final class Details {
 		?>
 		<div id="specimen-details-<?php echo esc_attr( $group ); ?>" class="specimen__details" role="region" aria-labelledby="specimen-details-title-<?php echo esc_attr( $group ); ?>" hidden>
 			<div class="specimen__details-head">
-				<button type="button" class="specimen__details-back" aria-label="<?php esc_attr_e( 'Back to the styles', 'specimen' ); ?>">
+				<button type="button" class="specimen__details-back" aria-label="<?php esc_attr_e( 'Back to the styles', 'specimen-style-switcher' ); ?>">
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 				<p class="specimen__details-title" id="specimen-details-title-<?php echo esc_attr( $group ); ?>">
@@ -112,7 +112,7 @@ final class Details {
 		$section = 'color' === $group ? '%2Fcolors' : '%2Ftypography';
 		$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles&section=' . $section : 'site-editor.php?path=%2Fwp_global_styles';
 		?>
-		<?php $label = 'color' === $group ? __( 'Edit colors', 'specimen' ) : __( 'Edit typography', 'specimen' ); ?>
+		<?php $label = 'color' === $group ? __( 'Edit colors', 'specimen-style-switcher' ) : __( 'Edit typography', 'specimen-style-switcher' ); ?>
 		<a class="specimen__details-edit" href="<?php echo esc_url( admin_url( $path ) ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" data-name="<?php echo esc_attr( $label ); ?>">
 			<?php Switcher::the_icon( 'pencil', 'specimen__details-edit-icon' ); ?>
 		</a>
@@ -129,7 +129,7 @@ final class Details {
 		$background = self::get( $styles, array( 'color', 'background' ) );
 		$palette    = self::get_palette();
 		?>
-		<p class="specimen__details-heading"><?php esc_html_e( 'Contrast', 'specimen' ); ?></p>
+		<p class="specimen__details-heading"><?php esc_html_e( 'Contrast', 'specimen-style-switcher' ); ?></p>
 		<?php // The summary is filled in by the script, which works out the ratios. ?>
 		<p class="specimen__details-intro"></p>
 		<ul class="specimen__pairs" data-background="<?php echo esc_attr( $background ); ?>">
@@ -140,7 +140,7 @@ final class Details {
 						<span><?php echo esc_html( $pair['label'] ); ?></span>
 						<?php
 						/* translators: 1: The text color, like "Contrast 2". 2: The background color, like "Base". */
-						$colors = sprintf( __( '%1$s on %2$s', 'specimen' ), self::get_color_label( $pair['fg'], $palette ), self::get_color_label( $pair['bg'], $palette ) );
+						$colors = sprintf( __( '%1$s on %2$s', 'specimen-style-switcher' ), self::get_color_label( $pair['fg'], $palette ), self::get_color_label( $pair['bg'], $palette ) );
 						?>
 						<span class="specimen__pair-colors"><span><?php echo esc_html( $colors ); ?></span></span>
 					</span>
@@ -156,7 +156,7 @@ final class Details {
 		}
 		$dots .= '</span>';
 		/* translators: %d: The number of colors in the palette. */
-		self::the_fold_start( 'palette', __( 'Palette', 'specimen' ), sprintf( _n( '%d color', '%d colors', count( $palette ), 'specimen' ), count( $palette ) ), $dots );
+		self::the_fold_start( 'palette', __( 'Palette', 'specimen-style-switcher' ), sprintf( _n( '%d color', '%d colors', count( $palette ), 'specimen-style-switcher' ), count( $palette ) ), $dots );
 		?>
 		<ul class="specimen__colors specimen__fold-content" id="specimen-fold-palette">
 			<?php
@@ -194,7 +194,7 @@ final class Details {
 	private static function the_copy_button( $text, $value ) {
 		?>
 		<?php /* translators: %s: A value, like "#f7f2e8" or "var(--wp--preset--color--base)". */ ?>
-		<button type="button" class="specimen__copy-value" data-value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy %s', 'specimen' ), $value ) ); ?>" title="<?php echo esc_attr( $value ); ?>">
+		<button type="button" class="specimen__copy-value" data-value="<?php echo esc_attr( $value ); ?>" aria-label="<?php echo esc_attr( sprintf( __( 'Copy %s', 'specimen-style-switcher' ), $value ) ); ?>" title="<?php echo esc_attr( $value ); ?>">
 			<span class="specimen__copy-text"><?php echo esc_html( $text ); ?></span>
 			<?php Switcher::the_icon( 'copy', 'specimen__copy-icon' ); ?>
 		</button>
@@ -220,13 +220,13 @@ final class Details {
 		};
 		$text     = $color( array( 'color', 'text' ) );
 		$nodes    = array(
-			array( __( 'Text', 'specimen' ), array() ),
-			array( __( 'Links', 'specimen' ), array( 'elements', 'link' ) ),
-			array( __( 'Link hover', 'specimen' ), array( 'elements', 'link', ':hover' ) ),
-			array( __( 'Headings', 'specimen' ), array( 'elements', 'heading' ) ),
-			array( __( 'Buttons', 'specimen' ), array( 'elements', 'button' ) ),
-			array( __( 'Button hover', 'specimen' ), array( 'elements', 'button', ':hover' ) ),
-			array( __( 'Captions', 'specimen' ), array( 'elements', 'caption' ) ),
+			array( __( 'Text', 'specimen-style-switcher' ), array() ),
+			array( __( 'Links', 'specimen-style-switcher' ), array( 'elements', 'link' ) ),
+			array( __( 'Link hover', 'specimen-style-switcher' ), array( 'elements', 'link', ':hover' ) ),
+			array( __( 'Headings', 'specimen-style-switcher' ), array( 'elements', 'heading' ) ),
+			array( __( 'Buttons', 'specimen-style-switcher' ), array( 'elements', 'button' ) ),
+			array( __( 'Button hover', 'specimen-style-switcher' ), array( 'elements', 'button', ':hover' ) ),
+			array( __( 'Captions', 'specimen-style-switcher' ), array( 'elements', 'caption' ) ),
 		);
 		$registry = \WP_Block_Type_Registry::get_instance();
 		foreach ( isset( $styles['blocks'] ) && is_array( $styles['blocks'] ) ? $styles['blocks'] : array() as $name => $block ) {
@@ -238,11 +238,11 @@ final class Details {
 			$title   = $type && $type->title ? $type->title : $name;
 			$nodes[] = array( $title, array( 'blocks', $name ) );
 			/* translators: %s: A block's name, like "Code". */
-			$nodes[] = array( sprintf( __( '%s hover', 'specimen' ), $title ), array( 'blocks', $name, ':hover' ) );
+			$nodes[] = array( sprintf( __( '%s hover', 'specimen-style-switcher' ), $title ), array( 'blocks', $name, ':hover' ) );
 		}
 		foreach ( range( 1, 6 ) as $level ) {
 			/* translators: %d: A heading level, 1 to 6. */
-			$nodes[] = array( sprintf( __( 'Heading %d', 'specimen' ), $level ), array( 'elements', 'h' . $level ) );
+			$nodes[] = array( sprintf( __( 'Heading %d', 'specimen-style-switcher' ), $level ), array( 'elements', 'h' . $level ) );
 		}
 
 		$pairs = array();
@@ -490,14 +490,14 @@ final class Details {
 		$fonts = array_values( $fonts );
 		array_multisort( $order, $fonts );
 		?>
-		<p class="specimen__details-heading"><?php esc_html_e( 'Fonts', 'specimen' ); ?></p>
+		<p class="specimen__details-heading"><?php esc_html_e( 'Fonts', 'specimen-style-switcher' ); ?></p>
 		<ul class="specimen__fonts">
 			<?php foreach ( $fonts as $font ) : ?>
 				<li class="specimen__font">
 					<?php // The same sample for every font, at its regular weight, so they compare side by side. ?>
 					<span class="specimen__font-sample" style="<?php echo esc_attr( 'font-family: ' . $font['family'] . ';' ); ?>">
 						<?php /* translators: A sample line of text, shown in each font. A pangram in your language works well. */ ?>
-						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'specimen' ); ?></span>
+						<span><?php esc_html_e( 'The quick brown fox jumps over the lazy dog.', 'specimen-style-switcher' ); ?></span>
 						<span>0123456789 &amp; ? ! @ # % ( ) “ ” ’ – —</span>
 					</span>
 					<span class="specimen__font-head">
@@ -506,9 +506,9 @@ final class Details {
 							<span class="specimen__font-files">
 								<?php
 								/* translators: %d: The number of font files. */
-								$files = sprintf( _n( '%d file', '%d files', $font['files'], 'specimen' ), $font['files'] );
+								$files = sprintf( _n( '%d file', '%d files', $font['files'], 'specimen-style-switcher' ), $font['files'] );
 								/* translators: 1: A number of files, like "2 files". 2: Their total size, like "196 KB". */
-								echo esc_html( null === $font['bytes'] ? $files : sprintf( __( '%1$s (%2$s)', 'specimen' ), $files, size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) ) );
+								echo esc_html( null === $font['bytes'] ? $files : sprintf( __( '%1$s (%2$s)', 'specimen-style-switcher' ), $files, size_format( $font['bytes'], $font['bytes'] < MB_IN_BYTES ? 0 : 1 ) ) );
 								?>
 							</span>
 						<?php endif; ?>
@@ -520,7 +520,7 @@ final class Details {
 					}
 					if ( ! $font['uses'] ) {
 						// WordPress loads a theme's fonts whether or not anything uses them.
-						$meta[] = __( 'Not used in the styles', 'specimen' );
+						$meta[] = __( 'Not used in the styles', 'specimen-style-switcher' );
 					}
 					?>
 					<?php if ( $meta ) : ?>
@@ -567,16 +567,16 @@ final class Details {
 			}
 		}
 		/* translators: %d: The number of font sizes. */
-		$summary = sprintf( _n( '%d size', '%d sizes', $count, 'specimen' ), $count );
+		$summary = sprintf( _n( '%d size', '%d sizes', $count, 'specimen-style-switcher' ), $count );
 		if ( $low && $high ) {
 			$summary .= ' · ' . ( $low === $high ? $low . 'px' : $low . '–' . $high . 'px' );
 		}
-		self::the_fold_start( 'sizes', __( 'Font sizes', 'specimen' ), $summary );
+		self::the_fold_start( 'sizes', __( 'Font sizes', 'specimen-style-switcher' ), $summary );
 		echo '<div class="specimen__fold-content" id="specimen-fold-sizes">';
 		foreach ( $runs as $index => $run ) :
 			?>
 			<?php if ( $run['heading'] && count( $runs ) > 1 ) : ?>
-				<p class="specimen__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php esc_html_e( 'Headings', 'specimen' ); ?></p>
+				<p class="specimen__sizes-label<?php echo $index ? ' has-divider' : ''; ?>"><?php esc_html_e( 'Headings', 'specimen-style-switcher' ); ?></p>
 			<?php elseif ( $index ) : ?>
 				<p class="specimen__sizes-label has-divider"></p>
 			<?php endif; ?>
@@ -638,7 +638,7 @@ final class Details {
 		}
 		if ( $upright && $italic === $upright ) {
 			/* translators: %s: Font weights, like "200–800" or "400, 700". */
-			return sprintf( __( '%s, with italics', 'specimen' ), implode( ', ', $upright ) );
+			return sprintf( __( '%s, with italics', 'specimen-style-switcher' ), implode( ', ', $upright ) );
 		}
 		return implode( ', ', $faces );
 	}

@@ -10,7 +10,7 @@
  * Author URI:        https://andersnoren.se
  * License:           GPLv2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       specimen
+ * Text Domain:       specimen-style-switcher
  *
  * @package Specimen
  */

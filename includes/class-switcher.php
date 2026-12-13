@@ -56,10 +56,10 @@ final class Switcher {
 		$items      = array();
 		$files      = self::get_developer_files();
 		$names      = array(
-			'theme'      => __( 'View theme.json', 'specimen' ),
-			'style'      => __( 'View style JSON', 'specimen' ),
-			'color'      => __( 'View color JSON', 'specimen' ),
-			'typography' => __( 'View typography JSON', 'specimen' ),
+			'theme'      => __( 'View theme.json', 'specimen-style-switcher' ),
+			'style'      => __( 'View style JSON', 'specimen-style-switcher' ),
+			'color'      => __( 'View color JSON', 'specimen-style-switcher' ),
+			'typography' => __( 'View typography JSON', 'specimen-style-switcher' ),
 		);
 		$variations = Variations::get();
 		$selection  = Selection::get();
@@ -72,17 +72,17 @@ final class Switcher {
 				'title'        => 'theme' === $kind ? wp_get_theme()->display( 'Name', false ) : $variations[ $kind ][ $selection[ $kind ] ]['title'],
 				'path'         => self::get_theme_path( $file ),
 				/* translators: %s: A code editor's name, like "Visual Studio Code". */
-				'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'specimen' ), $editor['name'] ) : '',
+				'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'specimen-style-switcher' ), $editor['name'] ) : '',
 				'editor_url'   => $editor['url'],
 				'editor_line'  => $editor['line'],
 			);
 		}
 		$items[] = array(
 			'kind'         => 'merged',
-			'label'        => __( 'View merged JSON', 'specimen' ),
+			'label'        => __( 'View merged JSON', 'specimen-style-switcher' ),
 			'url'          => self::get_json_url( 'merged' ),
-			'title'        => __( 'Merged JSON', 'specimen' ),
-			'path'         => __( 'WordPress’s defaults, the theme with the current choice, and changes from the Site Editor', 'specimen' ),
+			'title'        => __( 'Merged JSON', 'specimen-style-switcher' ),
+			'path'         => __( 'WordPress’s defaults, the theme with the current choice, and changes from the Site Editor', 'specimen-style-switcher' ),
 			'editor_label' => '',
 			'editor_url'   => '',
 			'editor_line'  => '',
@@ -92,9 +92,9 @@ final class Switcher {
 		$items[] = array(
 			'kind'         => 'checks',
 			/* translators: Checks for problems in the theme's style variation files. */
-			'label'        => __( 'Check for issues', 'specimen' ),
+			'label'        => __( 'Check for issues', 'specimen-style-switcher' ),
 			'url'          => self::get_json_url( 'checks' ),
-			'title'        => __( 'Issues', 'specimen' ),
+			'title'        => __( 'Issues', 'specimen-style-switcher' ),
 			'path'         => self::get_checks_summary( $checks ),
 			'editor_label' => '',
 			'editor_url'   => '',
@@ -115,20 +115,20 @@ final class Switcher {
 		$count  = count( $checks['findings'] );
 		$parts  = array(
 			/* translators: %s: Number of files. */
-			sprintf( _n( '%s file', '%s files', $checks['checked'], 'specimen' ), number_format_i18n( $checks['checked'] ) ),
+			sprintf( _n( '%s file', '%s files', $checks['checked'], 'specimen-style-switcher' ), number_format_i18n( $checks['checked'] ) ),
 		);
 		$checks = isset( $checks['checks'] ) ? (int) $checks['checks'] : 0;
 		if ( $checks ) {
 			/* translators: %s: Number of checks. */
-			$parts[] = sprintf( _n( '%s check performed', '%s checks performed', $checks, 'specimen' ), number_format_i18n( $checks ) );
+			$parts[] = sprintf( _n( '%s check performed', '%s checks performed', $checks, 'specimen-style-switcher' ), number_format_i18n( $checks ) );
 		}
 		// Without issues, the report says so below, larger.
 		if ( $count ) {
 			/* translators: %s: Number of issues. */
-			$parts[] = sprintf( _n( '%s issue', '%s issues', $count, 'specimen' ), number_format_i18n( $count ) );
+			$parts[] = sprintf( _n( '%s issue', '%s issues', $count, 'specimen-style-switcher' ), number_format_i18n( $count ) );
 		}
 		/* translators: Separates the parts of a summary like "18 files · 404 checks performed · 2 issues". */
-		return implode( _x( ' · ', 'summary separator', 'specimen' ), $parts );
+		return implode( _x( ' · ', 'summary separator', 'specimen-style-switcher' ), $parts );
 	}
 
 	/**
@@ -246,14 +246,14 @@ final class Switcher {
 		?>
 		<dialog class="specimen__viewer" aria-labelledby="specimen-viewer-title" aria-describedby="specimen-viewer-path">
 			<span class="specimen__viewer-header">
-				<button type="button" class="specimen__viewer-back" aria-label="<?php esc_attr_e( 'Back to the checks', 'specimen' ); ?>" hidden>
+				<button type="button" class="specimen__viewer-back" aria-label="<?php esc_attr_e( 'Back to the checks', 'specimen-style-switcher' ); ?>" hidden>
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 				<span class="specimen__viewer-heading">
 					<span id="specimen-viewer-title" class="specimen__viewer-title"></span>
 					<span id="specimen-viewer-path" class="specimen__viewer-path"></span>
 				</span>
-				<button type="button" class="specimen__viewer-x" data-specimen-viewer-close aria-label="<?php esc_attr_e( 'Close', 'specimen' ); ?>">
+				<button type="button" class="specimen__viewer-x" data-specimen-viewer-close aria-label="<?php esc_attr_e( 'Close', 'specimen-style-switcher' ); ?>">
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 			</span>
@@ -262,11 +262,11 @@ final class Switcher {
 				<a class="specimen__viewer-button specimen__viewer-editor" href="#" hidden></a>
 				<button type="button" class="specimen__viewer-switch" role="switch" aria-checked="false" hidden>
 					<span class="specimen__viewer-switch-track"><span class="specimen__viewer-switch-thumb"></span></span>
-					<span><?php esc_html_e( 'Hide WordPress defaults', 'specimen' ); ?></span>
+					<span><?php esc_html_e( 'Hide WordPress defaults', 'specimen-style-switcher' ); ?></span>
 				</button>
 				<button type="button" class="specimen__viewer-button specimen__viewer-copy is-primary">
 					<?php self::the_icon( 'copy', 'specimen__viewer-icon' ); ?>
-					<span class="specimen__viewer-copy-label"><?php esc_html_e( 'Copy', 'specimen' ); ?></span>
+					<span class="specimen__viewer-copy-label"><?php esc_html_e( 'Copy', 'specimen-style-switcher' ); ?></span>
 				</button>
 				<span class="specimen__viewer-status" role="status"></span>
 			</span>
@@ -284,7 +284,7 @@ final class Switcher {
 			return;
 		}
 		if ( ! wp_verify_nonce( sanitize_key( wp_unslash( $_GET['specimen-json-nonce'] ) ), 'specimen-json' ) ) {
-			wp_die( esc_html__( 'The link has expired. Reload the page and try again.', 'specimen' ), '', 403 );
+			wp_die( esc_html__( 'The link has expired. Reload the page and try again.', 'specimen-style-switcher' ), '', 403 );
 		}
 		$kind  = sanitize_key( wp_unslash( $_GET['specimen-json'] ) );
 		$files = self::get_developer_files();
@@ -303,13 +303,13 @@ final class Switcher {
 			$key   = isset( $_GET['specimen-json-file'] ) ? sanitize_text_field( wp_unslash( $_GET['specimen-json-file'] ) ) : '';
 			$paths = array_combine( array_map( array( Checks::class, 'get_key' ), Checks::get_paths() ), Checks::get_paths() );
 			if ( ! isset( $paths[ $key ] ) ) {
-				wp_die( esc_html__( 'There’s no such file for the current choice.', 'specimen' ), '', 404 );
+				wp_die( esc_html__( 'There’s no such file for the current choice.', 'specimen-style-switcher' ), '', 404 );
 			}
 			$json = file_get_contents( $paths[ $key ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 		} elseif ( isset( $files[ $kind ] ) && is_readable( $files[ $kind ] ) ) {
 			$json = file_get_contents( $files[ $kind ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
 		} else {
-			wp_die( esc_html__( 'There’s no such file for the current choice.', 'specimen' ), '', 404 );
+			wp_die( esc_html__( 'There’s no such file for the current choice.', 'specimen-style-switcher' ), '', 404 );
 		}
 		nocache_headers();
 		header( 'Content-Type: application/json; charset=' . get_option( 'blog_charset' ) );
@@ -335,7 +335,7 @@ final class Switcher {
 				array(
 					'url'          => add_query_arg( 'specimen-json-file', rawurlencode( $finding['file'] ), self::get_json_url( 'file' ) ),
 					/* translators: %s: A code editor's name, like "Visual Studio Code". */
-					'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'specimen' ), $editor['name'] ) : '',
+					'editor_label' => $editor['url'] ? sprintf( __( 'Open in %s', 'specimen-style-switcher' ), $editor['name'] ) : '',
 					'editor_url'   => $editor['url'],
 					'editor_line'  => $editor['line'],
 				)
@@ -343,13 +343,13 @@ final class Switcher {
 		}
 		return array(
 			'summary'  => self::get_checks_summary( $checks ),
-			'empty'    => __( 'No issues found.', 'specimen' ),
-			'error'    => __( 'Error', 'specimen' ),
-			'warning'  => __( 'Warning', 'specimen' ),
+			'empty'    => __( 'No issues found.', 'specimen-style-switcher' ),
+			'error'    => __( 'Error', 'specimen-style-switcher' ),
+			'warning'  => __( 'Warning', 'specimen-style-switcher' ),
 			/* translators: %d: A line number, shortened like in code editors' "Ln 12". */
-			'line'     => __( 'Ln %d', 'specimen' ),
+			'line'     => __( 'Ln %d', 'specimen-style-switcher' ),
 			/* translators: %d: A line number. */
-			'lineName' => __( 'Line %d', 'specimen' ),
+			'lineName' => __( 'Line %d', 'specimen-style-switcher' ),
 			'findings' => $findings,
 		);
 	}
@@ -448,28 +448,28 @@ final class Switcher {
 					'selection'  => Selection::get(),
 					'variations' => array_map( 'array_keys', Variations::get() ),
 					'i18n'       => array(
-						'loading'     => __( 'Loading the styles…', 'specimen' ),
-						'jsonLoading' => __( 'Loading…', 'specimen' ),
-						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'specimen' ),
-						'copy'        => __( 'Copy', 'specimen' ),
-						'copied'      => __( 'Copied', 'specimen' ),
+						'loading'     => __( 'Loading the styles…', 'specimen-style-switcher' ),
+						'jsonLoading' => __( 'Loading…', 'specimen-style-switcher' ),
+						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'specimen-style-switcher' ),
+						'copy'        => __( 'Copy', 'specimen-style-switcher' ),
+						'copied'      => __( 'Copied', 'specimen-style-switcher' ),
 						'levels'      => array(
 							'aaa'   => 'AAA',
 							'aa'    => 'AA',
 							/* translators: The contrast level for large text only (WCAG AA, 3:1). */
-							'large' => __( 'AA large', 'specimen' ),
+							'large' => __( 'AA large', 'specimen-style-switcher' ),
 							/* translators: Too little contrast for WCAG AA. */
-							'fail'  => __( 'Low', 'specimen' ),
+							'fail'  => __( 'Low', 'specimen-style-switcher' ),
 						),
 						/* translators: Under a color pair with less contrast than WCAG AA asks of text. */
-						'needs'       => __( 'Needs 4.5:1', 'specimen' ),
+						'needs'       => __( 'Needs 4.5:1', 'specimen-style-switcher' ),
 						/* translators: %d: The number of color pairs, like 6. AA asks 4.5:1 of text. */
-						'allPass'     => __( 'All %d pass AA (4.5:1).', 'specimen' ),
+						'allPass'     => __( 'All %d pass AA (4.5:1).', 'specimen-style-switcher' ),
 						/* translators: 1: Pairs that pass, like 4. 2: All pairs, like 6. AA asks 4.5:1 of text. */
-						'somePass'    => __( '%1$d of %2$d pass AA (4.5:1).', 'specimen' ),
-						'largeOnly'   => __( 'Passes for large text only (3:1)', 'specimen' ),
-						'linkCopied'  => __( 'Link copied', 'specimen' ),
-						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'specimen' ),
+						'somePass'    => __( '%1$d of %2$d pass AA (4.5:1).', 'specimen-style-switcher' ),
+						'largeOnly'   => __( 'Passes for large text only (3:1)', 'specimen-style-switcher' ),
+						'linkCopied'  => __( 'Link copied', 'specimen-style-switcher' ),
+						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'specimen-style-switcher' ),
 					),
 				)
 			) . ';',
@@ -605,13 +605,13 @@ final class Switcher {
 			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
 			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
 			$links[] = array(
-				'label' => __( 'Edit styles', 'specimen' ),
+				'label' => __( 'Edit styles', 'specimen-style-switcher' ),
 				'url'   => admin_url( $path ),
 			);
 		}
 		if ( current_user_can( Settings::capability() ) ) {
 			$links[] = array(
-				'label' => __( 'Plugin settings', 'specimen' ),
+				'label' => __( 'Plugin settings', 'specimen-style-switcher' ),
 				'url'   => admin_url( 'themes.php?page=' . Settings::PAGE ),
 			);
 		}
@@ -637,10 +637,10 @@ final class Switcher {
 		$disabled = $has_selection ? '' : ' aria-disabled="true"';
 		?>
 		<div class="specimen__more">
-			<button type="button" class="specimen__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="specimen-menu" aria-label="<?php esc_attr_e( 'Options', 'specimen' ); ?>">
+			<button type="button" class="specimen__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="specimen-menu" aria-label="<?php esc_attr_e( 'Options', 'specimen-style-switcher' ); ?>">
 				<span class="specimen__icon" aria-hidden="true"><?php self::the_icon( 'more-vertical' ); ?></span>
 			</button>
-			<div id="specimen-menu" class="specimen__menu" role="menu" aria-label="<?php esc_attr_e( 'Options', 'specimen' ); ?>" hidden>
+			<div id="specimen-menu" class="specimen__menu" role="menu" aria-label="<?php esc_attr_e( 'Options', 'specimen-style-switcher' ); ?>" hidden>
 				<?php foreach ( $links as $link ) : ?>
 					<a class="specimen__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $link['url'] ); ?>"><?php echo esc_html( $link['label'] ); ?></a>
 				<?php endforeach; ?>
@@ -649,7 +649,7 @@ final class Switcher {
 						<span class="specimen__menu-separator" role="separator"></span>
 					<?php endif; ?>
 					<div class="specimen__menu-group" role="group" aria-labelledby="specimen-menu-developer">
-						<span id="specimen-menu-developer" class="specimen__menu-label"><?php esc_html_e( 'Developer', 'specimen' ); ?></span>
+						<span id="specimen-menu-developer" class="specimen__menu-label"><?php esc_html_e( 'Developer', 'specimen-style-switcher' ); ?></span>
 						<?php foreach ( $developer_items as $item ) : ?>
 							<a class="specimen__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-specimen-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>" data-editor-line="<?php echo esc_attr( $item['editor_line'] ); ?>"<?php echo empty( $item['count'] ) ? '' : ' aria-label="' . esc_attr( $item['label'] . ' (' . $item['path'] . ')' ) . '"'; ?>><?php echo esc_html( $item['label'] ); ?><?php echo empty( $item['count'] ) ? '' : '<span class="specimen__menu-count" aria-hidden="true">' . esc_html( number_format_i18n( $item['count'] ) ) . '</span>'; ?></a>
 						<?php endforeach; ?>
@@ -660,8 +660,8 @@ final class Switcher {
 				<?php endif; ?>
 				<span class="specimen__menu-status" role="status"></span>
 				<?php // A link to this page with the current choice, for sharing. ?>
-				<button type="button" class="specimen__menu-item specimen__copy-link" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Copy link', 'specimen' ); ?></span></button>
-				<button type="button" class="specimen__menu-item specimen__reset" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Reset styles', 'specimen' ); ?></span></button>
+				<button type="button" class="specimen__menu-item specimen__copy-link" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Copy link', 'specimen-style-switcher' ); ?></span></button>
+				<button type="button" class="specimen__menu-item specimen__reset" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Reset styles', 'specimen-style-switcher' ); ?></span></button>
 			</div>
 		</div>
 		<?php
@@ -707,7 +707,7 @@ final class Switcher {
 		 *
 		 * @param string $label The label.
 		 */
-		return (string) apply_filters( 'specimen_button_label', __( 'Styles', 'specimen' ) );
+		return (string) apply_filters( 'specimen_button_label', __( 'Styles', 'specimen-style-switcher' ) );
 	}
 
 	/**
@@ -731,9 +731,9 @@ final class Switcher {
 		$selection  = Selection::get();
 		$currents   = array();
 		$labels     = array(
-			'style'      => __( 'Styles', 'specimen' ),
-			'color'      => __( 'Colors', 'specimen' ),
-			'typography' => __( 'Typography', 'specimen' ),
+			'style'      => __( 'Styles', 'specimen-style-switcher' ),
+			'color'      => __( 'Colors', 'specimen-style-switcher' ),
+			'typography' => __( 'Typography', 'specimen-style-switcher' ),
 		);
 		?>
 		<div id="specimen" class="specimen<?php echo array_filter( $selection ) ? ' has-selection' : ''; ?><?php echo self::shows_floating_button() ? '' : ' is-floating-off'; ?>" hidden>
@@ -772,7 +772,7 @@ final class Switcher {
 						self::the_extra( 'before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
 						$options            = array(
 							'' => array(
-								'title' => __( 'Default', 'specimen' ),
+								'title' => __( 'Default', 'specimen-style-switcher' ),
 								'data'  => Variations::get_theme_defaults(),
 							),
 						) + $variations[ $group ];
@@ -841,7 +841,7 @@ final class Switcher {
 				</span>
 				<span class="specimen__label">
 					<span class="specimen__label-open"><?php echo esc_html( self::get_button_label() ); ?></span>
-					<span class="specimen__label-close"><?php esc_html_e( 'Close', 'specimen' ); ?></span>
+					<span class="specimen__label-close"><?php esc_html_e( 'Close', 'specimen-style-switcher' ); ?></span>
 				</span>
 			</button>
 			<span class="specimen__tooltip" aria-hidden="true" hidden></span>
@@ -874,7 +874,7 @@ final class Switcher {
 			$fonts = implode( ' / ', Variations::get_font_preview( $variation['data'] )['names'] );
 			if ( $fonts ) {
 				/* translators: 1: Typography preset name. 2: Font names, like "Lato / Literata". */
-				$label = sprintf( __( '%1$s (%2$s)', 'specimen' ), $name, $fonts );
+				$label = sprintf( __( '%1$s (%2$s)', 'specimen-style-switcher' ), $name, $fonts );
 			}
 		}
 		// A dot on presets whose color pairs fall short of AA, for users who can edit the theme.
@@ -883,9 +883,9 @@ final class Switcher {
 			$low = Details::get_low_contrast_pairs( $variation['data'] );
 			if ( $low ) {
 				/* translators: %s: A list of color pairs, like "Links and Button hover". */
-				$issues = sprintf( __( 'Low contrast: %s', 'specimen' ), wp_sprintf( '%l', $low ) );
+				$issues = sprintf( __( 'Low contrast: %s', 'specimen-style-switcher' ), wp_sprintf( '%l', $low ) );
 				/* translators: 1: Preset name, or the name with its fonts. 2: The low-contrast note, like "Low contrast: Links". */
-				$label = sprintf( __( '%1$s. %2$s', 'specimen' ), $label, $issues );
+				$label = sprintf( __( '%1$s. %2$s', 'specimen-style-switcher' ), $label, $issues );
 			}
 		}
 		?>
