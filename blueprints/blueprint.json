@@ -40,7 +40,7 @@
 			},
 			"options": {
 				"activate": true,
-				"targetFolderName": "specimen"
+				"targetFolderName": "specimen-style-switcher"
 			}
 		},
 		{
