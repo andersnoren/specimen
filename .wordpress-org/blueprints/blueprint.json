@@ -20,8 +20,10 @@
 		{
 			"step": "installTheme",
 			"themeData": {
-				"resource": "wordpress.org/themes",
-				"slug": "hemingway-blocks"
+				"resource": "git:directory",
+				"url": "https://github.com/andersnoren/hemingway-blocks",
+				"ref": "main",
+				"refType": "branch"
 			},
 			"options": {
 				"activate": true,
@@ -32,11 +34,11 @@
 			"step": "installPlugin",
 			"pluginData": {
 				"resource": "wordpress.org/plugins",
-				"slug": "specimen"
+				"slug": "specimen-style-switcher"
 			},
 			"options": {
 				"activate": true,
-				"targetFolderName": "specimen"
+				"targetFolderName": "specimen-style-switcher"
 			}
 		},
 		{
