@@ -1,5 +1,6 @@
 # Specimen
 
+[![WordPress.org plugin version](https://img.shields.io/wordpress/plugin/v/specimen-style-switcher?label=WordPress.org&logo=wordpress&logoColor=white)](https://wordpress.org/plugins/specimen-style-switcher/)
 [![License: GPL v2 or later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
 [![WordPress 6.6+](https://img.shields.io/badge/WordPress-6.6%2B-3858e9?logo=wordpress&logoColor=white)](https://wordpress.org/download/)
 [![PHP 7.4+](https://img.shields.io/badge/PHP-7.4%2B-777bb4?logo=php&logoColor=white)](https://www.php.net/)
@@ -74,13 +75,13 @@ WordPress 6.6 or later, PHP 7.4 or later, and a block theme with style variation
 
 ## Installation
 
-Specimen has been submitted to the WordPress.org plugin directory. Until it’s there, download this repository as a ZIP (Code › Download ZIP) and upload it under Plugins › Add Plugin, or clone it into `wp-content/plugins/`:
+Install Specimen from the [WordPress.org plugin directory ↗](https://wordpress.org/plugins/specimen-style-switcher/): in your site’s admin, go to Plugins › Add Plugin and search for “Specimen”, then activate it. Open your site and choose “Styles” in the admin bar.
+
+To run the development version, clone this repository into `wp-content/plugins/`, in a folder named after the plugin’s slug. There’s no build step.
 
 ```sh
-git clone https://github.com/andersnoren/specimen.git
+git clone https://github.com/andersnoren/specimen.git specimen-style-switcher
 ```
-
-There’s no build step. Activate it, then open your site and choose “Styles” in the admin bar.
 
 ## For developers
 
