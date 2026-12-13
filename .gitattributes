@@ -3,3 +3,4 @@
 .gitignore export-ignore
 .wordpress-org export-ignore
 blueprints export-ignore
+bin export-ignore
