@@ -33,10 +33,8 @@
 		{
 			"step": "installPlugin",
 			"pluginData": {
-				"resource": "git:directory",
-				"url": "https://github.com/andersnoren/specimen",
-				"ref": "main",
-				"refType": "branch"
+				"resource": "wordpress.org/plugins",
+				"slug": "specimen-style-switcher"
 			},
 			"options": {
 				"activate": true,
