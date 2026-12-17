@@ -3,7 +3,7 @@
  * Plugin Name:       Specimen – Style Variation Switcher for Block Themes
  * Plugin URI:        https://github.com/andersnoren/specimen
  * Description:       Try a block theme’s style variations on the front end, in any combination. Built for theme developers and theme demo sites.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Author:            Anders Norén
@@ -19,7 +19,7 @@ namespace Anders_Noren\Specimen;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '1.0.0';
+const VERSION = '1.0.1';
 const FILE    = __FILE__;
 
 require_once __DIR__ . '/includes/class-variations.php';

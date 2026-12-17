@@ -4,7 +4,7 @@ Tags: style variations, block themes, theme development, global styles, site edi
 Requires at least: 6.6
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -164,6 +164,9 @@ Yes, in the plugin’s readme on GitHub (https://github.com/andersnoren/specimen
 Logged-in users who can switch get one cookie, holding only the style variations they picked for each theme. Visitors’ choices are kept in their browser’s local storage and in the page address. The plugin sends nothing anywhere and stores nothing about visitors on your site.
 
 == Changelog ==
+
+= 1.0.1 =
+* Clearer strings and translator comments, for translations on translate.wordpress.org.
 
 = 1.0.0 =
 * First release.
