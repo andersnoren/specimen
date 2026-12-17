@@ -127,7 +127,9 @@ final class Settings {
 	 */
 	public static function add_page() {
 		add_theme_page(
+			/* translators: The plugin's name, as the title of its settings page and its menu item under Appearance. A name: keep it as it is unless your language writes it differently. */
 			__( 'Specimen', 'specimen-style-switcher' ),
+			/* translators: The plugin's name, as the title of its settings page and its menu item under Appearance. A name: keep it as it is unless your language writes it differently. */
 			__( 'Specimen', 'specimen-style-switcher' ),
 			'edit_theme_options',
 			self::PAGE,
@@ -319,12 +321,13 @@ final class Settings {
 			$parts[] = sprintf( _n( '%s typography preset', '%s typography presets', $counts['typography'], 'specimen-style-switcher' ), number_format_i18n( $counts['typography'] ) );
 		}
 
-		/* translators: 1: Theme name. 2: A list like "5 color presets and 5 typography presets". */
-		$message = sprintf( __( '%1$s has %2$s.', 'specimen-style-switcher' ), $theme, wp_sprintf( '%l', $parts ) );
+		/* translators: A notice at the top of the settings page. 1: Theme name. 2: A list like "5 color presets and 5 typography presets". */
+		$message = sprintf( __( 'Style variations in %1$s: %2$s.', 'specimen-style-switcher' ), $theme, wp_sprintf( '%l', $parts ) );
 		printf(
 			'<div class="notice notice-info inline"><p>%1$s <a href="%2$s">%3$s</a></p></div>',
 			esc_html( $message ),
 			esc_url( home_url( '/' ) ),
+			/* translators: A link after the notice at the top of the settings page, like "Hemingway Blocks has 5 color presets.": opens the site, where the switcher is. */
 			esc_html__( 'View site', 'specimen-style-switcher' )
 		);
 	}
@@ -374,7 +377,7 @@ final class Settings {
 					<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[visitor_details]" value="1" <?php checked( self::get( 'visitor_details' ) ); ?> />
 					<?php esc_html_e( 'Show color and font details to visitors', 'specimen-style-switcher' ); ?>
 				</label>
-				<p class="description"><?php esc_html_e( 'The contrast of the current colors and the fonts and sizes in use, under “Details” in the switcher. Users who can switch and save always see them.', 'specimen-style-switcher' ); ?></p>
+				<p class="description"><?php /* translators: "Details" is the label of a button in the switcher. Translate it the same way. */ esc_html_e( 'The contrast of the current colors and the fonts and sizes in use, under “Details” in the switcher. Users who can switch and save always see them.', 'specimen-style-switcher' ); ?></p>
 			</div>
 		</fieldset>
 		<?php
@@ -385,12 +388,14 @@ final class Settings {
 	 */
 	private static function the_placement_field() {
 		$labels = array(
+			/* translators: An option of the Placement setting: the switcher opens from an item in the admin bar. */
 			'admin-bar' => __( 'Admin bar', 'specimen-style-switcher' ),
+			/* translators: An option of the Placement setting: the switcher opens from a button in the bottom corner of the page. */
 			'floating'  => __( 'Floating button', 'specimen-style-switcher' ),
 		);
 		?>
 		<fieldset class="specimen-field">
-			<legend class="specimen-field__label"><?php esc_html_e( 'Placement', 'specimen-style-switcher' ); ?></legend>
+			<legend class="specimen-field__label"><?php /* translators: A setting: where the button that opens the switcher shows. Its options are "Admin bar" and "Floating button". */ esc_html_e( 'Placement', 'specimen-style-switcher' ); ?></legend>
 			<?php foreach ( $labels as $value => $label ) : ?>
 				<label class="specimen-field__option">
 					<input type="radio" name="<?php echo esc_attr( self::OPTION ); ?>[placement]" value="<?php echo esc_attr( $value ); ?>" <?php checked( self::get( 'placement' ), $value ); ?> />
@@ -411,9 +416,11 @@ final class Settings {
 	public static function get_faq() {
 		return array(
 			array(
+				/* translators: The heading of a section of questions and answers on the settings page. */
 				'title'     => __( 'Using the switcher', 'specimen-style-switcher' ),
 				'questions' => array(
 					__( 'Where is the switcher?', 'specimen-style-switcher' ) => array(
+						/* translators: "Styles" is the label of the button that opens the switcher. Translate it the same way. */
 						__( 'On your site, as “Styles” in the admin bar, for the users chosen in the settings above. Visitors, and anyone with the admin bar turned off, get a “Styles” button in the bottom corner instead. With the placement set to the floating button, everyone gets the button.', 'specimen-style-switcher' ),
 						__( 'It shows on block themes that have style variations, and never in the admin.', 'specimen-style-switcher' ),
 					),
@@ -423,22 +430,30 @@ final class Settings {
 					),
 					__( 'Does switching change my site for everyone?', 'specimen-style-switcher' ) => array(
 						__( 'No. A choice only applies to the person who made it, in their own browser. Your site’s styles stay as they are.', 'specimen-style-switcher' ),
+						/* translators: Styles is the Styles screen of the Site Editor: use WordPress's own translation. "Edit styles" is the name of a link in the switcher's menu. Translate it the same way. */
 						__( 'To keep a combination for everyone, pick it in the Site Editor, under Styles. “Edit styles” in the switcher’s menu (⋮) takes you there.', 'specimen-style-switcher' ),
 					),
 					__( 'What’s in the switcher’s menu?', 'specimen-style-switcher' ) => array(
+						/* translators: "Edit styles", "Plugin settings", "Copy link" and "Reset styles" are the names of the items in the switcher's menu (⋮). Translate them the same way. */
 						__( 'The ⋮ menu at the top of the switcher has “Edit styles”, which opens the Site Editor’s styles (for users who can edit the theme), “Plugin settings”, which opens the plugin’s settings (for users who can change them), “Copy link”, which copies the page’s address with your choice in it, for sharing, and “Reset styles”, which goes back to your site’s own styles. Visitors get “Copy link” and “Reset styles”.', 'specimen-style-switcher' ),
 					),
 					__( 'What do the details show?', 'specimen-style-switcher' ) => array(
+						/* translators: "Details" is the label of a button in the switcher. Colors and Typography are the names of the switcher's groups, as in the Site Editor. Translate all three the same way. */
 						__( '“Details” next to Colors and Typography shows what the current choice uses, with the group’s choices at the top, so you can compare them without going back.', 'specimen-style-switcher' ),
+						/* translators: The text between backticks is a CSS variable, shown as code. Keep it as it is. */
 						__( 'For colors: how many of the color pairs the theme sets pass AA under the accessibility guidelines (WCAG), and each pair’s contrast. The pairs are text, links, headings, buttons and captions, their hover colors, and blocks with a background of their own. Then the palette: click a color’s value to copy it, or its slug to copy its CSS variable, like `var(--wp--preset--color--base)`.', 'specimen-style-switcher' ),
 						__( 'For typography: each font with a sample, the weights and styles it loads, how many files that takes and their size, and whether the styles use it at all, since WordPress loads it either way. Then the font sizes, with the range of fluid ones.', 'specimen-style-switcher' ),
+						/* translators: "Show color and font details to visitors" is the name of a setting on this page. Translate it the same way. */
 						__( 'The palette and the font sizes are folded at first; open them to see the colors and sizes. Users who can edit the theme also get a pencil that opens the section in the Site Editor, and a red dot on color presets with pairs below AA. Visitors see the details only when “Show color and font details to visitors” is on.', 'specimen-style-switcher' ),
 					),
 					__( 'What are the developer tools?', 'specimen-style-switcher' ) => array(
+						/* translators: Developer is the heading of a section in the switcher's menu (⋮). The text between backticks is a file name, shown as code. Keep it as it is. */
 						__( 'On local and development sites, users who can edit the theme get a Developer section in the switcher’s ⋮ menu. It shows the theme’s `theme.json`, the file of each picked preset, and the merged JSON WordPress uses for the current choice, in a viewer with line numbers. The files open in your code editor, Visual Studio Code by default.', 'specimen-style-switcher' ),
+						/* translators: "Check for issues" is the name of an item in the switcher's menu. Styles, Colors and Typography are the names of the switcher's groups, as in the Site Editor's Styles screen. Translate them the same way. */
 						__( '“Check for issues” looks for problems WordPress doesn’t report: files that aren’t valid JSON, presets that styles use but nothing defines, missing font files, presets with the same title, and presets WordPress lists under Styles instead of Colors or Typography. Each issue opens its file at its line.', 'specimen-style-switcher' ),
 					),
 					__( 'Can I use the switcher with a keyboard?', 'specimen-style-switcher' ) => array(
+						/* translators: Tab, Enter, Space and Escape are keys on the keyboard. Use the names they have on keyboards in your language. */
 						__( 'Yes. Tab moves between the groups, the arrow keys move between the choices in a group, and Enter or Space picks one. Escape closes the menu or the switcher. The name of each choice shows as you move.', 'specimen-style-switcher' ),
 					),
 					__( 'Why does the page reload when I pick something?', 'specimen-style-switcher' ) => array(
@@ -447,10 +462,13 @@ final class Settings {
 				),
 			),
 			array(
+				/* translators: The heading of a section of questions and answers on the settings page. */
 				'title'     => __( 'Visitors and demo sites', 'specimen-style-switcher' ),
 				'questions' => array(
 					__( 'How do visitors’ choices work with page caches?', 'specimen-style-switcher' ) => array(
+						/* translators: The text between backticks is part of a web address, shown as code. Keep it as it is. */
 						__( 'A visitor’s choice is added to the page address, like `?specimen=…`, and kept in their browser, so the links they follow on your site carry it along.', 'specimen-style-switcher' ),
+						/* translators: The text between backticks is the name of a query parameter, shown as code. Keep it as it is. */
 						__( 'Page caches treat an address with a choice as a page of its own, or skip the cache for it. A cache or CDN that ignores query strings would show every visitor the default styles. If that happens, set it to take the `specimen` parameter into account.', 'specimen-style-switcher' ),
 					),
 					__( 'Will pages with a style choice show up in search results?', 'specimen-style-switcher' ) => array(
@@ -462,6 +480,7 @@ final class Settings {
 				),
 			),
 			array(
+				/* translators: The heading of a section of questions and answers on the settings page. */
 				'title'     => __( 'Themes', 'specimen-style-switcher' ),
 				'questions' => array(
 					__( 'Why don’t I see the switcher?', 'specimen-style-switcher' ) => array(
@@ -476,6 +495,7 @@ final class Settings {
 				),
 			),
 			array(
+				/* translators: The heading of a section of questions and answers on the settings page. */
 				'title'     => __( 'Privacy', 'specimen-style-switcher' ),
 				'questions' => array(
 					__( 'Does the plugin use cookies or track visitors?', 'specimen-style-switcher' ) => array(
@@ -489,6 +509,7 @@ final class Settings {
 				),
 			),
 			array(
+				/* translators: The heading of a section of questions and answers on the settings page. */
 				'title'     => __( 'About the plugin', 'specimen-style-switcher' ),
 				'questions' => array(
 					__( 'Will it slow my site down?', 'specimen-style-switcher' ) => array(
@@ -498,6 +519,7 @@ final class Settings {
 						__( 'Its settings and saved block styles are removed. Cookies and browser storage are left in people’s browsers, where they do nothing without the plugin.', 'specimen-style-switcher' ),
 					),
 					__( 'Is there documentation for developers?', 'specimen-style-switcher' ) => array(
+						/* translators: A Markdown link: translate only the text in square brackets, and keep the address in parentheses as it is. */
 						__( 'Yes, in the plugin’s [readme on GitHub](https://github.com/andersnoren/specimen#readme): its filters and actions, template functions for your own buttons and links, buttons that pick a style, body classes, JavaScript events, and the developer tools for theme authors.', 'specimen-style-switcher' ),
 					),
 				),

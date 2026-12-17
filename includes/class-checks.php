@@ -215,14 +215,10 @@ final class Checks {
 						'error',
 						$path,
 						self::find_line( $path, '"' . self::TYPES[ $reference['type'] ][1] . '"' ),
-						sprintf(
-							/* translators: 1: A preset type, like "color". 2: A preset slug. 3: A file name, like "theme.json". 4: A line number. 5: A preset type in plural, like "colors". */
-							__( 'Doesn’t define the %1$s “%2$s”, which %3$s uses on line %4$d. This preset’s %5$s replace the theme’s, so it’s missing while the preset is picked.', 'specimen-style-switcher' ),
-							self::type_name( $reference['type'] ),
-							$reference['slug'],
+						self::replaced_message(
+							$reference,
 							$theme_file ? basename( $theme_file ) : 'theme.json',
-							$theme_file ? self::find_line( $theme_file, $reference['text'] ) : 0,
-							self::type_name( $reference['type'], true )
+							$theme_file ? self::find_line( $theme_file, $reference['text'] ) : 0
 						)
 					);
 				}
@@ -294,8 +290,11 @@ final class Checks {
 	private static function check_groups() {
 		$findings = array();
 		$names    = array(
+			/* translators: The label of the button that opens the switcher, the switcher's title, and the name of its first group. Also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation of "Styles" in the Site Editor. */
 			'style'      => __( 'Styles', 'specimen-style-switcher' ),
+			/* translators: The name of one of the switcher's three groups, also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation in the Site Editor's Styles screen. */
 			'color'      => __( 'Colors', 'specimen-style-switcher' ),
+			/* translators: The name of one of the switcher's three groups, also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation in the Site Editor's Styles screen. */
 			'typography' => __( 'Typography', 'specimen-style-switcher' ),
 		);
 		foreach ( Variations::get() as $group => $variations ) {
@@ -322,18 +321,22 @@ final class Checks {
 						$path,
 						1,
 						$other ? sprintf(
-							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". 4: A list of properties, like "typography and spacing". */
-							__( 'Listed under %1$s instead of %2$s, because besides %3$s it also sets %4$s.', 'specimen-style-switcher' ),
+							'color' === $meant
+								/* translators: A warning in the developer tools about a preset in a colors folder. 1: A group name, like "Styles". 2: The group name "Colors". 3: A list of theme.json properties, like "typography and spacing". They're the names in the file, in English. */
+								? __( 'Listed under %1$s instead of %2$s, because besides colors it also sets %3$s.', 'specimen-style-switcher' )
+								/* translators: A warning in the developer tools about a preset in a typography folder. 1: A group name, like "Styles". 2: The group name "Typography". 3: A list of theme.json properties, like "typography and spacing". They're the names in the file, in English. */
+								: __( 'Listed under %1$s instead of %2$s, because besides typography it also sets %3$s.', 'specimen-style-switcher' ),
 							$names[ $group ],
 							$names[ $meant ],
-							'color' === $meant ? __( 'colors', 'specimen-style-switcher' ) : __( 'typography', 'specimen-style-switcher' ),
 							wp_sprintf( '%l', $other )
 						) : sprintf(
-							/* translators: 1: A group name, like "Styles". 2: A group name, like "Colors". 3: Like "colors". */
-							__( 'Listed under %1$s instead of %2$s, because it sets more than %3$s.', 'specimen-style-switcher' ),
+							'color' === $meant
+								/* translators: A warning in the developer tools about a preset in a colors folder. 1: A group name, like "Styles". 2: The group name "Colors". */
+								? __( 'Listed under %1$s instead of %2$s, because it sets more than colors.', 'specimen-style-switcher' )
+								/* translators: A warning in the developer tools about a preset in a typography folder. 1: A group name, like "Styles". 2: The group name "Typography". */
+								: __( 'Listed under %1$s instead of %2$s, because it sets more than typography.', 'specimen-style-switcher' ),
 							$names[ $group ],
-							$names[ $meant ],
-							'color' === $meant ? __( 'colors', 'specimen-style-switcher' ) : __( 'typography', 'specimen-style-switcher' )
+							$names[ $meant ]
 						)
 					);
 				}
@@ -571,46 +574,59 @@ final class Checks {
 	}
 
 	/**
-	 * A preset type's name, for messages.
-	 *
-	 * @param string $type   A preset type, like "font-size".
-	 * @param bool   $plural Whether to return the plural, like "font sizes".
-	 * @return string
-	 */
-	private static function type_name( $type, $plural = false ) {
-		$plurals = array(
-			'color'       => __( 'colors', 'specimen-style-switcher' ),
-			'gradient'    => __( 'gradients', 'specimen-style-switcher' ),
-			'duotone'     => __( 'duotone filters', 'specimen-style-switcher' ),
-			'font-family' => __( 'font families', 'specimen-style-switcher' ),
-			'font-size'   => __( 'font sizes', 'specimen-style-switcher' ),
-			'spacing'     => __( 'spacing sizes', 'specimen-style-switcher' ),
-			'shadow'      => __( 'shadows', 'specimen-style-switcher' ),
-		);
-		if ( $plural ) {
-			return $plurals[ $type ];
-		}
-		$names = array(
-			'color'       => __( 'color', 'specimen-style-switcher' ),
-			'gradient'    => __( 'gradient', 'specimen-style-switcher' ),
-			'duotone'     => __( 'duotone filter', 'specimen-style-switcher' ),
-			'font-family' => __( 'font family', 'specimen-style-switcher' ),
-			'font-size'   => __( 'font size', 'specimen-style-switcher' ),
-			'spacing'     => __( 'spacing size', 'specimen-style-switcher' ),
-			'shadow'      => __( 'shadow', 'specimen-style-switcher' ),
-		);
-		return $names[ $type ];
-	}
-
-	/**
-	 * The message for a reference to a preset that isn't defined.
+	 * The message for a reference to a preset that isn't defined. One sentence per preset type, so each language can
+	 * word it with the type's own gender and case.
 	 *
 	 * @param array $reference A reference.
 	 * @return string
 	 */
 	private static function undefined_message( $reference ) {
-		/* translators: 1: A preset type, like "color". 2: A preset slug. */
-		return sprintf( __( 'Uses the %1$s “%2$s”, which isn’t defined.', 'specimen-style-switcher' ), self::type_name( $reference['type'] ), $reference['slug'] );
+		$messages = array(
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A color's slug, like "base". */
+			'color'       => __( 'Uses the color “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A gradient's slug. */
+			'gradient'    => __( 'Uses the gradient “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A duotone filter's slug. */
+			'duotone'     => __( 'Uses the duotone filter “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A font family's slug, like "body". */
+			'font-family' => __( 'Uses the font family “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A font size's slug, like "large". */
+			'font-size'   => __( 'Uses the font size “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A spacing size's slug, like "40". */
+			'spacing'     => __( 'Uses the spacing size “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools: a style uses a preset that nothing defines. %s: A shadow's slug. */
+			'shadow'      => __( 'Uses the shadow “%s”, which isn’t defined.', 'specimen-style-switcher' ),
+		);
+		return sprintf( $messages[ $reference['type'] ], $reference['slug'] );
+	}
+
+	/**
+	 * The message for a reference in the theme's styles to a preset of a type that a variation replaces, and that
+	 * the variation doesn't define. One sentence per preset type, as above.
+	 *
+	 * @param array  $reference A reference.
+	 * @param string $file      The file name with the reference, like "theme.json".
+	 * @param int    $line      Its line in that file.
+	 * @return string
+	 */
+	private static function replaced_message( $reference, $file, $line ) {
+		$messages = array(
+			/* translators: An error in the developer tools. 1: A color's slug, like "base". 2: A file name, like "theme.json". 3: A line number. */
+			'color'       => __( 'Doesn’t define the color “%1$s”, which %2$s uses on line %3$d. This preset’s colors replace the theme’s, so the color is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A gradient's slug. 2: A file name, like "theme.json". 3: A line number. */
+			'gradient'    => __( 'Doesn’t define the gradient “%1$s”, which %2$s uses on line %3$d. This preset’s gradients replace the theme’s, so the gradient is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A duotone filter's slug. 2: A file name, like "theme.json". 3: A line number. */
+			'duotone'     => __( 'Doesn’t define the duotone filter “%1$s”, which %2$s uses on line %3$d. This preset’s duotone filters replace the theme’s, so the duotone filter is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A font family's slug, like "body". 2: A file name, like "theme.json". 3: A line number. */
+			'font-family' => __( 'Doesn’t define the font family “%1$s”, which %2$s uses on line %3$d. This preset’s font families replace the theme’s, so the font family is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A font size's slug, like "large". 2: A file name, like "theme.json". 3: A line number. */
+			'font-size'   => __( 'Doesn’t define the font size “%1$s”, which %2$s uses on line %3$d. This preset’s font sizes replace the theme’s, so the font size is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A spacing size's slug, like "40". 2: A file name, like "theme.json". 3: A line number. */
+			'spacing'     => __( 'Doesn’t define the spacing size “%1$s”, which %2$s uses on line %3$d. This preset’s spacing sizes replace the theme’s, so the spacing size is missing while the preset is picked.', 'specimen-style-switcher' ),
+			/* translators: An error in the developer tools. 1: A shadow's slug. 2: A file name, like "theme.json". 3: A line number. */
+			'shadow'      => __( 'Doesn’t define the shadow “%1$s”, which %2$s uses on line %3$d. This preset’s shadows replace the theme’s, so the shadow is missing while the preset is picked.', 'specimen-style-switcher' ),
+		);
+		return sprintf( $messages[ $reference['type'] ], $reference['slug'], $file, $line );
 	}
 
 	/**

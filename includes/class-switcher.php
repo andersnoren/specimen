@@ -81,7 +81,9 @@ final class Switcher {
 			'kind'         => 'merged',
 			'label'        => __( 'View merged JSON', 'specimen-style-switcher' ),
 			'url'          => self::get_json_url( 'merged' ),
+			/* translators: The title of the JSON viewer while it shows the merged JSON: the theme.json data WordPress uses for the current choice. */
 			'title'        => __( 'Merged JSON', 'specimen-style-switcher' ),
+			/* translators: Shown under the title "Merged JSON" in the JSON viewer, where a file's path would be: what the merged data is made of. A description, not a sentence. */
 			'path'         => __( 'WordPress’s defaults, the theme with the current choice, and changes from the Site Editor', 'specimen-style-switcher' ),
 			'editor_label' => '',
 			'editor_url'   => '',
@@ -94,6 +96,7 @@ final class Switcher {
 			/* translators: Checks for problems in the theme's style variation files. */
 			'label'        => __( 'Check for issues', 'specimen-style-switcher' ),
 			'url'          => self::get_json_url( 'checks' ),
+			/* translators: The title of the JSON viewer while it shows the results of "Check for issues": a noun, the problems found. */
 			'title'        => __( 'Issues', 'specimen-style-switcher' ),
 			'path'         => self::get_checks_summary( $checks ),
 			'editor_label' => '',
@@ -246,14 +249,14 @@ final class Switcher {
 		?>
 		<dialog class="specimen__viewer" aria-labelledby="specimen-viewer-title" aria-describedby="specimen-viewer-path">
 			<span class="specimen__viewer-header">
-				<button type="button" class="specimen__viewer-back" aria-label="<?php esc_attr_e( 'Back to the checks', 'specimen-style-switcher' ); ?>" hidden>
+				<button type="button" class="specimen__viewer-back" aria-label="<?php /* translators: A button label for screen readers in the JSON viewer: goes back from a file to the list of issues found by "Check for issues". */ esc_attr_e( 'Back to the checks', 'specimen-style-switcher' ); ?>" hidden>
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M14 17l-5-5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 				<span class="specimen__viewer-heading">
 					<span id="specimen-viewer-title" class="specimen__viewer-title"></span>
 					<span id="specimen-viewer-path" class="specimen__viewer-path"></span>
 				</span>
-				<button type="button" class="specimen__viewer-x" data-specimen-viewer-close aria-label="<?php esc_attr_e( 'Close', 'specimen-style-switcher' ); ?>">
+				<button type="button" class="specimen__viewer-x" data-specimen-viewer-close aria-label="<?php /* translators: A button label. In the JSON viewer, for screen readers, it closes the viewer. On the switcher's own button, it closes the switcher. */ esc_attr_e( 'Close', 'specimen-style-switcher' ); ?>">
 					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="1.5" /></svg>
 				</button>
 			</span>
@@ -262,11 +265,11 @@ final class Switcher {
 				<a class="specimen__viewer-button specimen__viewer-editor" href="#" hidden></a>
 				<button type="button" class="specimen__viewer-switch" role="switch" aria-checked="false" hidden>
 					<span class="specimen__viewer-switch-track"><span class="specimen__viewer-switch-thumb"></span></span>
-					<span><?php esc_html_e( 'Hide WordPress defaults', 'specimen-style-switcher' ); ?></span>
+					<span><?php /* translators: A switch in the JSON viewer while it shows the merged JSON: hides what comes from WordPress itself (its own default presets and settings), leaving the theme's and the Site Editor's. */ esc_html_e( 'Hide WordPress defaults', 'specimen-style-switcher' ); ?></span>
 				</button>
 				<button type="button" class="specimen__viewer-button specimen__viewer-copy is-primary">
 					<?php self::the_icon( 'copy', 'specimen__viewer-icon' ); ?>
-					<span class="specimen__viewer-copy-label"><?php esc_html_e( 'Copy', 'specimen-style-switcher' ); ?></span>
+					<span class="specimen__viewer-copy-label"><?php /* translators: A button in the JSON viewer: copies the JSON shown to the clipboard. */ esc_html_e( 'Copy', 'specimen-style-switcher' ); ?></span>
 				</button>
 				<span class="specimen__viewer-status" role="status"></span>
 			</span>
@@ -303,6 +306,7 @@ final class Switcher {
 			$key   = isset( $_GET['specimen-json-file'] ) ? sanitize_text_field( wp_unslash( $_GET['specimen-json-file'] ) ) : '';
 			$paths = array_combine( array_map( array( Checks::class, 'get_key' ), Checks::get_paths() ), Checks::get_paths() );
 			if ( ! isset( $paths[ $key ] ) ) {
+				/* translators: An error page in the developer tools: the JSON viewer asked for a file that the current choice doesn't have, like a preset's file after another preset was picked. */
 				wp_die( esc_html__( 'There’s no such file for the current choice.', 'specimen-style-switcher' ), '', 404 );
 			}
 			$json = file_get_contents( $paths[ $key ] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- A local theme file.
@@ -450,8 +454,10 @@ final class Switcher {
 					'i18n'       => array(
 						'loading'     => __( 'Loading the styles…', 'specimen-style-switcher' ),
 						'jsonLoading' => __( 'Loading…', 'specimen-style-switcher' ),
+						/* translators: An error in the developer tools' JSON viewer, when the file couldn't be loaded. */
 						'jsonError'   => __( 'The JSON couldn’t be loaded. Reload the page and try again.', 'specimen-style-switcher' ),
 						'copy'        => __( 'Copy', 'specimen-style-switcher' ),
+						/* translators: Shown for a moment after something was copied to the clipboard: the JSON in the JSON viewer, or a color's value in the color details. Also read out by screen readers. */
 						'copied'      => __( 'Copied', 'specimen-style-switcher' ),
 						'levels'      => array(
 							'aaa'   => 'AAA',
@@ -469,6 +475,7 @@ final class Switcher {
 						'somePass'    => __( '%1$d of %2$d pass AA (4.5:1).', 'specimen-style-switcher' ),
 						'largeOnly'   => __( 'Passes for large text only (3:1)', 'specimen-style-switcher' ),
 						'linkCopied'  => __( 'Link copied', 'specimen-style-switcher' ),
+						/* translators: Shown under the title "Merged JSON" in the JSON viewer while "Hide WordPress defaults" is on, where a file's path would be: what the data is made of. A description, not a sentence. */
 						'themePath'   => __( 'The theme with the current choice, and changes from the Site Editor', 'specimen-style-switcher' ),
 					),
 				)
@@ -605,12 +612,14 @@ final class Switcher {
 			// The Site Editor's Styles screen: "?p=/styles" since WordPress 6.8, "?path=/wp_global_styles" before.
 			$path    = version_compare( get_bloginfo( 'version' ), '6.8', '>=' ) ? 'site-editor.php?p=%2Fstyles' : 'site-editor.php?path=%2Fwp_global_styles';
 			$links[] = array(
+				/* translators: A link in the switcher's menu (⋮) to the Styles screen of the Site Editor. */
 				'label' => __( 'Edit styles', 'specimen-style-switcher' ),
 				'url'   => admin_url( $path ),
 			);
 		}
 		if ( current_user_can( Settings::capability() ) ) {
 			$links[] = array(
+				/* translators: A link in the switcher's menu (⋮) to this plugin's settings page, under Appearance. */
 				'label' => __( 'Plugin settings', 'specimen-style-switcher' ),
 				'url'   => admin_url( 'themes.php?page=' . Settings::PAGE ),
 			);
@@ -637,7 +646,7 @@ final class Switcher {
 		$disabled = $has_selection ? '' : ' aria-disabled="true"';
 		?>
 		<div class="specimen__more">
-			<button type="button" class="specimen__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="specimen-menu" aria-label="<?php esc_attr_e( 'Options', 'specimen-style-switcher' ); ?>">
+			<button type="button" class="specimen__more-toggle" aria-haspopup="menu" aria-expanded="false" aria-controls="specimen-menu" aria-label="<?php /* translators: The name, for screen readers, of the switcher's menu (⋮) and of the button that opens it. The menu holds links like "Edit styles", "Copy link" and "Reset styles". */ esc_attr_e( 'Options', 'specimen-style-switcher' ); ?>">
 				<span class="specimen__icon" aria-hidden="true"><?php self::the_icon( 'more-vertical' ); ?></span>
 			</button>
 			<div id="specimen-menu" class="specimen__menu" role="menu" aria-label="<?php esc_attr_e( 'Options', 'specimen-style-switcher' ); ?>" hidden>
@@ -649,7 +658,7 @@ final class Switcher {
 						<span class="specimen__menu-separator" role="separator"></span>
 					<?php endif; ?>
 					<div class="specimen__menu-group" role="group" aria-labelledby="specimen-menu-developer">
-						<span id="specimen-menu-developer" class="specimen__menu-label"><?php esc_html_e( 'Developer', 'specimen-style-switcher' ); ?></span>
+						<span id="specimen-menu-developer" class="specimen__menu-label"><?php /* translators: A heading in the switcher's menu (⋮), over the developer tools ("View theme.json", "Check for issues" and so on). It names the tools for developers, not a person. */ esc_html_e( 'Developer', 'specimen-style-switcher' ); ?></span>
 						<?php foreach ( $developer_items as $item ) : ?>
 							<a class="specimen__menu-item" role="menuitem" tabindex="-1" href="<?php echo esc_url( $item['url'] ); ?>" target="_blank" rel="noopener" aria-haspopup="dialog" data-specimen-json="<?php echo esc_attr( $item['kind'] ); ?>" data-title="<?php echo esc_attr( $item['title'] ); ?>" data-path="<?php echo esc_attr( $item['path'] ); ?>" data-editor-label="<?php echo esc_attr( $item['editor_label'] ); ?>" data-editor-url="<?php echo esc_attr( $item['editor_url'] ); ?>" data-editor-line="<?php echo esc_attr( $item['editor_line'] ); ?>"<?php echo empty( $item['count'] ) ? '' : ' aria-label="' . esc_attr( $item['label'] . ' (' . $item['path'] . ')' ) . '"'; ?>><?php echo esc_html( $item['label'] ); ?><?php echo empty( $item['count'] ) ? '' : '<span class="specimen__menu-count" aria-hidden="true">' . esc_html( number_format_i18n( $item['count'] ) ) . '</span>'; ?></a>
 						<?php endforeach; ?>
@@ -660,8 +669,8 @@ final class Switcher {
 				<?php endif; ?>
 				<span class="specimen__menu-status" role="status"></span>
 				<?php // A link to this page with the current choice, for sharing. ?>
-				<button type="button" class="specimen__menu-item specimen__copy-link" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Copy link', 'specimen-style-switcher' ); ?></span></button>
-				<button type="button" class="specimen__menu-item specimen__reset" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php esc_html_e( 'Reset styles', 'specimen-style-switcher' ); ?></span></button>
+				<button type="button" class="specimen__menu-item specimen__copy-link" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php /* translators: A button in the switcher's menu (⋮): copies the page's address with the current choice in it. */ esc_html_e( 'Copy link', 'specimen-style-switcher' ); ?></span></button>
+				<button type="button" class="specimen__menu-item specimen__reset" role="menuitem" tabindex="-1"<?php echo $disabled; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed markup. ?>><span><?php /* translators: A button in the switcher's menu (⋮): goes back to the site's own styles. */ esc_html_e( 'Reset styles', 'specimen-style-switcher' ); ?></span></button>
 			</div>
 		</div>
 		<?php
@@ -707,6 +716,7 @@ final class Switcher {
 		 *
 		 * @param string $label The label.
 		 */
+		/* translators: The label of the button that opens the switcher, the switcher's title, and the name of its first group. Also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation of "Styles" in the Site Editor. */
 		return (string) apply_filters( 'specimen_button_label', __( 'Styles', 'specimen-style-switcher' ) );
 	}
 
@@ -731,8 +741,11 @@ final class Switcher {
 		$selection  = Selection::get();
 		$currents   = array();
 		$labels     = array(
+			/* translators: The label of the button that opens the switcher, the switcher's title, and the name of its first group. Also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation of "Styles" in the Site Editor. */
 			'style'      => __( 'Styles', 'specimen-style-switcher' ),
+			/* translators: The name of one of the switcher's three groups, also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation in the Site Editor's Styles screen. */
 			'color'      => __( 'Colors', 'specimen-style-switcher' ),
+			/* translators: The name of one of the switcher's three groups, also used in check messages, like "Listed under Styles instead of Colors". Use the same word as WordPress's own translation in the Site Editor's Styles screen. */
 			'typography' => __( 'Typography', 'specimen-style-switcher' ),
 		);
 		?>
@@ -772,6 +785,7 @@ final class Switcher {
 						self::the_extra( 'before_group', 'before-group', $group, $variations[ $group ], $stylesheet );
 						$options            = array(
 							'' => array(
+								/* translators: The name of the first choice in each of the switcher's groups: the theme's own styles, colors or typography, with no style or preset picked. Also shown next to the group's name while it's the current choice. */
 								'title' => __( 'Default', 'specimen-style-switcher' ),
 								'data'  => Variations::get_theme_defaults(),
 							),
@@ -841,7 +855,7 @@ final class Switcher {
 				</span>
 				<span class="specimen__label">
 					<span class="specimen__label-open"><?php echo esc_html( self::get_button_label() ); ?></span>
-					<span class="specimen__label-close"><?php esc_html_e( 'Close', 'specimen-style-switcher' ); ?></span>
+					<span class="specimen__label-close"><?php /* translators: A button label. In the JSON viewer, for screen readers, it closes the viewer. On the switcher's own button, it closes the switcher. */ esc_html_e( 'Close', 'specimen-style-switcher' ); ?></span>
 				</span>
 			</button>
 			<span class="specimen__tooltip" aria-hidden="true" hidden></span>
@@ -874,7 +888,7 @@ final class Switcher {
 			$fonts = implode( ' / ', Variations::get_font_preview( $variation['data'] )['names'] );
 			if ( $fonts ) {
 				/* translators: 1: Typography preset name. 2: Font names, like "Lato / Literata". */
-				$label = sprintf( __( '%1$s (%2$s)', 'specimen-style-switcher' ), $name, $fonts );
+				$label = sprintf( _x( '%1$s (%2$s)', 'typography preset name, fonts', 'specimen-style-switcher' ), $name, $fonts );
 			}
 		}
 		// A dot on presets whose color pairs fall short of AA, for users who can edit the theme.
